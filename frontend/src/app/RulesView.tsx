@@ -3,6 +3,7 @@ import { api } from '../api/client'
 import type { AssistantStatus, RuleProposal, RuleSet, RuleSetRule, Severity, TransformationScript } from '../api/types'
 import { Dialog } from './Dialog'
 import { roleLabel, ruleExample, wording } from '../domain/labels'
+import { serverState } from '../domain/serverState'
 import { useStudio } from './store'
 
 const SEVERITY: Record<Severity, string> = { ERROR: 'Errore', WARNING: 'Avviso', INFO: 'Nota' }
@@ -90,7 +91,9 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
   const example = ruleExample(script)
   const evl = script.endsWith('.evl')
 
+  // Read again when a request ends: by then the model is in memory, or the server is gone.
   useEffect(() => {
+    if (asking) return
     let cancelled = false
     api
       .getAssistant()
@@ -99,7 +102,7 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [asking])
 
   const ask = async () => {
     setAsking(true)
@@ -126,9 +129,15 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
       ) : (
         <>
           <p className="hint">
-            Scrivi cosa deve fare la regola: un modello linguistico locale{status?.model ? ` (${status.model})` : ''} la traduce in{' '}
-            {evl ? 'EVL' : 'ETL'}. È una proposta: leggila prima di inserirla.
+            Scrivi cosa deve fare la regola: un modello linguistico{' '}
+            {status?.server?.remote ? `su un server remoto (${status.server.host})` : 'locale'}
+            {status?.model ? ` (${status.model})` : ''} la traduce in {evl ? 'EVL' : 'ETL'}. È una proposta: leggila prima di inserirla.
           </p>
+          {status?.available && status.server && (
+            <p className={`generator-server is-${serverState(status.server, 'rule').tone}`} role="status">
+              {serverState(status.server, 'rule').text}
+            </p>
+          )}
           <label htmlFor={`rules-ask-${script}`} className="visually-hidden">
             Descrizione della regola
           </label>
@@ -147,7 +156,14 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
         </>
       )}
       <div aria-live="polite">
-        {asking && <p className="hint">Sto scrivendo e controllando la regola: può servire fino a un minuto…</p>}
+        {asking && (
+          <p className="hint">
+            Sto scrivendo e controllando la regola:{' '}
+            {status?.server && !status.server.loaded
+              ? 'il modello va prima caricato in memoria, possono servire un paio di minuti…'
+              : 'può servire fino a un minuto…'}
+          </p>
+        )}
         {error && <p className="rule-problems">{error}</p>}
         {proposal && (
           <div className="rule-proposal">

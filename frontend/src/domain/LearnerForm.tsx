@@ -6,6 +6,7 @@ import { REACH_CHOICES, intervalName } from './interval'
 import { RHYTHM_HINT } from './rhythm'
 import { NEEDS, type NeedCatalog, type NeedParameter, type NeedType, boundsHint, newNeed, newSlot, readCatalog, slotOf, typeOf } from './needs'
 import { useModelForm } from './useModelForm'
+import { modelPath } from '../app/folders'
 
 type Form = ReturnType<typeof useModelForm>
 
@@ -100,7 +101,7 @@ function NeedsSection({ form, learner, modelId }: { form: Form; learner: ModelOb
             {catalogRef?.model && !catalogs.some((c) => c.id === catalogRef.model) && <option value={catalogRef.model}>{catalogRef.model}</option>}
             {catalogs.map((c) => (
               <option key={c.id} value={c.id}>
-                {c.name}
+                {modelPath(c)}
               </option>
             ))}
           </select>

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
+import { createModel } from './workspace'
 
 const TEACHER = 'rgb(29, 79, 184)'
 const DERIVED = 'rgb(30, 107, 58)'
@@ -13,9 +14,7 @@ test('profile from the learner form, derivation, provenance colours and generate
   await page.goto('/')
 
   // --- the learner profile, written in the form view
-  await page.getByRole('button', { name: 'Nuovo profilo' }).click()
-  await page.getByLabel('Nome').fill('Profilo e2e')
-  await page.getByRole('button', { name: 'Crea', exact: true }).click()
+  await createModel(page, 'Profilo dell’allievo', 'Profilo e2e')
   // the generic editor offers the new classes without any code written for them
   await expect(page.getByRole('region', { name: 'Elementi che puoi aggiungere' }).getByRole('button', { name: 'Slot' })).toBeVisible()
   await page.getByRole('button', { name: 'Scheda' }).click()

@@ -3,6 +3,7 @@ import { api } from '../api/client'
 import type { Diagnostic } from '../api/types'
 import { useStudio } from '../app/store'
 import { PipelineView } from './PipelineView'
+import { modelPath } from '../app/folders'
 
 const PROFILE = 'http://music/profile'
 const EXERCISE = 'http://music/exercise'
@@ -80,7 +81,7 @@ export function DerivationView() {
         <option value="">{options.length ? 'Scegli…' : empty}</option>
         {options.map((m) => (
           <option key={m.id} value={m.id}>
-            {m.name}
+            {modelPath(m)}
           </option>
         ))}
       </select>

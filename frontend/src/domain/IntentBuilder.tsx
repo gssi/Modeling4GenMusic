@@ -6,6 +6,7 @@ import { QUALITY, dimensionOf, freeDimensions, newGoal, readQualityModel } from 
 import { INTERVAL_HINT, intervalName, maxLeap, parseIntervals } from './interval'
 import { RHYTHM_HINT } from './rhythm'
 import { useModelForm } from './useModelForm'
+import { modelPath } from '../app/folders'
 
 const PROFILE = 'http://music/profile'
 const CONSTRAINT_LABELS: Record<string, string> = {
@@ -239,7 +240,7 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
               {qualityRef?.model && !qualityModels.some((m) => m.id === qualityRef.model) && <option value={qualityRef.model}>{qualityRef.model}</option>}
               {qualityModels.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.name}
+                  {modelPath(m)}
                 </option>
               ))}
             </select>

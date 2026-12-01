@@ -1,10 +1,9 @@
 import { expect, test } from '@playwright/test'
+import { createModel } from './workspace'
 
 test('diagram editing: typed connection by dragging, copy and paste, guarded delete, undo', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Nuova traccia di derivazione' }).click()
-  await page.getByLabel('Nome').fill('Traccia e2e')
-  await page.getByRole('button', { name: 'Crea', exact: true }).click()
+  await createModel(page, 'Traccia di derivazione', 'Traccia e2e')
 
   const palette = page.getByRole('region', { name: 'Elementi che puoi aggiungere' })
   const node = (id: string) => page.locator(`.react-flow__node[data-id="${id}"]`)
@@ -233,40 +232,102 @@ test('a described rule is proposed with what it would report, then inserted to b
   await expect(page.getByRole('article', { name: 'SlowLearner' })).toHaveCount(0)
 })
 
-test('models are collected in folders of the workspace', async ({ page }) => {
+test('the workspace is a tree of projects, folders and models', async ({ page }) => {
   await page.goto('/')
   const workspace = page.getByRole('navigation', { name: 'Modelli del workspace' })
+  const create = (title: string, name: string) => {
+    const dialog = page.getByRole('dialog', { name: title })
+    return dialog
+      .getByLabel('Nome')
+      .fill(name)
+      .then(() => dialog.getByRole('button', { name: 'Crea', exact: true }).click())
+  }
 
-  // a model created with a folder shows inside it
-  await page.getByRole('button', { name: 'Nuovo modello di qualità', exact: true }).click()
-  await page.getByLabel('Nome').fill('Qualità in cartella')
-  await page.getByLabel('Cartella', { exact: true }).fill('Classe 3 / Pianoforte')
-  await page.getByRole('button', { name: 'Crea', exact: true }).click()
+  // a project is made empty, and a folder inside it from its menu
+  await workspace.getByRole('button', { name: 'Nuovo progetto' }).click()
+  await create('Nuovo progetto', 'Classe 3')
   const outer = workspace.getByRole('region', { name: 'Cartella Classe 3', exact: true })
+  await expect(outer).toContainText('Vuota')
+  await outer.getByRole('button', { name: 'Azioni sul progetto Classe 3', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Nuova cartella…' }).click()
+  await create('Nuova cartella', 'Pianoforte')
   const inner = workspace.getByRole('region', { name: 'Cartella Classe 3/Pianoforte' })
-  await expect(inner.getByRole('button', { name: 'Qualità in cartella', exact: true })).toBeVisible()
-  await expect(page.getByLabel('Cartella del modello')).toHaveValue('Classe 3/Pianoforte')
+  await expect(inner).toContainText('Vuota')
 
-  // moving it needs no saving: the content of the model is not touched
-  await page.getByLabel('Cartella del modello').fill('Archivio')
-  await page.getByLabel('Cartella del modello').press('Enter')
-  const archive = workspace.getByRole('region', { name: 'Cartella Archivio' })
-  await expect(archive.getByRole('button', { name: 'Qualità in cartella', exact: true })).toBeVisible()
-  await expect(outer).toHaveCount(0)
+  // a model created from the menu of a folder goes in it
+  await inner.getByRole('button', { name: 'Azioni sulla cartella Classe 3/Pianoforte' }).click()
+  await page.getByRole('menuitem', { name: 'Nuovo modello…' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Nuovo modello' })
+  await expect(dialog.getByLabel('Posizione')).toHaveValue('Classe 3/Pianoforte')
+  await dialog.getByLabel('Metamodello').selectOption({ label: 'Modello di qualità' })
+  await create('Nuovo modello', 'Qualità in cartella')
+  await expect(inner.getByRole('button', { name: /^Qualità in cartella/ })).toBeVisible()
+  const model = workspace.getByRole('button', { name: /^Qualità in cartella/ })
+  const place = page.getByRole('navigation', { name: 'Posizione nel workspace' })
+  await expect(place).toHaveText('Classe 3 / Pianoforte')
+
+  // it is moved from its menu, with no saving; the folder it leaves stays
+  await model.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Sposta in…' }).click()
+  const move = page.getByRole('dialog', { name: /^Spostare il modello/ })
+  await expect(move.getByLabel('Destinazione').getByRole('option')).toHaveText(['Fuori dai progetti', 'Classe 3'])
+  await move.getByLabel('Destinazione').selectOption({ label: 'Classe 3' })
+  await move.getByRole('button', { name: 'Sposta', exact: true }).click()
+  await expect(place).toHaveText('Classe 3')
+  await expect(inner).toContainText('Vuota')
   await expect(page.getByRole('button', { name: 'Salva', exact: true })).toBeDisabled()
 
+  // or by dragging it: on a folder, and on the panel to take it out of every project
+  await model.dragTo(inner.getByRole('button', { name: /^Pianoforte/ }))
+  await expect(inner.getByRole('button', { name: /^Qualità in cartella/ })).toBeVisible()
+  await expect(place).toHaveText('Classe 3 / Pianoforte')
+  await model.dragTo(workspace.getByRole('heading', { name: 'Workspace' }))
+  await expect(place).toHaveText('Fuori dai progetti')
+
+  // a folder is renamed in place and takes along what it holds; so is a model
+  await model.dragTo(inner.getByRole('button', { name: /^Pianoforte/ }))
+  await inner.getByRole('button', { name: /^Pianoforte/ }).click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Rinomina' }).click()
+  await page.getByLabel('Nuovo nome della cartella Pianoforte').fill('Tastiere')
+  await page.getByLabel('Nuovo nome della cartella Pianoforte').press('Enter')
+  await expect(place).toHaveText('Classe 3 / Tastiere')
+  await model.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Rinomina' }).click()
+  await page.getByLabel('Nuovo nome di Qualità in cartella').fill('Qualità rinominata')
+  await page.getByLabel('Nuovo nome di Qualità in cartella').press('Enter')
+  await expect(page.getByRole('tab', { name: 'Qualità rinominata' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Salva', exact: true })).toBeDisabled()
+
+  // a folder is dragged too: out of its project it becomes one
+  await workspace.getByRole('region', { name: 'Cartella Classe 3/Tastiere' }).getByRole('button', { name: /^Tastiere/ }).dragTo(workspace.getByRole('heading', { name: 'Workspace' }))
+  const archive = workspace.getByRole('region', { name: 'Cartella Tastiere' })
+  await expect(archive.getByRole('button', { name: /^Qualità rinominata/ })).toBeVisible()
+  await expect(outer).toContainText('Vuota')
+
   // a closed folder stays closed after a reload
-  await archive.getByRole('button', { name: /^▾?\s*Archivio/ }).click()
-  await expect(archive.getByRole('button', { name: 'Qualità in cartella', exact: true })).toHaveCount(0)
+  await archive.getByRole('button', { name: /^Tastiere/ }).click()
+  await expect(archive.getByRole('button', { name: /^Qualità rinominata/ })).toHaveCount(0)
   await page.reload()
-  await expect(workspace.getByRole('region', { name: 'Cartella Archivio' }).getByRole('button', { expanded: false })).toBeVisible()
-  await workspace.getByRole('region', { name: 'Cartella Archivio' }).getByRole('button', { expanded: false }).click()
+  await expect(archive.getByRole('button', { expanded: false })).toBeVisible()
+
+  // a search opens what it finds and leaves out the rest
+  await workspace.getByLabel('Cerca tra i modelli').fill('qual')
+  await expect(archive.getByRole('button', { name: /^Qualità rinominata/ })).toBeVisible()
+  await expect(outer).toHaveCount(0)
+  await workspace.getByLabel('Cerca tra i modelli').fill('zzz')
+  await expect(workspace).toContainText('Nessun modello o cartella con «zzz» nel nome.')
+  await workspace.getByLabel('Cerca tra i modelli').fill('')
+  await archive.getByRole('button', { expanded: false }).click()
   await page.screenshot({ path: 'test-results/folders.png' })
 
-  // out of every folder, the model is back at the top
-  await workspace.getByRole('button', { name: 'Qualità in cartella', exact: true }).click()
-  await page.getByLabel('Cartella del modello').fill('')
-  await page.getByLabel('Cartella del modello').press('Enter')
-  await expect(workspace.getByRole('region', { name: 'Cartella Archivio' })).toHaveCount(0)
-  await expect(workspace.getByRole('button', { name: 'Qualità in cartella', exact: true })).toBeVisible()
+  // a folder is deleted with its models only after saying so
+  await archive.getByRole('button', { name: 'Azioni sul progetto Tastiere' }).click()
+  await page.getByRole('menuitem', { name: 'Elimina…' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Elimina con il modello' }).click()
+  await expect(archive).toHaveCount(0)
+  await expect(workspace.getByRole('button', { name: /^Qualità rinominata/ })).toHaveCount(0)
+  await outer.getByRole('button', { name: 'Azioni sul progetto Classe 3', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Elimina…' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Elimina', exact: true }).click()
+  await expect(outer).toHaveCount(0)
 })

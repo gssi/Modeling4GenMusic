@@ -7,29 +7,51 @@
 export interface RoleOption {
   value: string
   label: string
+  /** The role in a word or two, next to the name of a model in the workspace. */
+  tag?: string
 }
 
 interface MetamodelWording {
-  /** Group title in the workspace panel. */
   plural: string
+  /** One model of this kind, where the kind is chosen. */
+  singular: string
+  /** The kind in a word, next to the name of a model in the workspace. */
+  tag: string
   /** Label of the action that creates a model of this kind. */
   create: string
   roles?: RoleOption[]
 }
 
 const WORDING: Record<string, MetamodelWording> = {
-  'http://music/profile': { plural: 'Profili degli allievi', create: 'Nuovo profilo' },
-  'http://music/needs': { plural: 'Cataloghi dei bisogni', create: 'Nuovo catalogo dei bisogni' },
+  'http://music/profile': { plural: 'Profili degli allievi', singular: 'Profilo dell’allievo', tag: 'profilo', create: 'Nuovo profilo' },
+  'http://music/needs': {
+    plural: 'Cataloghi dei bisogni',
+    singular: 'Catalogo dei bisogni',
+    tag: 'bisogni',
+    create: 'Nuovo catalogo dei bisogni',
+  },
   'http://music/exercise': {
     plural: 'Esercizi',
+    singular: 'Esercizio',
+    tag: 'esercizio',
     create: 'Nuovo esercizio',
     roles: [
-      { value: 'intent', label: 'Intento didattico' },
-      { value: 'derived', label: 'Spec derivata' },
+      { value: 'intent', label: 'Intento didattico', tag: 'intento' },
+      { value: 'derived', label: 'Spec derivata', tag: 'spec derivata' },
     ],
   },
-  'http://music/quality': { plural: 'Modelli di qualità', create: 'Nuovo modello di qualità' },
-  'http://music/weaving': { plural: 'Tracce di derivazione', create: 'Nuova traccia di derivazione' },
+  'http://music/quality': {
+    plural: 'Modelli di qualità',
+    singular: 'Modello di qualità',
+    tag: 'qualità',
+    create: 'Nuovo modello di qualità',
+  },
+  'http://music/weaving': {
+    plural: 'Tracce di derivazione',
+    singular: 'Traccia di derivazione',
+    tag: 'traccia',
+    create: 'Nuova traccia di derivazione',
+  },
 }
 
 const RULE_EXAMPLES: Record<string, string> = {
@@ -47,7 +69,16 @@ export function ruleExample(script: string): string | undefined {
 }
 
 export function wording(nsURI: string, fallbackName: string): MetamodelWording {
-  return WORDING[nsURI] ?? { plural: fallbackName, create: `Nuovo modello ${fallbackName}` }
+  return (
+    WORDING[nsURI] ?? { plural: fallbackName, singular: fallbackName, tag: fallbackName, create: `Nuovo modello ${fallbackName}` }
+  )
+}
+
+/** What a model is, in a word or two: its role when it has one, else its kind. */
+export function kindTag(nsURI: string, role: string | undefined, fallbackName: string): string {
+  const words = wording(nsURI, fallbackName)
+  const option = words.roles?.find((r) => r.value === role)
+  return option?.tag ?? option?.label ?? role ?? words.tag
 }
 
 export function roleLabel(nsURI: string, role: string | undefined): string | undefined {
