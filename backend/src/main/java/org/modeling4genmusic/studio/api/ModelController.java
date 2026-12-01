@@ -86,6 +86,16 @@ public class ModelController {
         return store.move(workspaceId, id, request.folder());
     }
 
+    public record NameRequest(String name) {
+    }
+
+    /** Renames a model. The content is not touched: no new version. */
+    @PutMapping("/{id}/name")
+    public ModelDocument rename(@RequestParam(name = WS, defaultValue = DEFAULT_WS) String workspaceId,
+            @PathVariable String id, @RequestBody NameRequest request) {
+        return store.rename(workspaceId, id, request.name());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@RequestParam(name = WS, defaultValue = DEFAULT_WS) String workspaceId,

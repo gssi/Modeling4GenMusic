@@ -127,6 +127,8 @@ export interface AssistantStatus {
   model: string
   /** What to do when it is not available. */
   reason?: string | null
+  /** Where the model runs and in which state it is there. */
+  server?: GeneratorServer | null
 }
 
 /** A rule written by the assistant from a description, with the outcome of the checks that guard saving. */
@@ -215,6 +217,20 @@ export interface GeneratorInfo {
   /** What to do when the generator is not available. */
   reason: string | null
   isDefault: boolean
+  /** Where the model runs, when a server of its own serves it. */
+  server: GeneratorServer | null
+}
+
+export interface GeneratorServer {
+  host: string
+  /** Another machine, reached over the network. */
+  remote: boolean
+  /** The model is in memory, so an answer does not wait for it to load. */
+  loaded: boolean
+  /** The loaded model runs entirely on a GPU. */
+  gpu: boolean
+  /** Until when the server keeps the model in memory (ISO date and time). */
+  loadedUntil: string | null
 }
 
 /** A measure the server can take on an exercise: what a dimension of a quality model is based on. */

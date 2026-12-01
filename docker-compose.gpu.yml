@@ -1,0 +1,13 @@
+# Gives the Ollama container the NVIDIA GPUs of the host (Linux, or Windows with WSL 2; it needs the
+# NVIDIA Container Toolkit). Docker on a Mac cannot reach the GPU.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

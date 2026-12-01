@@ -5,8 +5,8 @@ import { VersionsButton } from './app/VersionHistory'
 import { RulesView } from './app/RulesView'
 import { DERIVE_TAB, RULES_TAB, useStudio } from './app/store'
 import { metamodelColor } from './app/theme'
-import { folderPath } from './app/folders'
-import { FOLDER_SUGGESTIONS, WorkspacePanel } from './app/WorkspacePanel'
+import { ancestors, folderLabel, modelPath } from './app/folders'
+import { WorkspacePanel } from './app/WorkspacePanel'
 import { roleOptions } from './domain/labels'
 import { DerivationView } from './domain/DerivationView'
 import { provenanceDecoration } from './domain/provenance'
@@ -16,32 +16,21 @@ import { Canvas } from './editor/Canvas'
 import { Palette } from './editor/Palette'
 import { PropertiesPanel } from './editor/PropertiesPanel'
 
-/** Where the model is shown in the workspace: typed, with the folders in use as suggestions. */
-function FolderField({ modelId, folder }: { modelId: string; folder: string }) {
-  const [text, setText] = useState(folder)
-  useEffect(() => setText(folder), [folder])
-  const commit = () => {
-    const next = folderPath(text)
-    setText(next)
-    if (next !== folder) void useStudio.getState().moveModel(modelId, next)
-  }
+/** Where the model is in the workspace; a level shows that folder in the panel on the left. */
+function ModelPath({ folder }: { folder: string }) {
+  const levels = ancestors(folder)
   return (
-    <label className="pane-role">
-      Cartella
-      <input
-        type="text"
-        aria-label="Cartella del modello"
-        list={FOLDER_SUGGESTIONS}
-        placeholder="Nessuna"
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') commit()
-          if (e.key === 'Escape') setText(folder)
-        }}
-      />
-    </label>
+    <nav className="pane-path" aria-label="Posizione nel workspace">
+      {levels.length === 0 && <span>Fuori dai progetti</span>}
+      {levels.map((path, i) => (
+        <span key={path}>
+          {i > 0 && <span aria-hidden="true"> / </span>}
+          <button type="button" className="link" title="Mostra nel workspace" onClick={() => useStudio.getState().revealFolder(path)}>
+            {path.split('/').at(-1)}
+          </button>
+        </span>
+      ))}
+    </nav>
   )
 }
 
@@ -83,7 +72,7 @@ function ModelPane({ modelId, beside }: { modelId: string; beside?: boolean }) {
             </select>
           </label>
         )}
-        {!beside && <FolderField modelId={modelId} folder={model.doc.folder ?? ''} />}
+        <ModelPath folder={model.doc.folder ?? ''} />
         {beside && (
           <button type="button" onClick={closeSplit}>
             Chiudi il confronto
@@ -214,6 +203,8 @@ export default function App() {
   const diagram = !!active && (viewMode[active.doc.id] ?? 'diagram') === 'diagram'
   const beside = split && split !== activeId && open[split] ? split : null
   const activeProvenance = active ? provenance[active.doc.id] : undefined
+  // Two open models with one name are told apart by their folder.
+  const sameName = (id: string) => tabs.some((other) => other !== id && open[other]?.doc.name === open[id]?.doc.name)
   const tabName = (id: string) => (id === DERIVE_TAB ? 'Derivazione' : id === RULES_TAB ? 'Regole' : (open[id]?.doc.name ?? id))
 
   return (
@@ -254,8 +245,9 @@ export default function App() {
           <div className="tabs" role="tablist" aria-label="Schede aperte">
             {tabs.map((id) => (
               <div key={id} className={`tab${id === activeId ? ' is-active' : ''}`}>
-                <button type="button" role="tab" aria-selected={id === activeId} onClick={() => activate(id)}>
+                <button type="button" role="tab" aria-selected={id === activeId} title={open[id] ? modelPath(open[id].doc) : undefined} onClick={() => activate(id)}>
                   {tabName(id)}
+                  {open[id]?.doc.folder && sameName(id) && <span className="tab-folder"> {folderLabel(open[id].doc.folder)}</span>}
                   {open[id]?.dirty && (
                     <span title="Modifiche non salvate">
                       {' '}
@@ -298,9 +290,9 @@ export default function App() {
           <div className="welcome">
             <h2>Apri un modello o creane uno</h2>
             <p>
-              A sinistra trovi i modelli del workspace, raggruppati per tipo. Con «+» ne crei uno nuovo, con «Importa XMI»
-              ne carichi uno esistente. Quando hai profilo, intento e modello di qualità, «Deriva un esercizio» produce la
-              specifica completa.
+              A sinistra trovi il workspace: i progetti, con le loro cartelle e i modelli. «Nuovo modello» ne crea uno,
+              «Importa XMI» ne carica uno esistente; le altre azioni sono nel menu «⋯» di ogni riga. Quando hai profilo,
+              intento e modello di qualità, «Deriva un esercizio» produce la specifica completa.
             </p>
           </div>
         )}

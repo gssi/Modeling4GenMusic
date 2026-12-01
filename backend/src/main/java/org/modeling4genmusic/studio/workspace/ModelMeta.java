@@ -15,6 +15,11 @@ public record ModelMeta(String name, String metamodel, int version, String role,
         return new ModelMeta(newName, metamodel, version + 1, newRole, folder);
     }
 
+    /** The same model under another name: its content, and so its version, do not change. */
+    public ModelMeta named(String newName) {
+        return new ModelMeta(newName, metamodel, version, role, folder);
+    }
+
     /** The same model elsewhere in the workspace: its content, and so its version, do not change. */
     public ModelMeta inFolder(String newFolder) {
         return new ModelMeta(name, metamodel, version, role, newFolder);

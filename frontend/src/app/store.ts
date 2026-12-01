@@ -19,6 +19,7 @@ import { type ClassDisplay, projectGraph } from '../editor/graph'
 import { autoLayout, placeNewNode, pushApart } from '../editor/layout'
 import { type Metamodels, canBeRoot, findClass, instantiate } from '../editor/metamodel'
 import { addChild, addRoot, cloneWithNewIds, locate, removeObjects, uniqueId } from '../editor/modelOps'
+import { isInside, movedPath } from './folders'
 
 /** Id of the tab that hosts the derivation view; it is not a model. */
 export const DERIVE_TAB = '@derive'
@@ -70,6 +71,8 @@ interface StudioState {
   summaries: MetamodelSummary[]
   metamodels: Metamodels
   models: ModelHeader[]
+  /** Every folder of the workspace by its path, the empty ones too. */
+  folders: string[]
   open: Record<string, OpenModel>
   tabs: string[]
   activeId: string | null
@@ -124,6 +127,16 @@ interface StudioState {
   /** Moves a model to a folder of the workspace ('' for none); its content is not touched. */
   moveModel: (id: string, folder: string) => Promise<void>
   deleteModel: (id: string) => Promise<void>
+  /** Gives a model another name; its content is not touched. */
+  renameModel: (id: string, name: string) => Promise<void>
+  createFolder: (path: string) => Promise<void>
+  /** Renames a folder or moves it elsewhere, with what it holds. True when done. */
+  moveFolder: (from: string, to: string) => Promise<boolean>
+  /** A folder the workspace panel is asked to show, opening the ones it is in. */
+  revealed: { path: string; at: number } | null
+  revealFolder: (path: string) => void
+  /** Deletes a folder with the folders and the models it holds. */
+  deleteFolder: (path: string) => Promise<void>
   openModel: (id: string, selectId?: string) => Promise<void>
   closeTab: (id: string) => void
   activate: (id: string) => void
@@ -286,6 +299,8 @@ export const useStudio = create<StudioState>((set, get) => {
     summaries: [],
     metamodels: {},
     models: [],
+    folders: [],
+    revealed: null,
     open: {},
     tabs: [],
     activeId: null,
@@ -461,8 +476,8 @@ export const useStudio = create<StudioState>((set, get) => {
         const descriptors = await Promise.all(summaries.map((s) => api.getMetamodel(s.prefix)))
         const metamodels: Metamodels = {}
         for (const d of descriptors) metamodels[d.nsURI] = d
-        const models = await api.listModels()
-        set({ summaries, metamodels, models, ready: true, loadError: null })
+        const [models, folders] = await Promise.all([api.listModels(), api.listFolders()])
+        set({ summaries, metamodels, models, folders, ready: true, loadError: null })
         void get().loadRules()
       } catch (e) {
         set({ loadError: message(e) })
@@ -471,7 +486,8 @@ export const useStudio = create<StudioState>((set, get) => {
 
     refreshModels: async () => {
       try {
-        set({ models: await api.listModels() })
+        const [models, folders] = await Promise.all([api.listModels(), api.listFolders()])
+        set({ models, folders })
       } catch (e) {
         set({ notice: { kind: 'error', text: message(e) } })
       }
@@ -503,9 +519,12 @@ export const useStudio = create<StudioState>((set, get) => {
     moveModel: async (id, folder) => {
       try {
         const moved = await api.moveModel(id, folder)
+        const folders = await api.listFolders()
         set((state) => {
           const opened = state.open[id]
           return {
+            folders,
+            externals: {},
             models: state.models.map((m) => (m.id === id ? { ...m, folder: moved.folder } : m)),
             open: opened ? { ...state.open, [id]: { ...opened, doc: { ...opened.doc, folder: moved.folder } } } : state.open,
           }
@@ -524,6 +543,65 @@ export const useStudio = create<StudioState>((set, get) => {
       } catch (e) {
         set({ notice: { kind: 'error', text: message(e) } })
       }
+    },
+
+    renameModel: async (id, name) => {
+      try {
+        const renamed = await api.renameModel(id, name)
+        set((state) => {
+          const opened = state.open[id]
+          return {
+            externals: {},
+            open: opened ? { ...state.open, [id]: { ...opened, doc: { ...opened.doc, name: renamed.name } } } : state.open,
+          }
+        })
+        await get().refreshModels()
+      } catch (e) {
+        set({ notice: { kind: 'error', text: `Nome non cambiato: ${message(e)}` } })
+      }
+    },
+
+    moveFolder: async (from, to) => {
+      try {
+        await api.moveFolder(from, to)
+      } catch (e) {
+        set({ notice: { kind: 'error', text: `Cartella non spostata: ${message(e)}` } })
+        return false
+      }
+      set((state) => ({
+        externals: {},
+        open: Object.fromEntries(
+          Object.entries(state.open).map(([id, model]) => [
+            id,
+            model.doc.folder ? { ...model, doc: { ...model.doc, folder: movedPath(model.doc.folder, from, to) } } : model,
+          ]),
+        ),
+      }))
+      await get().refreshModels()
+      return true
+    },
+
+    revealFolder: (path) => set((state) => ({ revealed: { path, at: (state.revealed?.at ?? 0) + 1 } })),
+
+    createFolder: async (path) => {
+      try {
+        await api.createFolder(path)
+        await get().refreshModels()
+      } catch (e) {
+        set({ notice: { kind: 'error', text: `Cartella non creata: ${message(e)}` } })
+      }
+    },
+
+    deleteFolder: async (path) => {
+      const inside = get().models.filter((m) => m.folder && isInside(m.folder, path))
+      try {
+        await api.deleteFolder(path, inside.length > 0)
+        for (const model of inside) get().closeTab(model.id)
+        set({ externals: {} })
+      } catch (e) {
+        set({ notice: { kind: 'error', text: `Cartella non eliminata: ${message(e)}` } })
+      }
+      await get().refreshModels()
     },
 
     openModel: async (id, selectId) => {

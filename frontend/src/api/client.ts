@@ -73,6 +73,7 @@ export const api = {
   createModel: (metamodel: string, name: string, role?: string, folder?: string) =>
     request<ModelDocument>(url('/models'), json('POST', { metamodel, name, role, folder })),
   moveModel: (id: string, folder: string) => request<ModelHeader>(url(`${model(id)}/folder`), json('PUT', { folder })),
+  renameModel: (id: string, name: string) => request<ModelHeader>(url(`${model(id)}/name`), json('PUT', { name })),
   getModel: (id: string) => request<ModelDocument>(url(model(id))),
   saveModel: (doc: ModelDocument) => request<ModelDocument>(url(model(doc.id)), json('PUT', doc)),
   deleteModel: (id: string) => request<void>(url(model(id)), { method: 'DELETE' }),
@@ -81,6 +82,13 @@ export const api = {
     form.append('file', file)
     return request<ModelDocument>(url('/models/import', { role, folder }), { method: 'POST', body: form })
   },
+
+  listFolders: () => request<string[]>(url('/folders')),
+  createFolder: (path: string) => request<{ path: string }>(url('/folders'), json('POST', { path })),
+  moveFolder: (from: string, to: string) => request<{ path: string }>(url('/folders'), json('PUT', { from, to })),
+  /** With `recursive` the models inside are deleted too; without, a folder that holds models is refused. */
+  deleteFolder: (path: string, recursive: boolean) =>
+    request<void>(url('/folders', { path, recursive: String(recursive) }), { method: 'DELETE' }),
 
   getLayout: (id: string) => request<ModelLayout>(url(`${model(id)}/layout`)),
   saveLayout: (id: string, layout: ModelLayout) =>

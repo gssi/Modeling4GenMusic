@@ -51,14 +51,14 @@ public class GenerationService {
     }
 
     public record GeneratorInfo(String id, String label, String model, boolean available, String reason,
-            boolean isDefault) {
+            boolean isDefault, ExerciseGenerator.Server server) {
     }
 
     public List<GeneratorInfo> generators() {
         return generators.stream().map(g -> {
             Availability a = g.availability();
             return new GeneratorInfo(g.id(), g.label(), a.model(), a.available(), a.reason(),
-                    g.id().equals(properties.defaultGenerator()));
+                    g.id().equals(properties.defaultGenerator()), a.server());
         }).toList();
     }
 

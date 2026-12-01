@@ -10,10 +10,13 @@ import java.text.Normalizer;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
@@ -40,6 +43,7 @@ import com.fasterxml.jackson.databind.node.JsonNodeFactory;
  * File-system persistence of the models. Each model {@code id} of a workspace is stored as
  * {@code id.xmi} (semantics only), {@code id.meta.json} (name, metamodel, version, role, folder) and
  * {@code id.layout.json} (diagram positions). References between models are relative hrefs.
+ * {@code folders.json} lists the folders of the workspace, so that an empty one is kept too.
  * <p>
  * Every save also leaves a copy in {@code .history/id/}: {@code N.xmi} with the content of version
  * {@code N} and {@code N.json} with its {@link ModelVersion}. Only the most recent ones are kept.
@@ -52,6 +56,7 @@ public class WorkspaceStore {
     private static final int MAX_FOLDER_DEPTH = 4;
     private static final Map<String, Object> XMI_OPTIONS = Map.of(XMLResource.OPTION_ENCODING, "UTF-8");
     private static final String HISTORY_DIR = ".history";
+    private static final String FOLDERS_FILE = "folders.json";
 
     private final Path root;
     private final MetamodelRegistry registry;
@@ -149,6 +154,7 @@ public class WorkspaceStore {
         XMLResource resource = (XMLResource) newResourceSet().createResource(uri(workspaceId, id));
         ModelMeta meta = new ModelMeta(name.strip(), ePackage.getNsURI(), 1, blankToNull(role), folderPath(folder));
         write(workspaceId, id, resource, meta, ModelVersion.CREATED, null);
+        registerFolder(workspaceId, meta.folder());
         return header(id, meta).withRoots(List.of());
     }
 
@@ -211,6 +217,7 @@ public class WorkspaceStore {
         String modelName = name == null || name.isBlank() ? id : name.strip();
         ModelMeta meta = new ModelMeta(modelName, ePackage.getNsURI(), 1, blankToNull(role), folderPath(folder));
         write(workspaceId, id, resource, meta, ModelVersion.IMPORTED, null);
+        registerFolder(workspaceId, meta.folder());
         return header(id, meta).withRoots(ModelJsonMapper.toJson(resource));
     }
 
@@ -249,17 +256,26 @@ public class WorkspaceStore {
         ModelMeta meta = new ModelMeta(name, ePackage.getNsURI(), previous == null ? 1 : previous.version() + 1,
                 blankToNull(role), previous == null ? folderPath(folder) : previous.folder());
         write(workspaceId, id, resource, meta, ModelVersion.DERIVED, null);
+        registerFolder(workspaceId, meta.folder());
         return header(id, meta).withRoots(ModelJsonMapper.toJson(resource));
     }
 
     /** Moves a model to another folder of the workspace, or out of every folder with a blank one. */
     public synchronized ModelDocument move(String workspaceId, String id, String folder) {
         ModelMeta next = readMeta(workspaceId, id).inFolder(folderPath(folder));
-        try {
-            json.writerWithDefaultPrettyPrinter().writeValue(metaFile(workspaceId, id).toFile(), next);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
+        writeMeta(workspaceId, id, next);
+        registerFolder(workspaceId, next.folder());
+        return header(id, next);
+    }
+
+    /** Gives a model another name. The content is not touched: no new version, and the id stays. */
+    public synchronized ModelDocument rename(String workspaceId, String id, String name) {
+        ModelMeta meta = readMeta(workspaceId, id);
+        if (name == null || name.isBlank()) {
+            throw ApiException.badRequest("Model name is required");
         }
+        ModelMeta next = meta.named(name.strip());
+        writeMeta(workspaceId, id, next);
         return header(id, next);
     }
 
@@ -285,6 +301,149 @@ public class WorkspaceStore {
             throw new UncheckedIOException(e);
         }
         return layout;
+    }
+
+    // ---------------------------------------------------------------- folders
+
+    /**
+     * Every folder of the workspace, parents included: the ones created on their own and the ones a
+     * model is in. A folder stays when its last model leaves, until it is deleted.
+     */
+    public synchronized List<String> folders(String workspaceId) {
+        Set<String> all = declaredFolders(workspaceId);
+        for (ModelDocument model : list(workspaceId, null)) {
+            all.addAll(withParents(model.folder()));
+        }
+        return List.copyOf(all);
+    }
+
+    public synchronized String createFolder(String workspaceId, String path) {
+        String folder = requireFolderPath(path);
+        if (folders(workspaceId).contains(folder)) {
+            throw ApiException.conflict("Folder '" + folder + "' already exists");
+        }
+        registerFolder(workspaceId, folder);
+        return folder;
+    }
+
+    /**
+     * Renames a folder or moves it elsewhere, with everything it contains. The models are not touched
+     * but for where they are shown: no new version.
+     */
+    public synchronized String moveFolder(String workspaceId, String from, String to) {
+        String source = requireFolderPath(from);
+        String target = requireFolderPath(to);
+        List<String> existing = folders(workspaceId);
+        if (!existing.contains(source)) {
+            throw ApiException.notFound("Unknown folder: " + source);
+        }
+        if (source.equals(target)) {
+            return target;
+        }
+        if (isInside(target, source)) {
+            throw ApiException.badRequest("A folder cannot be moved inside itself");
+        }
+        if (existing.contains(target)) {
+            throw ApiException.conflict("Folder '" + target + "' already exists");
+        }
+        List<String> moved = existing.stream().filter(f -> isInside(f, source))
+                .map(f -> target + f.substring(source.length())).toList();
+        // Checked before anything is written: a folder too deep after the move leaves all as it was.
+        moved.forEach(WorkspaceStore::folderPath);
+
+        for (ModelDocument model : list(workspaceId, null)) {
+            if (model.folder() != null && isInside(model.folder(), source)) {
+                ModelMeta meta = readMeta(workspaceId, model.id());
+                writeMeta(workspaceId, model.id(), meta.inFolder(target + meta.folder().substring(source.length())));
+            }
+        }
+        Set<String> declared = declaredFolders(workspaceId);
+        declared.removeIf(f -> isInside(f, source));
+        declared.addAll(withParents(target));
+        declared.addAll(moved);
+        writeFolders(workspaceId, declared);
+        return target;
+    }
+
+    /**
+     * Deletes a folder with the folders inside it. One that holds models is deleted only when
+     * {@code recursive}, and then its models are deleted too.
+     */
+    public synchronized void deleteFolder(String workspaceId, String path, boolean recursive) {
+        String folder = requireFolderPath(path);
+        if (!folders(workspaceId).contains(folder)) {
+            throw ApiException.notFound("Unknown folder: " + folder);
+        }
+        List<ModelDocument> inside = list(workspaceId, null).stream()
+                .filter(m -> m.folder() != null && isInside(m.folder(), folder)).toList();
+        if (!inside.isEmpty() && !recursive) {
+            throw ApiException.conflict("Folder '" + folder + "' is not empty: it holds " + inside.size()
+                    + (inside.size() == 1 ? " model" : " models"));
+        }
+        inside.forEach(model -> delete(workspaceId, model.id()));
+        Set<String> declared = declaredFolders(workspaceId);
+        declared.removeIf(f -> isInside(f, folder));
+        writeFolders(workspaceId, declared);
+    }
+
+    private void registerFolder(String workspaceId, String folder) {
+        if (folder == null) {
+            return;
+        }
+        Set<String> declared = declaredFolders(workspaceId);
+        if (declared.addAll(withParents(folder))) {
+            writeFolders(workspaceId, declared);
+        }
+    }
+
+    private Set<String> declaredFolders(String workspaceId) {
+        Path file = dir(workspaceId).resolve(FOLDERS_FILE);
+        Set<String> result = new TreeSet<>();
+        if (!Files.exists(file)) {
+            return result;
+        }
+        try {
+            for (JsonNode entry : json.readTree(file.toFile())) {
+                result.addAll(withParents(folderPath(entry.asText())));
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return result;
+    }
+
+    private void writeFolders(String workspaceId, Collection<String> folders) {
+        try {
+            Files.createDirectories(dir(workspaceId));
+            json.writerWithDefaultPrettyPrinter().writeValue(dir(workspaceId).resolve(FOLDERS_FILE).toFile(),
+                    new TreeSet<>(folders));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static String requireFolderPath(String path) {
+        String folder = folderPath(path);
+        if (folder == null) {
+            throw ApiException.badRequest("Folder name is required");
+        }
+        return folder;
+    }
+
+    /** The folder itself or one inside it. */
+    private static boolean isInside(String folder, String ancestor) {
+        return folder.equals(ancestor) || folder.startsWith(ancestor + "/");
+    }
+
+    private static List<String> withParents(String folder) {
+        List<String> result = new ArrayList<>();
+        if (folder != null) {
+            for (int slash = folder.indexOf('/'); slash >= 0; slash = folder.indexOf('/', slash + 1)) {
+                result.add(folder.substring(0, slash));
+            }
+            result.add(folder);
+        }
+        return result;
     }
 
     // ---------------------------------------------------------------- history
@@ -468,6 +627,14 @@ public class WorkspaceStore {
         }
     }
 
+    private void writeMeta(String workspaceId, String id, ModelMeta meta) {
+        try {
+            json.writerWithDefaultPrettyPrinter().writeValue(metaFile(workspaceId, id).toFile(), meta);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private void requireExists(String workspaceId, String id) {
         if (!Files.exists(metaFile(workspaceId, id)) || !Files.exists(xmiFile(workspaceId, id))) {
             throw ApiException.notFound("Unknown model: " + id);
@@ -481,7 +648,7 @@ public class WorkspaceStore {
 
     /**
      * A folder as it is kept: levels separated by a single {@code /}, each one trimmed; null for no
-     * folder. It is only a label, never a path on the disk.
+     * folder. It is never a path on the disk: the files of all the models stay side by side.
      */
     static String folderPath(String folder) {
         if (folder == null) {

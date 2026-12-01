@@ -1,11 +1,25 @@
+# The whole Studio: editor, API and the Ollama that runs the language models.
+#
+#   docker compose up --build
+#
+# The first start downloads the two models (about 13 GB) into a Docker volume; the editor works in
+# the meantime, and the models show as available when the download ends.
 services:
   backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      # Ollama runs on the host machine, outside the container.
-      STUDIO_OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # The Ollama of this file. To use one that runs on the host instead (on a Mac it is the only
+      # way to the GPU), set STUDIO_OLLAMA_BASE_URL=http://host.docker.internal:11434 and start
+      # only "backend" and "frontend".
+      STUDIO_OLLAMA_BASE_URL: ${STUDIO_OLLAMA_BASE_URL:-http://ollama:11434}
+      STUDIO_OLLAMA_TOKEN: ${STUDIO_OLLAMA_TOKEN:-}
+      STUDIO_OLLAMA_MODEL: ${STUDIO_OLLAMA_MODEL:-hf.co/mradermacher/ChatMusician-GGUF:Q4_K_M}
+      STUDIO_ASSISTANT_MODEL: ${STUDIO_ASSISTANT_MODEL:-qwen2.5-coder:14b}
+      # Generous: without a GPU a model takes minutes to load and to answer.
+      STUDIO_OLLAMA_TIMEOUT: ${STUDIO_OLLAMA_TIMEOUT:-600s}
+      STUDIO_ASSISTANT_TIMEOUT: ${STUDIO_ASSISTANT_TIMEOUT:-600s}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
@@ -20,3 +34,42 @@ services:
       - backend
     ports:
       - "8081:80"
+
+  # Not published on the host: only the backend talks to it. Runs on the CPU; with an NVIDIA GPU
+  # add docker-compose.gpu.yml.
+  ollama:
+    image: ollama/ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 30m
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+    restart: unless-stopped
+
+  # Downloads the models once and exits; what is already in the volume is not downloaded again.
+  ollama-models:
+    image: ollama/ollama
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: ollama:11434
+      GENERATION_MODEL: ${STUDIO_OLLAMA_MODEL:-hf.co/mradermacher/ChatMusician-GGUF:Q4_K_M}
+      ASSISTANT_MODEL: ${STUDIO_ASSISTANT_MODEL:-qwen2.5-coder:14b}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        for model in "$$GENERATION_MODEL" "$$ASSISTANT_MODEL"; do
+          echo "Pulling $$model"
+          ollama pull "$$model"
+        done
+        echo "The models are ready."
+    restart: "no"
+
+volumes:
+  ollama:

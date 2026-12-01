@@ -3,6 +3,7 @@ import type { GenerationReport } from '../api/types'
 import { useStudio } from '../app/store'
 import { allObjects } from '../editor/modelOps'
 import { ScorePlayer } from './ScorePlayer'
+import { serverState } from './serverState'
 
 /** General MIDI program for each instrument of the profile metamodel. */
 const MIDI_PROGRAMS: Record<string, number> = { PIANO: 0, GUITAR: 24, FLUTE: 73 }
@@ -29,9 +30,10 @@ export function GenerationPanel({ modelId }: { modelId: string }) {
   const generatorId = useStudio((s) => s.generatorId)
   const { generate, loadGenerators, chooseGenerator } = useStudio.getState()
 
+  // Read again when a generation ends: by then the model is in memory, or the server is gone.
   useEffect(() => {
-    void loadGenerators()
-  }, [loadGenerators])
+    if (!generating) void loadGenerators()
+  }, [loadGenerators, generating])
 
   const render = allObjects(model.doc.roots).find((o) => o.eClass === 'RenderConstraint')
   const scale = Number(render?.attributes.staffScale ?? 1) || 1
@@ -61,8 +63,18 @@ export function GenerationPanel({ modelId }: { modelId: string }) {
               <span>
                 <strong>{g.label}</strong>
                 {g.id === 'mock' && <span className="hint"> Sempre lo stesso brano di prova, qualunque sia la spec.</span>}
-                {g.model && <span className="hint"> Modello musicale locale: {g.model}.</span>}
+                {g.model && (
+                  <span className="hint">
+                    {' '}
+                    {g.server?.remote ? `Modello musicale su un server remoto (${g.server.host})` : 'Modello musicale locale'}: {g.model}.
+                  </span>
+                )}
                 {!g.available && g.reason && <span className="generator-reason"> Non disponibile. {g.reason}.</span>}
+                {g.available && g.server && (
+                  <span className={`generator-server is-${serverState(g.server).tone}`} role="status">
+                    {serverState(g.server).text}
+                  </span>
+                )}
               </span>
             </label>
           ))}
@@ -77,7 +89,10 @@ export function GenerationPanel({ modelId }: { modelId: string }) {
         </div>
         {generating && chosen?.model && (
           <p className="hint" role="status">
-            Il modello scrive e l’esercizio viene controllato; se non rispetta la spec si riprova. Può volerci qualche decina di secondi.
+            Il modello scrive e l’esercizio viene controllato; se non rispetta la spec si riprova.{' '}
+            {chosen.server && !chosen.server.loaded
+              ? 'Prima va caricato in memoria: può volerci un paio di minuti.'
+              : 'Può volerci qualche decina di secondi.'}
           </p>
         )}
       </section>

@@ -259,122 +259,251 @@ button.link {
   flex: 1 1 55%;
   min-height: 0;
   overflow-y: auto;
-  padding: 0.75rem;
+  padding: 0.75rem 0.5rem;
 }
 
 .workspace-head {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.625rem;
+  padding: 0 0.25rem;
+}
+
+.workspace-title {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 0.75rem;
-}
-
-.workspace-group {
-  margin-bottom: 1rem;
-}
-
-.workspace-group h3 {
-  display: flex;
-  align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.125rem;
 }
 
-.workspace-group h3 .icon {
-  margin-left: auto;
+.workspace-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
 }
 
-.workspace-group .hint {
-  padding-left: 1.25rem;
+.workspace-title button,
+
+.workspace-tools button {
+  padding-inline: 0.5rem;
+  font-size: 0.875rem;
 }
 
-.workspace-group li {
+.workspace-search {
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid #7a8294;
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.workspace > .hint {
+  padding: 0 0.25rem;
+}
+
+.workspace-loose h3 {
+  margin: 0.75rem 0 0.125rem;
+  padding: 0 0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+/* One row of the tree, a folder or a model: set in by how deep it is. */
+.tree-models {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree-row {
+  position: relative;
   display: flex;
   align-items: center;
+  min-width: 0;
+  padding-left: calc(var(--depth, 0) * 0.875rem);
   border-radius: 6px;
 }
 
-.workspace-group li.is-active {
+.tree-row:hover,
+.tree-row:focus-within {
+  background: var(--panel-strong);
+}
+
+.tree-row.is-drop,
+.workspace.is-drop {
+  background: #e4e2fb;
+  box-shadow: inset 0 0 0 2px var(--focus);
+}
+
+.tree-row[draggable='true'] {
+  -webkit-user-drag: element;
+}
+
+.tree-row.is-renaming {
+  gap: 0.375rem;
+  min-height: 1.875rem;
+  padding-right: 0.25rem;
+  background: none;
+}
+
+.tree-row.is-model.is-renaming {
+  padding-left: calc(var(--depth, 0) * 0.875rem + 1.75rem);
+}
+
+.tree-row.is-folder.is-renaming {
+  padding-left: calc(var(--depth, 0) * 0.875rem + 0.25rem);
+}
+
+.tree-rename {
+  flex: 1;
+  min-width: 0;
+  min-height: 1.625rem;
+  padding: 0 0.375rem;
+  border: 1px solid var(--focus);
+  border-radius: 4px;
+  background: var(--paper);
+}
+
+.tree-row.is-active {
   background: var(--paper);
   box-shadow: inset 3px 0 0 var(--ink);
 }
 
-.workspace-folder {
-  margin-bottom: 0.5rem;
-  border-top: 1px solid var(--line);
-}
-
-.workspace-folder-head {
-  display: flex;
-  align-items: center;
-}
-
-.workspace-folder-toggle {
+.tree-main {
   flex: 1;
   display: flex;
   align-items: center;
   gap: 0.375rem;
   min-width: 0;
-  padding: 0.25rem 0.25rem 0.25rem 0;
+  min-height: 1.875rem;
+  padding: 0.125rem 0.25rem;
   border: 0;
   background: none;
-  font-weight: 700;
   text-align: left;
 }
 
-.workspace-folder-mark {
+.tree-row.is-folder .tree-main {
+  font-weight: 700;
+}
+
+/* A model lines up with the name of the folder it is in, past the mark that opens it. */
+.tree-row.is-model .tree-main {
+  padding-left: 1.5rem;
+}
+
+.tree-mark {
   flex: none;
   width: 0.875rem;
   color: var(--ink-soft);
 }
 
-.workspace-folder-name {
+.tree-icon {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.tree-dot {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+}
+
+.tree-name {
+  flex: 0 1 auto;
+  min-width: 3ch;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.workspace-folder-count {
+.tree-tag,
+.tree-count {
   flex: none;
+  margin-left: auto;
+  min-width: 1.5rem;
+  padding-left: 0.25rem;
   color: var(--ink-soft);
   font-size: 0.8125rem;
   font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
 }
 
-/* What is inside a folder is set in from its name; a folder inside it is set in again. */
-.workspace-folder-body {
-  padding-left: 0.875rem;
+/* The actions of a row take the place of its tag while the row is pointed at or has the focus. */
+.tree-more {
+  position: absolute;
+  top: 0.0625rem;
+  right: 0;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  opacity: 0;
 }
 
-.workspace-folder-body .workspace-group {
-  margin-bottom: 0.5rem;
+.tree-row:hover .tree-more,
+.tree-row:focus-within .tree-more {
+  opacity: 1;
 }
 
-.workspace-folder-body .workspace-group h3 {
-  font-size: 0.875rem;
-  font-weight: 400;
-  color: var(--ink-soft);
+.tree-row:hover .tree-tag,
+.tree-row:focus-within .tree-tag,
+.tree-row:hover .tree-count,
+.tree-row:focus-within .tree-count {
+  visibility: hidden;
 }
 
-.workspace-model {
-  flex: 1;
+@media (hover: none) {
+  .tree-more {
+    opacity: 1;
+  }
+
+  .tree-main {
+    padding-right: 1.875rem;
+  }
+}
+
+.tree-empty {
+  margin: 0;
+  padding: 0.125rem 0.25rem 0.125rem calc(var(--depth, 0) * 0.875rem + 1.5rem);
+  font-style: italic;
+}
+
+.menu-popup {
+  position: fixed;
+  z-index: 40;
   display: grid;
-  min-width: 0;
-  padding: 0.25rem 0.5rem 0.25rem 1.25rem;
+  min-width: 12rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: 0 10px 28px rgb(26 32 48 / 0.22);
+}
+
+.menu-popup > button {
+  min-height: 2rem;
+  padding: 0.25rem 0.625rem;
   border: 0;
+  border-radius: 4px;
   background: none;
   text-align: left;
 }
 
-.workspace-model-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.menu-popup > button:hover:not(:disabled),
+.menu-popup > button:focus-visible {
+  background: var(--panel-strong);
 }
 
-.workspace-model-role {
-  color: var(--ink-soft);
-  font-size: 0.8125rem;
+.menu-popup > button.is-danger:not(:disabled) {
+  color: var(--error);
+}
+
+.menu-popup > button.is-separated {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 4px 4px;
 }
 
 .palette-swatch {
@@ -434,6 +563,12 @@ button.link {
   border: 0;
   background: none;
   white-space: nowrap;
+}
+
+.tab-folder {
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 400;
 }
 
 .canvas {
@@ -1599,8 +1734,13 @@ button.link {
   font-weight: 400;
 }
 
-.pane-role input {
-  width: 11rem;
+.pane-path {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.pane-path button.link {
+  color: inherit;
 }
 
 .generator-choice {
@@ -1639,6 +1779,27 @@ button.link {
 
 .generator-reason {
   color: var(--error);
+}
+
+/* The state of the server that runs the model: a line of its own, with a mark that says how it is. */
+.generator-server {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+}
+
+.generator-server::before {
+  content: '●';
+  margin-right: 0.375rem;
+}
+
+.generator-server.is-ok::before {
+  color: var(--ok);
+}
+
+.generator-server.is-wait::before,
+.generator-server.is-slow::before {
+  color: var(--warning);
 }
 
 .attempt {

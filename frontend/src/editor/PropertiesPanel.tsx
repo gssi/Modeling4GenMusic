@@ -9,6 +9,7 @@ import type {
 import { useStudio } from '../app/store'
 import { conformsTo, findClass, hasRoom, plainReferences } from './metamodel'
 import { allObjects, locate, removeReference, renameId, setAttribute, setReference } from './modelOps'
+import { modelPath } from '../app/folders'
 
 interface Candidate {
   ref: Ref
@@ -277,7 +278,7 @@ export function PropertiesPanel({ modelId, extra }: PropertiesPanelProps) {
           result.push({
             ref: { model: external.id, id: other.id },
             label: `${other.id} : ${other.eClass}`,
-            group: external.name,
+            group: modelPath(external),
           })
         }
       }

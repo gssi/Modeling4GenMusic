@@ -121,6 +121,26 @@ class ModelApiTest {
     }
 
     @Test
+    void aModelIsRenamedWithoutANewVersion() throws Exception {
+        mvc.perform(post("/api/models").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"metamodel\":\"http://music/profile\",\"name\":\"Before\",\"folder\":\"Rinomine\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(put("/api/models/before/name").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"  After \"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.id").value("before"))
+                .andExpect(jsonPath("$.name").value("After")).andExpect(jsonPath("$.folder").value("Rinomine"))
+                .andExpect(jsonPath("$.version").value(1));
+        mvc.perform(get("/api/models/before")).andExpect(jsonPath("$.name").value("After"));
+        mvc.perform(get("/api/models/before/versions")).andExpect(jsonPath("$", hasSize(1)));
+
+        mvc.perform(put("/api/models/before/name").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\" \"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put("/api/models/nobody/name").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"name\":\"x\"}")).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/models/before")).andExpect(status().isNoContent());
+    }
+
+    @Test
     void keepsTheHistoryOfAModelAndRestoresAPastVersion() throws Exception {
         mvc.perform(post("/api/models").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"metamodel\":\"http://music/profile\",\"name\":\"History Test\"}"))

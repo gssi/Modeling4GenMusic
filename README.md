@@ -36,12 +36,42 @@ docs/         changelog e ADR
 
 ## Avvio con Docker
 
+Serve solo [Docker](https://docs.docker.com/get-docker/), con circa 16 GB di spazio libero.
+
 ```
 docker compose up --build
 ```
 
 L'editor risponde su http://localhost:8081, le API su http://localhost:8080/api. I modelli vengono
 salvati in `workspace/`.
+
+Lo stesso comando avvia anche [Ollama](https://ollama.com) e, al primo avvio, scarica i due modelli
+linguistici usati dallo Studio: quello che scrive gli esercizi (4 GB) e quello dell'assistente delle
+regole (9 GB). Il download va avanti in background e si vede nei log del servizio `ollama-models`;
+intanto l'editor funziona già, e nella vista «Esercizio» il generatore «Ollama» diventa disponibile
+quando il download è finito. I modelli restano in un volume Docker: agli avvii successivi non si
+riscaricano.
+
+Senza GPU i modelli girano sul processore: la prima risposta aspetta il caricamento in memoria e
+ogni generazione richiede da decine di secondi a qualche minuto. La riga di stato sotto «Ollama»
+dice se il modello è già in memoria. Per andare più veloci:
+
+- **Linux o Windows con GPU NVIDIA** (serve il
+  [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)):
+
+  ```
+  docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+  ```
+
+- **Mac**: Docker non raggiunge la GPU. Installa Ollama sul Mac, scarica i modelli (vedi sotto) e
+  avvia solo editor e API, puntati all'Ollama della macchina:
+
+  ```
+  STUDIO_OLLAMA_BASE_URL=http://host.docker.internal:11434 docker compose up --build backend frontend
+  ```
+
+Per usare altri modelli imposta `STUDIO_OLLAMA_MODEL` e `STUDIO_ASSISTANT_MODEL` prima del comando,
+o in un file `.env` accanto a `docker-compose.yml`.
 
 ## Sviluppo
 
@@ -66,7 +96,8 @@ temporaneo, quindi non tocca i modelli di `workspace/`.
 ## Generazione con Ollama
 
 L'esercizio può essere scritto da [ChatMusician](https://huggingface.co/m-a-p/ChatMusician), un
-modello addestrato sulla notazione ABC, eseguito in locale da [Ollama](https://ollama.com).
+modello addestrato sulla notazione ABC, eseguito in locale da [Ollama](https://ollama.com). Con
+Docker è già tutto pronto; in sviluppo, o su un Mac per usare la GPU, Ollama va avviato a mano:
 
 ```
 ollama serve
@@ -81,8 +112,11 @@ Dettagli e misure in [docs/adr/0002-generation-with-ollama.md](docs/adr/0002-gen
 
 Le impostazioni sono in `backend/src/main/resources/application.properties` (`studio.ollama.*`,
 `studio.generation.*`) e si possono sovrascrivere con variabili d'ambiente, per esempio
-`STUDIO_GENERATION_MAX_ATTEMPTS=5`. Con Docker il backend raggiunge l'Ollama della macchina
-all'indirizzo `host.docker.internal:11434`.
+`STUDIO_GENERATION_MAX_ATTEMPTS=5`.
+
+Ollama può anche girare su un'altra macchina: al backend basta `STUDIO_OLLAMA_BASE_URL`. Se davanti
+c'è un proxy che chiede un token, `STUDIO_OLLAMA_TOKEN` lo invia come `Authorization: Bearer`; il
+token non va scritto in `application.properties`.
 
 ## Modelli sul disco
 
@@ -92,20 +126,33 @@ Ogni modello `id` di un workspace è fatto di tre file in `workspace/<workspace>
 - `id.meta.json`: nome, metamodello, versione (lock ottimistico), ruolo e cartella;
 - `id.layout.json`: posizioni dei nodi nel diagramma.
 
-### Cartelle
+### Progetti e cartelle
 
-I modelli si possono raccogliere in cartelle, anche una dentro l'altra (`Classe 3/Giulia`). Il
-pannello «Modelli» le mostra come sezioni che si aprono e chiudono; dentro ciascuna i modelli
-restano raggruppati per tipo. Un modello si sposta dal campo «Cartella» della sua barra, senza
-salvarlo; «+» e «↥» dentro una cartella creano o importano lì. Ciò che si deriva da un intento
+Il pannello «Workspace» è un unico albero: in cima i progetti, dentro di essi le cartelle (fino a
+quattro livelli, `Classe 3/Giulia`), e i modelli come foglie, con il tipo indicato da colore ed
+etichetta. I modelli fuori da ogni progetto stanno in fondo. Il campo di ricerca filtra per nome.
+
+Le azioni di una riga sono nel suo menu, con «⋯» o con il clic destro: nuovo modello, nuova
+cartella, importa XMI, rinomina, sposta, elimina. Modelli e cartelle si spostano anche
+trascinandoli su una cartella, o sul pannello per portarli in cima. Ciò che si deriva da un intento
 finisce nella cartella dell'intento.
 
-Una cartella è un'etichetta del modello, scritta in `id.meta.json`: sul disco i file restano tutti
-uno accanto all'altro e gli identificativi non cambiano, quindi spostare un modello non tocca i
-riferimenti di chi lo cita, né la sua cronologia. Una cartella esiste finché contiene un modello.
+Una cartella non è una directory: sul disco i file dei modelli restano tutti uno accanto all'altro
+e gli identificativi non cambiano, quindi spostare o rinominare non tocca i riferimenti di chi cita
+un modello, né la sua cronologia, e non crea una nuova versione. Il modello porta la propria
+cartella in `id.meta.json`; l'elenco delle cartelle sta in `folders.json`, così una cartella resta
+anche vuota, finché non la si elimina. Eliminare una cartella che contiene modelli elimina anche
+quelli, dopo una conferma.
 
-API: `PUT /api/models/{id}/folder` con `{"folder": "Classe 3/Giulia"}` (vuoto per toglierlo da ogni
-cartella); `folder` è accettato anche da `POST /api/models` e `POST /api/models/import`.
+API:
+
+- `GET /api/folders`: i percorsi di tutte le cartelle;
+- `POST /api/folders` con `{"path": "Classe 3/Giulia"}`: crea una cartella;
+- `PUT /api/folders` con `{"from": "Classe 3", "to": "Terza"}`: rinomina o sposta, con il contenuto;
+- `DELETE /api/folders?path=Terza`: elimina; con modelli all'interno serve `recursive=true`;
+- `PUT /api/models/{id}/folder` con `{"folder": "Classe 3/Giulia"}` (vuoto per toglierlo da ogni
+  cartella); `folder` è accettato anche da `POST /api/models` e `POST /api/models/import`;
+- `PUT /api/models/{id}/name` con `{"name": "..."}`: rinomina un modello.
 
 ### Versioni
 
