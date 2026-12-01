@@ -67,7 +67,9 @@ public class OllamaClient {
                 }
             }
             return ExerciseGenerator.Availability.missing(model,
-                    "Il modello non è stato scaricato: esegui «ollama pull " + model + "»");
+                    "Il modello non è ancora stato scaricato. Con Docker il download parte da solo al primo "
+                            + "avvio e richiede alcuni minuti: attendi e ricarica la pagina. Con un Ollama "
+                            + "installato a mano esegui «ollama pull " + model + "»");
         } catch (IOException | IllegalArgumentException e) {
             return ExerciseGenerator.Availability.missing(model, unreachable());
         } catch (InterruptedException e) {
