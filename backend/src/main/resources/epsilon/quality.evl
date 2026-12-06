@@ -6,7 +6,7 @@ context Q!QualityModel {
 
   constraint UniqueDimensionNames {
     check: self.dimensions.collect(d | d.name).asSet().size() = self.dimensions.size()
-    message: "Due dimensioni del modello di qualità hanno lo stesso nome"
+    message: "Two dimensions of the quality model have the same name"
   }
 }
 
@@ -14,26 +14,26 @@ context Q!QualityDimension {
 
   critique BandCoverage {
     check: self.coversUnitInterval()
-    message: "Le bande di " + self.caption() + " devono coprire [0, 1] senza buchi né sovrapposizioni"
+    message: "The bands of " + self.caption() + " must cover [0, 1] with no gaps or overlaps"
   }
 
   // The metric is a measure the studio knows how to take on an exercise: a new one needs code.
   constraint KnownMetric {
     check: metrics.isKnown(self.metric)
-    message: self.caption() + ": la metrica «" + self.metric + "» non esiste. Quelle disponibili: "
+    message: self.caption() + ": the metric “" + self.metric + "” does not exist. Available ones: "
       + metrics.names().concat(", ")
   }
 
   constraint OneBandPerLevel {
     check: self.bands.collect(b | b.level).asSet().size() = self.bands.size()
-    message: self.caption() + ": un livello ha più di una banda"
+    message: self.caption() + ": a level has more than one band"
   }
 
   // A goal at a level without a band could not be resolved to thresholds.
   critique DefaultLevelHasABand {
     guard: self.implicit
     check: self.bands.exists(b | b.level = self.defaultLevel)
-    message: self.caption() + ": il livello predefinito " + self.defaultLevel + " non ha una banda"
+    message: self.caption() + ": the default level " + self.defaultLevel + " has no band"
   }
 }
 
@@ -41,7 +41,7 @@ context Q!Band {
 
   constraint BandOrder {
     check: self.min < self.max
-    message: "Banda " + self.level + ": il minimo (" + self.min + ") deve essere minore del massimo ("
+    message: "Band " + self.level + ": the minimum (" + self.min + ") must be lower than the maximum ("
       + self.max + ")"
   }
 }

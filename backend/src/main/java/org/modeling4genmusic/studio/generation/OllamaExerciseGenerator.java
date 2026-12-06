@@ -60,7 +60,7 @@ public class OllamaExerciseGenerator implements ExerciseGenerator {
         int bpm = number(spec, "maxBpm") > 0 ? number(spec, "maxBpm") : number(spec, "requestedBpm");
         String tempo = bpm > 0 ? "1/4=" + bpm : null;
 
-        String header = "X:1\nT:Esercizio\nL:1/8\n" + (tempo == null ? "" : "Q:" + tempo + "\n") + "M:" + meter + "\nK:" + key
+        String header = "X:1\nT:Exercise\nL:1/8\n" + (tempo == null ? "" : "Q:" + tempo + "\n") + "M:" + meter + "\nK:" + key
                 + "\n";
         long seed = ThreadLocalRandom.current().nextLong(1, Integer.MAX_VALUE);
         long start = System.nanoTime();

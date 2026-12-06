@@ -12,7 +12,7 @@ public class MockExerciseGenerator implements ExerciseGenerator {
 
     static final String ABC = """
             X:1
-            T:Esercizio croma puntata
+            T:Dotted eighth exercise
             M:4/4
             L:1/8
             Q:1/4=72
@@ -28,7 +28,7 @@ public class MockExerciseGenerator implements ExerciseGenerator {
 
     @Override
     public String label() {
-        return "Esempio";
+        return "Example";
     }
 
     @Override

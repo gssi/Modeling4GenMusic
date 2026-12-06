@@ -1,6 +1,6 @@
-const NAMES = ['Do', 'Do♯', 'Re', 'Re♯', 'Mi', 'Fa', 'Fa♯', 'Sol', 'Sol♯', 'La', 'La♯', 'Si']
+const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B']
 
-/** Italian note name with the octave number of scientific pitch notation (MIDI 60 is Do4). */
+/** Note name with the octave number of scientific pitch notation (MIDI 60 is C4). */
 export function midiName(midi: number): string {
   return `${NAMES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`
 }

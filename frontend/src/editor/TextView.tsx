@@ -93,39 +93,39 @@ export function TextView({ modelId, toolbarExtra }: TextViewProps) {
 
   return (
     <div className="canvas">
-      <div className="canvas-toolbar" role="toolbar" aria-label="Azioni sul modello">
+      <div className="canvas-toolbar" role="toolbar" aria-label="Model actions">
         <button type="button" className="primary" onClick={() => void save(modelId)} disabled={!model.dirty || invalid}>
-          Salva
+          Save
         </button>
         <button
           type="button"
           onClick={() => void validate(modelId)}
           disabled={model.dirty || invalid}
-          title={model.dirty || invalid ? 'Salva per poter validare' : undefined}
+          title={model.dirty || invalid ? 'Save to validate' : undefined}
         >
-          Valida
+          Validate
         </button>
         {toolbarExtra}
         <span className="toolbar-gap" />
         <button type="button" onClick={() => undo(modelId)} disabled={!model.past.length}>
-          Annulla
+          Undo
         </button>
         <button type="button" onClick={() => redo(modelId)} disabled={!model.future.length}>
-          Ripeti
+          Redo
         </button>
         <span className="toolbar-gap" />
         <button
           type="button"
           onClick={() => downloadText(toYamlFile(model.doc, metamodels), `${modelId}.yaml`, 'application/yaml')}
           disabled={invalid}
-          title={invalid ? 'Correggi gli errori per esportare' : undefined}
+          title={invalid ? 'Fix the errors to export' : undefined}
         >
-          Esporta YAML
+          Export YAML
         </button>
       </div>
       <div className="text-view">
         <label htmlFor={sourceId} className="visually-hidden">
-          Testo YAML di {model.doc.name}
+          YAML text of {model.doc.name}
         </label>
         <textarea
           id={sourceId}
@@ -143,14 +143,16 @@ export function TextView({ modelId, toolbarExtra }: TextViewProps) {
           {invalid ? (
             <div className="rule-problems">
               <p>
-                {problems.length === 1 ? 'C’è un errore nel testo' : `Ci sono ${problems.length} errori nel testo`}: finché non lo
-                correggi il modello resta com’era.
+                {problems.length === 1
+                  ? 'There is an error in the text: until you fix it'
+                  : `There are ${problems.length} errors in the text: until you fix them`}{' '}
+                the model stays as it was.
               </p>
               <ul>
                 {problems.map((p, i) => (
                   <li key={i}>
                     <button type="button" className="link" onClick={() => goToLine(p.line)}>
-                      riga {p.line}, colonna {p.column}
+                      line {p.line}, column {p.column}
                     </button>
                     : {p.reason}
                   </li>
@@ -158,7 +160,7 @@ export function TextView({ modelId, toolbarExtra }: TextViewProps) {
               </ul>
             </div>
           ) : (
-            <p className="hint">Testo corretto: il modello lo segue mentre scrivi.</p>
+            <p className="hint">The text is correct: the model follows it as you type.</p>
           )}
         </div>
       </div>

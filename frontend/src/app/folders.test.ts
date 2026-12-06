@@ -20,65 +20,65 @@ import {
 const model = (id: string, folder?: string): ModelHeader => ({ id, name: id, metamodel: 'http://music/profile', version: 1, folder })
 
 describe('workspace folders', () => {
-  const models = [model('a'), model('b', 'Esperimento/C2'), model('c', 'Giulia'), model('d', 'Esperimento/C10'), model('e', 'Esperimento'), model('f', ' Esperimento / C2 ')]
+  const models = [model('a'), model('b', 'Experiment/C2'), model('c', 'Giulia'), model('d', 'Experiment/C10'), model('e', 'Experiment'), model('f', ' Experiment / C2 ')]
 
   it('normalises a path', () => {
-    expect(folderPath(' Classe 3 // Pianoforte/ ')).toBe('Classe 3/Pianoforte')
+    expect(folderPath(' Class 3 // Piano/ ')).toBe('Class 3/Piano')
     expect(folderPath('  ')).toBe('')
     expect(folderPath(undefined)).toBe('')
   })
 
   it('reads a path', () => {
     expect(folderDepth('')).toBe(0)
-    expect(folderDepth('Classe 3/Pianoforte')).toBe(2)
-    expect(folderLabel('Classe 3/Pianoforte')).toBe('Classe 3 / Pianoforte')
+    expect(folderDepth('Class 3/Piano')).toBe(2)
+    expect(folderLabel('Class 3/Piano')).toBe('Class 3 / Piano')
     expect(ancestors('a/b/c')).toEqual(['a', 'a/b', 'a/b/c'])
     expect(ancestors('')).toEqual([])
-    expect(isInside('Classe 3/Pianoforte', 'Classe 3')).toBe(true)
-    expect(isInside('Classe 3', 'Classe 3')).toBe(true)
-    expect(isInside('Classe 30', 'Classe 3')).toBe(false)
-    expect(isInside('Classe 3', '')).toBe(true)
+    expect(isInside('Class 3/Piano', 'Class 3')).toBe(true)
+    expect(isInside('Class 3', 'Class 3')).toBe(true)
+    expect(isInside('Class 30', 'Class 3')).toBe(false)
+    expect(isInside('Class 3', '')).toBe(true)
   })
 
   it('arranges the models by folder, keeping the ones without a folder at the top', () => {
     const tree = folderTree(models)
     expect(tree.models.map((m) => m.id)).toEqual(['a'])
-    expect(tree.children.map((c) => c.path)).toEqual(['Esperimento', 'Giulia'])
+    expect(tree.children.map((c) => c.path)).toEqual(['Experiment', 'Giulia'])
     const experiment = tree.children[0]
     expect(experiment.models.map((m) => m.id)).toEqual(['e'])
     // numbers sort as numbers: C2 before C10
     expect(experiment.children.map((c) => [c.name, c.path, c.models.map((m) => m.id)])).toEqual([
-      ['C2', 'Esperimento/C2', ['b', 'f']],
-      ['C10', 'Esperimento/C10', ['d']],
+      ['C2', 'Experiment/C2', ['b', 'f']],
+      ['C10', 'Experiment/C10', ['d']],
     ])
     expect(countModels(experiment)).toBe(4)
     expect(countModels(tree)).toBe(6)
   })
 
   it('keeps the folders that hold no model', () => {
-    const tree = folderTree(models, ['Vuota', 'Giulia/Compiti', 'Esperimento'])
-    expect(folderPaths(tree)).toEqual(['Esperimento', 'Esperimento/C2', 'Esperimento/C10', 'Giulia', 'Giulia/Compiti', 'Vuota'])
+    const tree = folderTree(models, ['Spare', 'Giulia/Homework', 'Experiment'])
+    expect(folderPaths(tree)).toEqual(['Experiment', 'Experiment/C2', 'Experiment/C10', 'Giulia', 'Giulia/Homework', 'Spare'])
     expect(countModels(tree.children[2])).toBe(0)
     expect(folderPaths(folderTree([model('a')]))).toEqual([])
   })
 
   it('searches the models by name, with the folders that lead to them', () => {
-    const tree = folderTree([model('Scala', 'Classe 3/Pianoforte'), model('Arpeggio', 'Classe 3'), model('scale minori'), model('Altro', 'Scale')], ['Vuota'])
+    const tree = folderTree([model('Scale', 'Class 3/Piano'), model('Arpeggio', 'Class 3'), model('minor scales'), model('Other', 'Scales')], ['Spare'])
     const found = filterTree(tree, ' SCAL ')
-    expect(found.models.map((m) => m.id)).toEqual(['scale minori'])
-    // «Scale» answers by its own name, so it keeps what it holds
-    expect(folderPaths(found)).toEqual(['Classe 3', 'Classe 3/Pianoforte', 'Scale'])
+    expect(found.models.map((m) => m.id)).toEqual(['minor scales'])
+    // “Scales” answers by its own name, so it keeps what it holds
+    expect(folderPaths(found)).toEqual(['Class 3', 'Class 3/Piano', 'Scales'])
     expect(found.children[0].models).toEqual([])
-    expect(found.children[1].models.map((m) => m.id)).toEqual(['Altro'])
+    expect(found.children[1].models.map((m) => m.id)).toEqual(['Other'])
     expect(filterTree(tree, '  ')).toBe(tree)
     expect(folderPaths(filterTree(tree, 'zzz'))).toEqual([])
   })
 
   it('says where a model is', () => {
-    expect(modelPath({ name: 'Scala', folder: 'Classe 3/Giulia' })).toBe('Classe 3 / Giulia / Scala')
-    expect(modelPath({ name: 'Scala' })).toBe('Scala')
-    expect(parentFolder('Classe 3/Giulia')).toBe('Classe 3')
-    expect(parentFolder('Classe 3')).toBe('')
+    expect(modelPath({ name: 'Scale', folder: 'Class 3/Giulia' })).toBe('Class 3 / Giulia / Scale')
+    expect(modelPath({ name: 'Scale' })).toBe('Scale')
+    expect(parentFolder('Class 3/Giulia')).toBe('Class 3')
+    expect(parentFolder('Class 3')).toBe('')
   })
 
   it('lets a model go in any folder but its own', () => {

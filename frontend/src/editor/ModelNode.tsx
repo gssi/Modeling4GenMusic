@@ -39,12 +39,12 @@ export function ModelNode({ id, data, selected }: NodeProps<ModelFlowNode>) {
       <div
         className={`model-node is-proxy${selected ? ' is-selected' : ''}${state}`}
         onDoubleClick={() => actions.openExternal(graphNode.externalModel!, graphNode.externalId!)}
-        title="Doppio clic per aprire il modello"
+        title="Double-click to open the model"
       >
         <Handle id="in-ref" type="target" position={Position.Left} isConnectable={false} />
         <div className="model-node-title">{graphNode.title}</div>
         <div className="model-node-origin">
-          {graphNode.unresolved ? 'non trovato in ' : 'in '}
+          {graphNode.unresolved ? 'not found in ' : 'in '}
           {graphNode.externalModel}
         </div>
       </div>
@@ -75,8 +75,8 @@ export function ModelNode({ id, data, selected }: NodeProps<ModelFlowNode>) {
         <span
           className={`model-node-badge ${errors > 0 ? 'is-error' : 'is-warning'}`}
           aria-label={[
-            errors > 0 ? plural(errors, 'errore', 'errori') : '',
-            warnings > 0 ? plural(warnings, 'avviso', 'avvisi') : '',
+            errors > 0 ? plural(errors, 'error', 'errors') : '',
+            warnings > 0 ? plural(warnings, 'warning', 'warnings') : '',
           ]
             .filter(Boolean)
             .join(', ')}
@@ -92,7 +92,7 @@ export function ModelNode({ id, data, selected }: NodeProps<ModelFlowNode>) {
         style={{ top: REF_PORT }}
         isConnectable={canLink}
         className={canLink ? 'is-link-handle' : 'is-hidden-handle'}
-        title={canLink ? 'Trascina verso un altro oggetto per collegarlo' : undefined}
+        title={canLink ? 'Drag to another object to link it' : undefined}
       />
     </div>
   )

@@ -77,11 +77,11 @@ public class EmfValidator {
                         : element.eIsSet(feature) ? 1 : 0;
                 if (size < feature.getLowerBound()) {
                     return feature.isMany() || feature.getLowerBound() > 1
-                            ? "'" + name + "' richiede almeno " + feature.getLowerBound() + " elemento/i (presenti: "
+                            ? "'" + name + "' requires at least " + feature.getLowerBound() + " element(s) (present: "
                                     + size + ")"
-                            : "Il campo obbligatorio '" + name + "' non è valorizzato";
+                            : "The required field '" + name + "' has no value";
                 }
-                return "'" + name + "' ammette al massimo " + feature.getUpperBound() + " elemento/i (presenti: "
+                return "'" + name + "' allows at most " + feature.getUpperBound() + " element(s) (present: "
                         + size + ")";
             }
             case EObjectValidator.EOBJECT__EVERY_PROXY_RESOLVES:
@@ -90,10 +90,10 @@ public class EmfValidator {
                 if (diagnostic.getData().size() > 2 && diagnostic.getData().get(2) instanceof EObject referenced) {
                     URI uri = EcoreUtil.getURI(referenced);
                     if (uri != null && uri.fragment() != null) {
-                        target = " ('" + uri.fragment() + "' nel modello '" + ModelJsonMapper.modelIdOf(uri) + "')";
+                        target = " ('" + uri.fragment() + "' in model '" + ModelJsonMapper.modelIdOf(uri) + "')";
                     }
                 }
-                return "Il riferimento '" + name + "' punta a un elemento che non esiste" + target;
+                return "The reference '" + name + "' points to an element that does not exist" + target;
             }
             default:
                 break;

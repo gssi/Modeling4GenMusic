@@ -17,8 +17,8 @@ operation DEFAULT_MIN_OCCURRENCES() : Integer { return 1; }
 // ---------------------------------------------------------------- setup
 
 pre {
-  if (L!Learner.all.isEmpty()) { throw "il profilo non contiene un learner"; }
-  if (T!ExerciseSpec.all.isEmpty()) { throw "l'intento non contiene una specifica di esercizio"; }
+  if (L!Learner.all.isEmpty()) { throw "the profile contains no learner"; }
+  if (T!ExerciseSpec.all.isEmpty()) { throw "the intent contains no exercise specification"; }
 
   var weaving = new W!DerivationWeaving;
   ids.exact(weaving, "weaving");
@@ -42,19 +42,19 @@ rule CopyIntent
   weaving().derivedSpec = s;
 
   s.key = t.key;
-  refinement("CopyIntent", s, "key", "Tonalità scelta dalla docente").from(W!Origin#TEACHER, t, "key");
+  refinement("CopyIntent", s, "key", "Key chosen by the teacher").from(W!Origin#TEACHER, t, "key");
   s.meter = t.meter;
-  refinement("CopyIntent", s, "meter", "Metro scelto dalla docente").from(W!Origin#TEACHER, t, "meter");
+  refinement("CopyIntent", s, "meter", "Meter chosen by the teacher").from(W!Origin#TEACHER, t, "meter");
   s.bars = t.bars;
-  refinement("CopyIntent", s, "bars", "Numero di battute scelto dalla docente").from(W!Origin#TEACHER, t, "bars");
+  refinement("CopyIntent", s, "bars", "Number of bars chosen by the teacher").from(W!Origin#TEACHER, t, "bars");
   if (qualityModel().isDefined()) {
     s.qualityModel = qualityModel();
-    refinement("CopyIntent", s, "qualityModel", "Modello di qualità scelto dalla docente")
+    refinement("CopyIntent", s, "qualityModel", "Quality model chosen by the teacher")
       .from(W!Origin#TEACHER, t, "qualityModel");
   }
   if (t.requestedBpm > 0) {
     s.requestedBpm = t.requestedBpm;
-    refinement("CopyIntent", s, "requestedBpm", "Tempo richiesto dalla docente")
+    refinement("CopyIntent", s, "requestedBpm", "Tempo requested by the teacher")
       .from(W!Origin#TEACHER, t, "requestedBpm");
   }
 }
@@ -78,21 +78,21 @@ rule StrengthenLearningPattern
   if (mastery.isDefined() and mastery.status = L!Mastery#LEARNING) {
     d.strength = S!Strength#HARD;
     d.minOccurrences = LEARNING_MIN_OCCURRENCES();
-    rationale = "Il pattern '" + p.expression + "' è in fase di apprendimento: diventa obbligatorio, con almeno "
-      + LEARNING_MIN_OCCURRENCES() + " occorrenze";
+    rationale = "The pattern '" + p.expression + "' is being learned: it becomes mandatory, with at least "
+      + LEARNING_MIN_OCCURRENCES() + " occurrences";
   } else if (mastery.isDefined() and mastery.status = L!Mastery#MASTERED) {
     d.strength = S!Strength#SOFT;
     d.minOccurrences = DEFAULT_MIN_OCCURRENCES();
-    rationale = "Il pattern '" + p.expression + "' è già padroneggiato: resta una preferenza";
+    rationale = "The pattern '" + p.expression + "' is already mastered: it remains a preference";
   } else {
     d.strength = S!Strength#HARD;
     d.minOccurrences = DEFAULT_MIN_OCCURRENCES();
-    rationale = "Il pattern '" + p.expression + "' non risulta padroneggiato nel profilo: resta obbligatorio come richiesto";
+    rationale = "The pattern '" + p.expression + "' is not mastered in the profile: it remains mandatory as requested";
   }
 
   var link = refinement("StrengthenLearningPattern", d, null, rationale).from(W!Origin#TEACHER, c, null);
   if (mastery.isDefined()) { link.from(W!Origin#PROFILE, mastery, "status"); }
-  refinement("StrengthenLearningPattern", p, null, "Pattern richiesto dalla docente")
+  refinement("StrengthenLearningPattern", p, null, "Pattern requested by the teacher")
     .from(W!Origin#TEACHER, c.pattern, null);
 
   spec().constraints.add(d);
@@ -112,8 +112,8 @@ rule CopyTeacherExclusion
   p.expression = c.pattern.expression;
   d.pattern = p;
   d.copyBasics(c);
-  refinement("CopyTeacherConstraints", d, null, "Esclusione scritta dalla docente").from(W!Origin#TEACHER, c, null);
-  refinement("CopyTeacherConstraints", p, null, "Pattern escluso dalla docente").from(W!Origin#TEACHER, c.pattern, null);
+  refinement("CopyTeacherConstraints", d, null, "Exclusion written by the teacher").from(W!Origin#TEACHER, c, null);
+  refinement("CopyTeacherConstraints", p, null, "Pattern excluded by the teacher").from(W!Origin#TEACHER, c.pattern, null);
   spec().constraints.add(d);
 }
 
@@ -127,7 +127,7 @@ rule CopyTeacherRange
   d.lowestMidi = c.lowestMidi;
   d.highestMidi = c.highestMidi;
   d.copyBasics(c);
-  refinement("CopyTeacherConstraints", d, null, "Estensione scritta dalla docente").from(W!Origin#TEACHER, c, null);
+  refinement("CopyTeacherConstraints", d, null, "Range written by the teacher").from(W!Origin#TEACHER, c, null);
   spec().constraints.add(d);
 }
 
@@ -140,7 +140,7 @@ rule CopyTeacherRender
   ids.numbered(d, "c_render");
   d.staffScale = c.staffScale;
   d.copyBasics(c);
-  refinement("CopyTeacherConstraints", d, null, "Resa grafica scritta dalla docente").from(W!Origin#TEACHER, c, null);
+  refinement("CopyTeacherConstraints", d, null, "Rendering written by the teacher").from(W!Origin#TEACHER, c, null);
   spec().constraints.add(d);
 }
 
@@ -159,9 +159,9 @@ rule ExcludeNotIntroduced
   d.strength = S!Strength#HARD;
 
   derivation("ExcludeNotIntroduced", d, null,
-    "Il pattern '" + m.expression + "' non è ancora stato introdotto a " + learner().name + ": viene escluso")
+    "The pattern '" + m.expression + "' has not been introduced to " + learner().name + " yet: it is excluded")
     .from(W!Origin#PROFILE, m, "status");
-  derivation("ExcludeNotIntroduced", p, null, "Pattern preso dal profilo")
+  derivation("ExcludeNotIntroduced", p, null, "Pattern taken from the profile")
     .from(W!Origin#PROFILE, m, "expression");
   spec().constraints.add(d);
 }
@@ -179,7 +179,7 @@ rule RangeFromLearner
   d.highestMidi = l.highestMidi;
 
   derivation("RangeFromLearner", d, null,
-    "Estensione di " + l.name + ": dalla nota MIDI " + l.lowestMidi + " alla " + l.highestMidi)
+    "Range of " + l.name + ": from MIDI note " + l.lowestMidi + " to " + l.highestMidi)
     .from(W!Origin#PROFILE, l, "lowestMidi")
     .from(W!Origin#PROFILE, l, "highestMidi");
   spec().constraints.add(d);
@@ -197,7 +197,7 @@ rule CopyQualityGoals
   q.dimension = g.dimension;
   q.level = g.level;
 
-  refinement("CopyQualityGoals", q, null, "Obiettivo " + g.dimension.caption() + " " + g.level + " fissato dalla docente")
+  refinement("CopyQualityGoals", q, null, "Goal " + g.dimension.caption() + " " + g.level + " set by the teacher")
     .from(W!Origin#TEACHER, g, null);
   spec().qualityGoals.add(q);
 }
@@ -209,10 +209,10 @@ post InstrumentFromLearner {
   var s = spec();
   var l = learner();
   s.instrument = l.instrument;
-  derivation("InstrumentFromLearner", s, "instrument", "Strumento di " + l.name + ": " + l.instrument)
+  derivation("InstrumentFromLearner", s, "instrument", "Instrument of " + l.name + ": " + l.instrument)
     .from(W!Origin#PROFILE, l, "instrument");
   s.learner = l;
-  derivation("InstrumentFromLearner", s, "learner", "L'esercizio è per " + l.name)
+  derivation("InstrumentFromLearner", s, "learner", "The exercise is for " + l.name)
     .from(W!Origin#PROFILE, l, null);
 }
 
@@ -226,7 +226,7 @@ post TempoLimit {
 
   if (requested > 0 and (comfortable <= 0 or requested <= comfortable)) {
     s.maxBpm = requested;
-    refinement("TempoLimit", s, "maxBpm", "Il tempo richiesto (" + requested + " bpm) è entro il tempo comodo")
+    refinement("TempoLimit", s, "maxBpm", "The requested tempo (" + requested + " bpm) is within the comfortable tempo")
       .from(W!Origin#TEACHER, t, "requestedBpm");
   } else if (requested > 0) {
     s.maxBpm = comfortable;
@@ -235,13 +235,13 @@ post TempoLimit {
     fix.originalValue = requested.asString();
     fix.newValue = comfortable.asString();
     fix.init("TempoLimit", s, "maxBpm",
-      "Il tempo richiesto (" + requested + " bpm) supera il tempo comodo di " + l.name + ": limitato a "
+      "The requested tempo (" + requested + " bpm) exceeds the comfortable tempo of " + l.name + ": limited to "
       + comfortable + " bpm")
       .from(W!Origin#TEACHER, t, "requestedBpm")
       .from(W!Origin#PROFILE, l, "comfortableBpm");
   } else if (comfortable > 0) {
     s.maxBpm = comfortable;
-    derivation("TempoLimit", s, "maxBpm", "Nessun tempo richiesto: si usa il tempo comodo di " + l.name)
+    derivation("TempoLimit", s, "maxBpm", "No tempo requested: the comfortable tempo of " + l.name + " is used")
       .from(W!Origin#PROFILE, l, "comfortableBpm");
   }
 }
@@ -313,8 +313,8 @@ post ApplyImplicitGoals {
       q.level = dimension.defaultLevel;
       s.qualityGoals.add(q);
       derivation("ApplyImplicitGoals", q, null,
-        "La docente non indica un obiettivo per " + dimension.caption() + ": vale il livello "
-        + dimension.defaultLevel + " previsto dal modello di qualità")
+        "The teacher sets no goal for " + dimension.caption() + ": the level "
+        + dimension.defaultLevel + " set by the quality model applies")
         .from(W!Origin#QUALITY_MODEL, dimension, "defaultLevel");
     }
   }
@@ -327,8 +327,8 @@ post ResolveThresholds {
     if (band.isDefined()) {
       var link = new W!Resolution;
       link.init("ResolveThresholds", goal, null,
-        goal.dimension.caption() + " " + goal.level + " significa " + goal.dimension.metric + " tra " + band.min
-        + " e " + band.max)
+        goal.dimension.caption() + " " + goal.level + " means " + goal.dimension.metric + " between " + band.min
+        + " and " + band.max)
         .from(W!Origin#QUALITY_MODEL, band, null);
     }
   }
@@ -384,9 +384,9 @@ operation L!Need explain(effect : Any) : String {
 
 operation N!ParameterDef show(value : Any) : Any {
   if (value.isUndefined()) { return null; }
-  if (self.kind = N!ParameterKind#HAND) { return value = "LEFT" ? "sinistra" : "destra"; }
+  if (self.kind = N!ParameterKind#HAND) { return value = "LEFT" ? "left" : "right"; }
   if (self.kind = N!ParameterKind#INTERVAL) {
-    return value + " semitoni (" + intervals.nameOf(value.asInteger()) + ")";
+    return value + " semitones (" + intervals.nameOf(value.asInteger()) + ")";
   }
   return value;
 }

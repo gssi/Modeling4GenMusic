@@ -8,10 +8,10 @@ context T!ExerciseSpec {
     guard: self.hasLearner()
     check: self.requestedBpm <= self.learner.comfortableBpm
       or (self.maxBpm > 0 and self.maxBpm <= self.learner.comfortableBpm)
-    message: "Il tempo richiesto (" + self.requestedBpm + " bpm) supera il tempo comodo di "
+    message: "The requested tempo (" + self.requestedBpm + " bpm) exceeds the comfortable tempo of "
       + self.learner.name + " (" + self.learner.comfortableBpm + " bpm)"
     fix {
-      title: "Limita il tempo a " + self.learner.comfortableBpm + " bpm"
+      title: "Limit the tempo to " + self.learner.comfortableBpm + " bpm"
       do {
         self.maxBpm = self.learner.comfortableBpm;
       }
@@ -23,9 +23,9 @@ context T!ExerciseSpec {
   critique NeedLimitExceeded {
     guard: self.hasLearner()
     check: self.exceededLimits().isEmpty()
-    message: self.exceededLimits().collect(l | l.get("rationale") + " (richiesto: "
+    message: self.exceededLimits().collect(l | l.get("rationale") + " (requested: "
       + self.requested(l.get("feature")) + ")").concat("; ")
-      + ": la derivazione applicherà il limite di " + self.learner.name
+      + ": the derivation will apply the limit of " + self.learner.name
   }
 }
 
@@ -35,7 +35,7 @@ context T!ContainsPattern {
     guard: self.pattern.isDefined()
     check: not self.eContainer().constraints.exists(c |
       c.isTypeOf(T!ExcludesPattern) and c.pattern.isDefined() and c.pattern.samePattern(self.pattern))
-    message: "Il pattern '" + self.pattern.expression + "' è sia richiesto sia escluso"
+    message: "The pattern '" + self.pattern.expression + "' is both required and excluded"
   }
 
   critique PatternNotIntroduced {
@@ -43,8 +43,8 @@ context T!ContainsPattern {
       and self.eContainer().hasLearner()
     check: not self.eContainer().learner.patterns.exists(p |
       p.status = L!Mastery#NOT_INTRODUCED and normalize(p.expression) = normalize(self.pattern.expression))
-    message: "Il pattern '" + self.pattern.expression + "' non è ancora stato introdotto a "
-      + self.eContainer().learner.name
+    message: "The pattern '" + self.pattern.expression + "' has not been introduced to "
+      + self.eContainer().learner.name + " yet"
   }
 }
 
@@ -56,12 +56,12 @@ context T!ContainsPattern {
       and intervals.isValid(self.pattern.expression)
       and self.eContainer().hasLearner() and self.eContainer().learner.reach().isDefined()
     check: intervals.maxLeap(self.pattern.expression) <= self.eContainer().learner.reach()
-    message: "Il pattern '" + self.pattern.expression + "' contiene un salto di "
-      + intervals.maxLeap(self.pattern.expression) + " semitoni ("
-      + intervals.nameOf(intervals.maxLeap(self.pattern.expression)) + "), oltre l'apertura della mano destra di "
+    message: "The pattern '" + self.pattern.expression + "' contains a leap of "
+      + intervals.maxLeap(self.pattern.expression) + " semitones ("
+      + intervals.nameOf(intervals.maxLeap(self.pattern.expression)) + "), beyond the right hand span of "
       + self.eContainer().learner.name + " (" + self.eContainer().learner.reach()
-      + " semitoni, " + intervals.nameOf(self.eContainer().learner.reach())
-      + "): richiede un cambio di posizione della mano e potrebbe essere troppo impegnativo"
+      + " semitones, " + intervals.nameOf(self.eContainer().learner.reach())
+      + "): it requires a change of hand position and may be too demanding"
   }
 }
 
@@ -70,7 +70,7 @@ context T!ExerciseSpec {
   constraint QualityModelForGoals {
     guard: self.qualityGoals.notEmpty()
     check: self.hasQualityModel()
-    message: "Gli obiettivi di qualità hanno bisogno di un modello di qualità: sceglilo nell'intento"
+    message: "Quality goals need a quality model: choose it in the intent"
   }
 }
 
@@ -80,13 +80,13 @@ context T!QualityGoal {
   constraint GoalDimension {
     guard: self.eContainer().hasQualityModel()
     check: self.hasDimension() and self.dimension.eContainer() = self.eContainer().qualityModel
-    message: "Un obiettivo di qualità non indica una dimensione del modello di qualità dell'intento"
+    message: "A quality goal does not refer to a dimension of the quality model of the intent"
   }
 
   constraint OneGoalPerDimension {
     guard: self.hasDimension()
     check: self.eContainer().qualityGoals.select(g | g.dimension = self.dimension).size() = 1
-    message: "C'è più di un obiettivo per " + self.dimension.caption()
+    message: "There is more than one goal for " + self.dimension.caption()
   }
 
   // Which skill limits a dimension, if any, is said by the quality model.
@@ -95,8 +95,8 @@ context T!QualityGoal {
       and self.dimension.skillLimited
     check: not self.eContainer().learner.skills.exists(s |
       s.area = self.dimension.skillArea and s.level <= MAX_LEVEL_FOR_HIGH_WARNING())
-    message: "Obiettivo " + self.dimension.caption() + " HIGH, ma la skill " + self.dimension.skillArea
-      + " del learner è di livello basso (≤ " + MAX_LEVEL_FOR_HIGH_WARNING() + ")"
+    message: "Goal " + self.dimension.caption() + " HIGH, but the " + self.dimension.skillArea
+      + " skill of the learner is at a low level (≤ " + MAX_LEVEL_FOR_HIGH_WARNING() + ")"
   }
 }
 

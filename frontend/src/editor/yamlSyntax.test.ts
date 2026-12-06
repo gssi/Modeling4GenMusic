@@ -171,58 +171,58 @@ describe('yaml syntax: problems', () => {
   it('reports text that is not YAML, with its position', () => {
     const found = problems('class: ExerciseSpec\nid: s\nkey: [G\n')
     expect(found.length).toBeGreaterThan(0)
-    expect(found[0].reason).toMatch(/^YAML non valido/)
+    expect(found[0].reason).toMatch(/^Invalid YAML/)
     expect(found[0].line).toBeGreaterThanOrEqual(3)
   })
 
   it('reports a key the class does not have, and names the ones it has', () => {
     const text = 'class: ExerciseSpec\nid: s\ntempo: 90\n'
     expect(at(text)).toEqual(['3:1'])
-    expect(reasons(text)).toContain('«tempo» non è una chiave di «ExerciseSpec»')
-    expect(reasons(text)).toContain('«bars»')
+    expect(reasons(text)).toContain('“tempo” is not a key of “ExerciseSpec”')
+    expect(reasons(text)).toContain('“bars”')
   })
 
   it('reports an unknown class, an abstract one and one that cannot stand there', () => {
-    expect(reasons('class: Exercise\nid: s\n')).toContain('La classe «Exercise» non esiste')
-    expect(reasons('class: ExerciseSpec\nid: s\nconstraints:\n  - class: Constraint\n')).toContain('astratta')
+    expect(reasons('class: Exercise\nid: s\n')).toContain('The class “Exercise” does not exist')
+    expect(reasons('class: ExerciseSpec\nid: s\nconstraints:\n  - class: Constraint\n')).toContain('abstract class')
     const misplaced = 'class: ExerciseSpec\nid: s\nconstraints:\n  - class: Pattern\n'
     expect(at(misplaced)).toEqual(['4:12'])
-    expect(reasons(misplaced)).toContain('Qui non può stare un elemento «Pattern»')
+    expect(reasons(misplaced)).toContain('A “Pattern” element is not allowed here')
   })
 
   it('asks for the class when more than one can stand there', () => {
     const text = 'class: ExerciseSpec\nid: s\nconstraints:\n  - id: c\n'
     expect(at(text)).toEqual(['4:5'])
-    expect(reasons(text)).toContain('«ContainsPattern», «ExcludesPattern»')
+    expect(reasons(text)).toContain('“ContainsPattern”, “ExcludesPattern”')
   })
 
   it('reports a value of the wrong type', () => {
-    expect(reasons('class: ExerciseSpec\nid: s\nbars: otto\n')).toContain('«bars» vuole un numero intero')
-    expect(reasons('class: ExerciseSpec\nid: s\nbars: 8.5\n')).toContain('«bars» vuole un numero intero')
-    expect(reasons('class: ExerciseSpec\nid: s\nkey: [G, D]\n')).toContain('un solo valore')
+    expect(reasons('class: ExerciseSpec\nid: s\nbars: eight\n')).toContain('“bars” takes a whole number')
+    expect(reasons('class: ExerciseSpec\nid: s\nbars: 8.5\n')).toContain('“bars” takes a whole number')
+    expect(reasons('class: ExerciseSpec\nid: s\nkey: [G, D]\n')).toContain('a single value')
   })
 
   it('reports a value that is not a literal of the enum', () => {
     const text = 'class: ExerciseSpec\nid: s\nconstraints:\n  - class: ExcludesPattern\n    strength: HARD\n'
     expect(at(text)).toEqual(['5:15'])
-    expect(reasons(text)).toContain('Valori ammessi: A, B')
+    expect(reasons(text)).toContain('Allowed values: A, B')
   })
 
   it('reports more elements than the reference admits', () => {
     const text = 'class: ExerciseSpec\nid: s\nlearner: [m#a, m#b]\n'
-    expect(reasons(text)).toContain('«learner» ammette al massimo un elemento')
+    expect(reasons(text)).toContain('“learner” allows at most one element')
   })
 
   it('reports an id used twice', () => {
     const text = 'class: ExerciseSpec\nid: s\nconstraints:\n  - class: ExcludesPattern\n    id: s\n'
     expect(at(text)).toEqual(['5:9'])
-    expect(reasons(text)).toContain('già usato')
+    expect(reasons(text)).toContain('already used')
   })
 
   it('reports a reference to an id the model does not have', () => {
     const text = 'class: ExerciseSpec\nid: s\nrelated: c9\n'
     expect(at(text)).toEqual(['3:10'])
-    expect(reasons(text)).toContain('non c’è un elemento con id «c9»')
+    expect(reasons(text)).toContain('no element with id “c9”')
   })
 
   it('reports every problem of the text, in order', () => {
@@ -230,7 +230,7 @@ describe('yaml syntax: problems', () => {
   })
 
   it('refuses a second document', () => {
-    expect(reasons('class: ExerciseSpec\nid: a\n---\nclass: ExerciseSpec\nid: b\n')).toContain('un solo documento')
+    expect(reasons('class: ExerciseSpec\nid: a\n---\nclass: ExerciseSpec\nid: b\n')).toContain('a single document')
   })
 })
 
@@ -253,7 +253,7 @@ describe('yaml syntax: files', () => {
 
   it('refuses a metamodel that is not loaded', () => {
     const result = fromYamlFile('metamodel: http://music/unknown\n---\nclass: Learner\nid: x\n', metamodels)
-    expect(!result.ok && result.problems[0].reason).toContain('non è tra quelli caricati')
+    expect(!result.ok && result.problems[0].reason).toContain('is not among the loaded ones')
   })
 
   it('reports the problems of the model with the lines of the file', () => {

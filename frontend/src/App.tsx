@@ -21,12 +21,12 @@ import { TextView } from './editor/TextView'
 function ModelPath({ folder }: { folder: string }) {
   const levels = ancestors(folder)
   return (
-    <nav className="pane-path" aria-label="Posizione nel workspace">
-      {levels.length === 0 && <span>Fuori dai progetti</span>}
+    <nav className="pane-path" aria-label="Location in the workspace">
+      {levels.length === 0 && <span>Outside projects</span>}
       {levels.map((path, i) => (
         <span key={path}>
           {i > 0 && <span aria-hidden="true"> / </span>}
-          <button type="button" className="link" title="Mostra nel workspace" onClick={() => useStudio.getState().revealFolder(path)}>
+          <button type="button" className="link" title="Show in the workspace" onClick={() => useStudio.getState().revealFolder(path)}>
             {path.split('/').at(-1)}
           </button>
         </span>
@@ -50,9 +50,9 @@ function ModelPane({ modelId, beside }: { modelId: string; beside?: boolean }) {
     <section className="pane" aria-label={model.doc.name}>
       <div className="pane-head">
         {beside && <h2>{model.doc.name}</h2>}
-        <div className="segmented" role="group" aria-label="Vista del modello">
+        <div className="segmented" role="group" aria-label="Model view">
           <button type="button" className={mode === 'diagram' ? 'is-on' : undefined} aria-pressed={mode === 'diagram'} onClick={() => setViewMode(modelId, 'diagram')}>
-            Diagramma
+            Diagram
           </button>
           {view && (
             <button type="button" className={mode === 'form' ? 'is-on' : undefined} aria-pressed={mode === 'form'} onClick={() => setViewMode(modelId, 'form')}>
@@ -65,9 +65,9 @@ function ModelPane({ modelId, beside }: { modelId: string; beside?: boolean }) {
         </div>
         {roles.length > 0 && (
           <label className="pane-role">
-            Tipo
-            <select aria-label="Tipo di modello" value={model.doc.role ?? ''} onChange={(e) => setRole(modelId, e.target.value)}>
-              {!model.doc.role && <option value="">Non indicato</option>}
+            Type
+            <select aria-label="Model type" value={model.doc.role ?? ''} onChange={(e) => setRole(modelId, e.target.value)}>
+              {!model.doc.role && <option value="">Not set</option>}
               {roles.map((role) => (
                 <option key={role.value} value={role.value}>
                   {role.label}
@@ -79,23 +79,23 @@ function ModelPane({ modelId, beside }: { modelId: string; beside?: boolean }) {
         <ModelPath folder={model.doc.folder ?? ''} />
         {beside && (
           <button type="button" onClick={closeSplit}>
-            Chiudi il confronto
+            Close comparison
           </button>
         )}
       </div>
       {Form && mode === 'form' ? (
         <div className="canvas">
-          <div className="canvas-toolbar" role="toolbar" aria-label="Azioni sul modello">
+          <div className="canvas-toolbar" role="toolbar" aria-label="Model actions">
             <button type="button" className="primary" onClick={() => void save(modelId)} disabled={!model.dirty}>
-              Salva
+              Save
             </button>
             <VersionsButton modelId={modelId} />
             <span className="toolbar-gap" />
             <button type="button" onClick={() => undo(modelId)} disabled={!model.past.length}>
-              Annulla
+              Undo
             </button>
             <button type="button" onClick={() => redo(modelId)} disabled={!model.future.length}>
-              Ripeti
+              Redo
             </button>
           </div>
           <div className="form-scroll">
@@ -118,17 +118,17 @@ function BottomPanel({ modelId }: { modelId: string | null }) {
   return (
     <>
       {provenance && (
-        <div className="bottom-tabs" role="group" aria-label="Pannello inferiore">
+        <div className="bottom-tabs" role="group" aria-label="Bottom panel">
           <button type="button" className={!showLog ? 'is-on' : undefined} aria-pressed={!showLog} onClick={() => setTab('problems')}>
-            Problemi
+            Problems
           </button>
           <button type="button" className={showLog ? 'is-on' : undefined} aria-pressed={showLog} onClick={() => setTab('log')}>
-            Log di derivazione
+            Derivation log
           </button>
         </div>
       )}
       {showLog ? (
-        <section className="problems" aria-label="Log di derivazione">
+        <section className="problems" aria-label="Derivation log">
           <DerivationLog provenance={provenance} onSelect={(id) => useStudio.getState().select(modelId, [id])} />
         </section>
       ) : (
@@ -188,9 +188,9 @@ export default function App() {
     return (
       <main className="startup">
         <h1>Music Learner Modeling Studio</h1>
-        <p>Non riesco a leggere i metamodelli dal server: {loadError}</p>
+        <p>Could not read the metamodels from the server: {loadError}</p>
         <button type="button" onClick={() => void init()}>
-          Riprova
+          Retry
         </button>
       </main>
     )
@@ -199,7 +199,7 @@ export default function App() {
     return (
       <main className="startup">
         <h1>Music Learner Modeling Studio</h1>
-        <p>Caricamento dei metamodelli…</p>
+        <p>Loading the metamodels…</p>
       </main>
     )
   }
@@ -212,23 +212,23 @@ export default function App() {
   const activeProvenance = active ? provenance[active.doc.id] : undefined
   // Two open models with one name are told apart by their folder.
   const sameName = (id: string) => tabs.some((other) => other !== id && open[other]?.doc.name === open[id]?.doc.name)
-  const tabName = (id: string) => (id === DERIVE_TAB ? 'Derivazione' : id === RULES_TAB ? 'Regole' : (open[id]?.doc.name ?? id))
+  const tabName = (id: string) => (id === DERIVE_TAB ? 'Derivation' : id === RULES_TAB ? 'Rules' : (open[id]?.doc.name ?? id))
 
   return (
     <div className="shell">
       <header className="shell-header">
         <h1>Music Learner Modeling Studio</h1>
         <button type="button" className="header-action" onClick={openDerivation}>
-          Deriva un esercizio
+          Derive an exercise
         </button>
         <button type="button" className="header-action" onClick={() => openRules()}>
-          Regole
+          Rules
         </button>
         <div className={`notice${notice ? ` is-${notice.kind}` : ''}`} role="status" aria-live="polite">
           {notice && (
             <>
               <span>{notice.text}</span>
-              <button type="button" className="icon" aria-label="Chiudi il messaggio" onClick={() => notify(null)}>
+              <button type="button" className="icon" aria-label="Dismiss message" onClick={() => notify(null)}>
                 ×
               </button>
             </>
@@ -249,26 +249,26 @@ export default function App() {
 
       <main className="shell-center">
         {tabs.length > 0 && (
-          <div className="tabs" role="tablist" aria-label="Schede aperte">
+          <div className="tabs" role="tablist" aria-label="Open tabs">
             {tabs.map((id) => (
               <div key={id} className={`tab${id === activeId ? ' is-active' : ''}`}>
                 <button type="button" role="tab" aria-selected={id === activeId} title={open[id] ? modelPath(open[id].doc) : undefined} onClick={() => activate(id)}>
                   {tabName(id)}
                   {open[id]?.doc.folder && sameName(id) && <span className="tab-folder"> {folderLabel(open[id].doc.folder)}</span>}
                   {open[id]?.dirty && (
-                    <span title="Modifiche non salvate">
+                    <span title="Unsaved changes">
                       {' '}
-                      •<span className="visually-hidden"> (modifiche non salvate)</span>
+                      •<span className="visually-hidden"> (unsaved changes)</span>
                     </span>
                   )}
                 </button>
                 <button
                   type="button"
                   className="icon"
-                  aria-label={`Chiudi ${tabName(id)}`}
+                  aria-label={`Close ${tabName(id)}`}
                   onClick={() => {
                     if (open[id]?.dirty) {
-                      notify({ kind: 'error', text: 'Salva le modifiche prima di chiudere la scheda, oppure annullale.' })
+                      notify({ kind: 'error', text: 'Save your changes before closing the tab, or undo them.' })
                     } else {
                       closeTab(id)
                     }
@@ -295,11 +295,11 @@ export default function App() {
           </div>
         ) : (
           <div className="welcome">
-            <h2>Apri un modello o creane uno</h2>
+            <h2>Open a model or create one</h2>
             <p>
-              A sinistra trovi il workspace: i progetti, con le loro cartelle e i modelli. «Nuovo modello» ne crea uno,
-              «Importa» ne carica uno da un file XMI o YAML; le altre azioni sono nel menu «⋯» di ogni riga. Quando hai profilo,
-              intento e modello di qualità, «Deriva un esercizio» produce la specifica completa.
+              The workspace is on the left: the projects, with their folders and models. “New model” creates one,
+              “Import” loads one from an XMI or YAML file; the other actions are in the “⋯” menu of each row. Once you have a
+              profile, an intent and a quality model, “Derive an exercise” produces the complete specification.
             </p>
           </div>
         )}
@@ -313,21 +313,21 @@ export default function App() {
           />
         )}
         {active && !diagram && (
-          <aside className="properties" aria-label="Proprietà">
-            <h2>Proprietà</h2>
+          <aside className="properties" aria-label="Properties">
+            <h2>Properties</h2>
             {activeMode === 'text' ? (
               <>
                 <p className="hint">
-                  Nel testo ogni elemento è una mappa: «class», «id», poi i suoi attributi, gli elementi che contiene e i suoi riferimenti.
+                  In the text every element is a map: “class”, “id”, then its attributes, the elements it contains and its references.
                 </p>
                 <p className="hint">
-                  Un riferimento è l’id dell’elemento, oppure «modello#id» se sta in un altro modello. «class» si può omettere dove può stare una
-                  sola classe; un «id» mancante viene assegnato.
+                  A reference is the id of the element, or “model#id” if it is in another model. “class” can be omitted where only one
+                  class fits; a missing “id” is assigned.
                 </p>
-                <p className="hint">Passa a «Diagramma» per vedere ogni elemento con le sue proprietà.</p>
+                <p className="hint">Switch to “Diagram” to see every element with its properties.</p>
               </>
             ) : (
-              <p className="hint">Nella scheda modifichi i valori direttamente. Passa a «Diagramma» per vedere ogni elemento con le sue proprietà.</p>
+              <p className="hint">In the form you edit the values directly. Switch to “Diagram” to see every element with its properties.</p>
             )}
           </aside>
         )}
@@ -338,14 +338,14 @@ export default function App() {
       </div>
 
       {pending && (
-        <Dialog title={`Dove va il nuovo ${pending.className}?`} onClose={() => placePending(null)}>
-          <p>Più elementi del modello possono contenerlo. Scegli il contenitore.</p>
+        <Dialog title={`Where does the new ${pending.className} go?`} onClose={() => placePending(null)}>
+          <p>More than one element of the model can contain it. Choose the container.</p>
           <ul className="choice-list">
             {pending.slots.map((slot) => (
               <li key={`${slot.parent.id}.${slot.reference.name}`}>
                 <button type="button" onClick={() => placePending(slot)}>
                   {slot.parent.id} : {slot.parent.eClass}
-                  <span className="choice-detail"> come {slot.reference.name}</span>
+                  <span className="choice-detail"> as {slot.reference.name}</span>
                 </button>
               </li>
             ))}

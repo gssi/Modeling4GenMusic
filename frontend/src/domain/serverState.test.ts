@@ -10,19 +10,19 @@ describe('state of the server that runs the model', () => {
   it('warns that a model not in memory must load first', () => {
     const state = serverState(server({}), 'generation', now)
     expect(state.tone).toBe('wait')
-    expect(state.text).toContain('non è in memoria')
+    expect(state.text).toContain('is not in memory')
   })
 
   it('says that a model on the GPU answers at once, and until when it stays', () => {
     const state = serverState(server({ loaded: true, gpu: true, loadedUntil: '2026-11-30T16:27:00Z' }), 'generation', now)
     expect(state.tone).toBe('ok')
-    expect(state.text).toContain('sulla GPU')
-    expect(state.text).toMatch(/fino alle \d{2}:27\./)
+    expect(state.text).toContain('on the GPU')
+    expect(state.text).toMatch(/until \d{2}:27\s?[AP]M\./)
   })
 
   it('leaves out a time that is past or cannot be read', () => {
-    expect(serverState(server({ loaded: true, gpu: true, loadedUntil: '2026-11-30T15:00:00Z' }), 'generation', now).text).not.toContain('fino alle')
-    expect(serverState(server({ loaded: true, gpu: true, loadedUntil: 'never' }), 'generation', now).text).not.toContain('fino alle')
+    expect(serverState(server({ loaded: true, gpu: true, loadedUntil: '2026-11-30T15:00:00Z' }), 'generation', now).text).not.toContain('until')
+    expect(serverState(server({ loaded: true, gpu: true, loadedUntil: 'never' }), 'generation', now).text).not.toContain('until')
   })
 
   it('warns when the model is not all on the GPU', () => {
@@ -30,7 +30,7 @@ describe('state of the server that runs the model', () => {
   })
 
   it('speaks of proposals for the rule assistant', () => {
-    expect(serverState(server({}), 'rule', now).text).toContain('la prossima proposta')
-    expect(serverState(server({ loaded: true, gpu: true }), 'rule', now).text).toContain('la proposta parte subito')
+    expect(serverState(server({}), 'rule', now).text).toContain('the next proposal')
+    expect(serverState(server({ loaded: true, gpu: true }), 'rule', now).text).toContain('the proposal starts at once')
   })
 })

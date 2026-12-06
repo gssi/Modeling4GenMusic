@@ -15,7 +15,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Tonalità scelta dalla docente"
+        "rationale": "Key chosen by the teacher"
       }
     },
     {
@@ -31,7 +31,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Metro scelto dalla docente"
+        "rationale": "Meter chosen by the teacher"
       }
     },
     {
@@ -47,7 +47,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Numero di battute scelto dalla docente"
+        "rationale": "Number of bars chosen by the teacher"
       }
     },
     {
@@ -63,7 +63,7 @@
           "TempoLimit"
         ],
         "kind": "Refinement",
-        "rationale": "Il tempo richiesto (80 bpm) è entro il tempo comodo"
+        "rationale": "The requested tempo (80 bpm) is within the comfortable tempo"
       }
     },
     {
@@ -79,7 +79,7 @@
           "StrengthenLearningPattern"
         ],
         "kind": "Refinement",
-        "rationale": "Il pattern '8 8' non risulta padroneggiato nel profilo: resta obbligatorio come richiesto"
+        "rationale": "The pattern '8 8' is not mastered in the profile: it remains mandatory as requested"
       },
       "pattern": "8 8",
       "minOccurrences": 1
@@ -97,7 +97,7 @@
           "RangeFromLearner"
         ],
         "kind": "Derivation",
-        "rationale": "Estensione di anna: dalla nota MIDI 60 alla 79"
+        "rationale": "Range of anna: from MIDI note 60 to 79"
       },
       "lowestMidi": 60,
       "highestMidi": 79
@@ -115,7 +115,7 @@
           "CopyQualityGoals"
         ],
         "kind": "Refinement",
-        "rationale": "Obiettivo Complessità ritmica LOW fissato dalla docente"
+        "rationale": "Goal Rhythmic complexity LOW set by the teacher"
       },
       "dimension": "RhythmicComplexity",
       "level": "LOW",
@@ -136,7 +136,7 @@
           "ApplyImplicitGoals"
         ],
         "kind": "Derivation",
-        "rationale": "La docente non indica un obiettivo per Complessità melodica: vale il livello LOW previsto dal modello di qualità"
+        "rationale": "The teacher sets no goal for Melodic complexity: the level LOW set by the quality model applies"
       },
       "dimension": "MelodicComplexity",
       "level": "LOW",

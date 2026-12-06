@@ -189,7 +189,7 @@ function scheduleLayoutSave(modelId: string, read: () => Record<string, Position
   )
 }
 
-const message = (e: unknown) => (e instanceof Error ? e.message : 'Errore inatteso')
+const message = (e: unknown) => (e instanceof Error ? e.message : 'Unexpected error')
 
 export const useStudio = create<StudioState>((set, get) => {
   const patch = (modelId: string, change: (model: OpenModel) => Partial<OpenModel>) =>
@@ -345,16 +345,16 @@ export const useStudio = create<StudioState>((set, get) => {
         const [rules, transformation] = await Promise.all([api.listRules(), api.getTransformation()])
         set({ rules, transformation })
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Lettura delle regole non riuscita: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Could not read the rules: ${message(e)}` } })
       }
     },
 
     saveRules: async (script, source) => {
       try {
-        adoptRules(await api.saveRules(script, source), `Regole di ${script} salvate.`)
+        adoptRules(await api.saveRules(script, source), `Rules of ${script} saved.`)
         return true
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Regole non salvate: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Rules not saved: ${message(e)}` } })
         return false
       }
     },
@@ -362,10 +362,10 @@ export const useStudio = create<StudioState>((set, get) => {
     saveTransformation: async (source) => {
       try {
         const transformation = await api.saveTransformation(source)
-        set({ transformation, notice: { kind: 'info', text: `Regole di ${transformation.script} salvate.` } })
+        set({ transformation, notice: { kind: 'info', text: `Rules of ${transformation.script} saved.` } })
         return true
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Regole non salvate: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Rules not saved: ${message(e)}` } })
         return false
       }
     },
@@ -373,17 +373,17 @@ export const useStudio = create<StudioState>((set, get) => {
     resetTransformation: async () => {
       try {
         const transformation = await api.resetTransformation()
-        set({ transformation, notice: { kind: 'info', text: `Regole di ${transformation.script} riportate a quelle originali.` } })
+        set({ transformation, notice: { kind: 'info', text: `Rules of ${transformation.script} reset to the original ones.` } })
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Ripristino non riuscito: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Restore failed: ${message(e)}` } })
       }
     },
 
     resetRules: async (script) => {
       try {
-        adoptRules(await api.resetRules(script), `Regole di ${script} riportate a quelle originali.`)
+        adoptRules(await api.resetRules(script), `Rules of ${script} reset to the original ones.`)
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Ripristino non riuscito: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Restore failed: ${message(e)}` } })
       }
     },
 
@@ -401,7 +401,7 @@ export const useStudio = create<StudioState>((set, get) => {
       if (!learnerId || !intentId) return
       const unsaved = [learnerId, intentId, qualityId].find((id) => id && get().open[id]?.dirty)
       if (unsaved) {
-        set({ notice: { kind: 'error', text: `Salva «${get().open[unsaved].doc.name}» prima di derivare: la derivazione legge i modelli salvati.` } })
+        set({ notice: { kind: 'error', text: `Save “${get().open[unsaved].doc.name}” before deriving: the derivation reads the saved models.` } })
         return
       }
       set((state) => ({ derivation: { ...state.derivation, running: true, result: null } }))
@@ -424,7 +424,7 @@ export const useStudio = create<StudioState>((set, get) => {
       } catch (e) {
         set((state) => ({
           derivation: { ...state.derivation, running: false },
-          notice: { kind: 'error', text: `Derivazione non riuscita: ${message(e)}` },
+          notice: { kind: 'error', text: `Derivation failed: ${message(e)}` },
         }))
       }
     },
@@ -464,7 +464,7 @@ export const useStudio = create<StudioState>((set, get) => {
       const model = get().open[modelId]
       if (!model) return
       if (model.dirty) {
-        set({ notice: { kind: 'error', text: 'Salva la spec prima di generare l’esercizio.' } })
+        set({ notice: { kind: 'error', text: 'Save the spec before generating the exercise.' } })
         return
       }
       set({ generating: modelId })
@@ -472,7 +472,7 @@ export const useStudio = create<StudioState>((set, get) => {
         const result = await api.generate(modelId, get().provenance[modelId]?.inputs.qualityModel, get().generatorId ?? undefined)
         set((state) => ({ generations: { ...state.generations, [modelId]: result }, generating: null }))
       } catch (e) {
-        set({ generating: null, notice: { kind: 'error', text: `Generazione non riuscita: ${message(e)}` } })
+        set({ generating: null, notice: { kind: 'error', text: `Generation failed: ${message(e)}` } })
         void get().loadGenerators()
       }
     },
@@ -519,11 +519,11 @@ export const useStudio = create<StudioState>((set, get) => {
           const read = fromYamlFile(await file.text(), get().metamodels)
           if (!read.ok) {
             const [first, ...others] = read.problems
-            const more = others.length === 1 ? ' (e un altro errore)' : others.length ? ` (e altri ${others.length} errori)` : ''
+            const more = others.length === 1 ? ' (and one more error)' : others.length ? ` (and ${others.length} more errors)` : ''
             set({
               notice: {
                 kind: 'error',
-                text: `Importazione di «${file.name}» non riuscita: riga ${first.line}, colonna ${first.column}: ${first.reason}${more}`,
+                text: `Import of “${file.name}” failed: line ${first.line}, column ${first.column}: ${first.reason}${more}`,
               },
             })
             return
@@ -533,11 +533,11 @@ export const useStudio = create<StudioState>((set, get) => {
         } else {
           doc = await api.importModel(file, role, folder)
         }
-        set((s) => ({ externals: {}, notice: { kind: 'info', text: `Importato «${doc.name}».` }, open: s.open }))
+        set((s) => ({ externals: {}, notice: { kind: 'info', text: `Imported “${doc.name}”.` }, open: s.open }))
         await get().refreshModels()
         await get().openModel(doc.id)
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Importazione non riuscita: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Import failed: ${message(e)}` } })
       }
     },
 
@@ -555,7 +555,7 @@ export const useStudio = create<StudioState>((set, get) => {
           }
         })
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Spostamento non riuscito: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Move failed: ${message(e)}` } })
       }
     },
 
@@ -582,7 +582,7 @@ export const useStudio = create<StudioState>((set, get) => {
         })
         await get().refreshModels()
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Nome non cambiato: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Name not changed: ${message(e)}` } })
       }
     },
 
@@ -590,7 +590,7 @@ export const useStudio = create<StudioState>((set, get) => {
       try {
         await api.moveFolder(from, to)
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Cartella non spostata: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Folder not moved: ${message(e)}` } })
         return false
       }
       set((state) => ({
@@ -613,7 +613,7 @@ export const useStudio = create<StudioState>((set, get) => {
         await api.createFolder(path)
         await get().refreshModels()
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Cartella non creata: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Folder not created: ${message(e)}` } })
       }
     },
 
@@ -624,7 +624,7 @@ export const useStudio = create<StudioState>((set, get) => {
         for (const model of inside) get().closeTab(model.id)
         set({ externals: {} })
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Cartella non eliminata: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Folder not deleted: ${message(e)}` } })
       }
       await get().refreshModels()
     },
@@ -734,7 +734,7 @@ export const useStudio = create<StudioState>((set, get) => {
         set({
           notice: {
             kind: 'error',
-            text: `Nessun elemento del modello può contenere un oggetto ${className}. Crea prima il suo contenitore.`,
+            text: `No element of the model can contain a ${className} object. Create its container first.`,
           },
         })
         return
@@ -759,7 +759,7 @@ export const useStudio = create<StudioState>((set, get) => {
       const model = get().open[modelId]
       const located = model && model.selection.length === 1 ? locate(model.doc.roots, model.selection[0]) : undefined
       if (located) {
-        set({ clipboard: located.object, notice: { kind: 'info', text: `Copiato ${located.object.id}.` } })
+        set({ clipboard: located.object, notice: { kind: 'info', text: `Copied ${located.object.id}.` } })
       }
     },
 
@@ -770,7 +770,7 @@ export const useStudio = create<StudioState>((set, get) => {
       const metamodel = model && state.metamodels[model.doc.metamodel]
       if (!model || !source || !metamodel) return
       if (!findClass(state.metamodels, { metamodel: metamodel.nsURI, name: source.eClass })) {
-        set({ notice: { kind: 'error', text: `Un oggetto ${source.eClass} non può stare in questo modello.` } })
+        set({ notice: { kind: 'error', text: `A ${source.eClass} object cannot be in this model.` } })
         return
       }
       const copy = cloneWithNewIds(model.doc.roots, source)
@@ -782,7 +782,7 @@ export const useStudio = create<StudioState>((set, get) => {
         slots.find((s) => model.selection.includes(s.parent.id)) ??
         (canBeRoot(state.metamodels, metamodel, source.eClass) ? null : slots[0])
       if (slot === undefined) {
-        set({ notice: { kind: 'error', text: `Non c'è posto per un altro oggetto ${source.eClass}.` } })
+        set({ notice: { kind: 'error', text: `There is no place for another ${source.eClass} object.` } })
         return
       }
       const roots = slot
@@ -796,7 +796,7 @@ export const useStudio = create<StudioState>((set, get) => {
       const model = get().open[modelId]
       if (!model) return
       if (get().textInvalid[modelId]) {
-        set({ notice: { kind: 'error', text: 'Correggi gli errori nel testo YAML prima di salvare: il modello non contiene ancora ciò che hai scritto.' } })
+        set({ notice: { kind: 'error', text: 'Fix the errors in the YAML text before saving: the model does not contain what you wrote yet.' } })
         return
       }
       try {
@@ -811,7 +811,7 @@ export const useStudio = create<StudioState>((set, get) => {
         set((state) => ({
           externals: {},
           models: state.models.map((m) => (m.id === saved.id ? { ...m, version: saved.version, role: saved.role } : m)),
-          notice: { kind: 'info', text: `«${saved.name}» salvato.` },
+          notice: { kind: 'info', text: `“${saved.name}” saved.` },
         }))
         await get().validate(modelId)
       } catch (e) {
@@ -820,8 +820,8 @@ export const useStudio = create<StudioState>((set, get) => {
           notice: {
             kind: 'error',
             text: conflict
-              ? 'Il modello è stato modificato altrove dopo l’apertura. Chiudi la scheda e riaprilo per vedere la versione aggiornata.'
-              : `Salvataggio non riuscito: ${message(e)}`,
+              ? 'The model was changed elsewhere after it was opened. Close the tab and open it again to see the updated version.'
+              : `Save failed: ${message(e)}`,
           },
         })
       }
@@ -831,7 +831,7 @@ export const useStudio = create<StudioState>((set, get) => {
       const model = get().open[modelId]
       if (!model) return false
       if (model.dirty) {
-        set({ notice: { kind: 'error', text: 'Salva o annulla le modifiche prima di ripristinare una versione.' } })
+        set({ notice: { kind: 'error', text: 'Save or undo your changes before restoring a version.' } })
         return false
       }
       try {
@@ -840,11 +840,11 @@ export const useStudio = create<StudioState>((set, get) => {
         set((state) => ({
           externals: {},
           models: state.models.map((m) => (m.id === restored.id ? { ...m, version: restored.version } : m)),
-          notice: { kind: 'info', text: `«${restored.name}» riportato al contenuto della versione ${version}.` },
+          notice: { kind: 'info', text: `“${restored.name}” restored to the content of version ${version}.` },
         }))
         return true
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Ripristino non riuscito: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Restore failed: ${message(e)}` } })
         return false
       }
     },
@@ -856,7 +856,7 @@ export const useStudio = create<StudioState>((set, get) => {
         const diagnostics = await api.validate(modelId)
         patch(modelId, (current) => (current.dirty ? {} : { diagnostics, validated: true }))
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Validazione non riuscita: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Validation failed: ${message(e)}` } })
       }
     },
 
@@ -864,7 +864,7 @@ export const useStudio = create<StudioState>((set, get) => {
       const model = get().open[modelId]
       if (!model) return
       if (model.dirty) {
-        set({ notice: { kind: 'error', text: 'Salva il modello prima di applicare una correzione.' } })
+        set({ notice: { kind: 'error', text: 'Save the model before applying a fix.' } })
         return
       }
       try {
@@ -877,10 +877,10 @@ export const useStudio = create<StudioState>((set, get) => {
           past: [],
           future: [],
         }))
-        set({ externals: {}, notice: { kind: 'info', text: 'Correzione applicata e salvata.' } })
+        set({ externals: {}, notice: { kind: 'info', text: 'Fix applied and saved.' } })
         settlePositions(modelId)
       } catch (e) {
-        set({ notice: { kind: 'error', text: `Correzione non riuscita: ${message(e)}` } })
+        set({ notice: { kind: 'error', text: `Fix failed: ${message(e)}` } })
       }
     },
 

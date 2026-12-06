@@ -66,7 +66,7 @@ function ValueField(props: {
       />
       {invalid && (
         <p className="field-error" id={`${id}-error`}>
-          {attribute.type === 'int' ? 'Serve un numero intero.' : 'Serve un numero.'}
+          {attribute.type === 'int' ? 'Enter a whole number.' : 'Enter a number.'}
         </p>
       )}
     </>
@@ -87,7 +87,7 @@ function IdField({ modelId, object }: { modelId: string; object: ModelObject }) 
     const { open, mutate, renamePosition } = useStudio.getState()
     const renamed = renameId(open[modelId].doc.roots, object.id, text)
     if (!renamed) {
-      setError('Identificativo vuoto, con spazi o già usato nel modello.')
+      setError('The identifier is empty, contains spaces or is already used in the model.')
       return
     }
     renamePosition(modelId, object.id, text.trim())
@@ -96,7 +96,7 @@ function IdField({ modelId, object }: { modelId: string; object: ModelObject }) 
 
   return (
     <div className="field">
-      <label htmlFor={fieldId}>Identificativo</label>
+      <label htmlFor={fieldId}>Identifier</label>
       <input
         id={fieldId}
         type="text"
@@ -133,7 +133,7 @@ function AttributeField(props: { modelId: string; object: ModelObject; attribute
   const label = (
     <label htmlFor={fieldId}>
       {attribute.name}
-      {attribute.lower >= 1 && <span className="required"> (obbligatorio)</span>}
+      {attribute.lower >= 1 && <span className="required"> (required)</span>}
     </label>
   )
 
@@ -189,7 +189,7 @@ function ReferenceField(props: {
     <div className="field">
       <label htmlFor={fieldId}>
         {reference.name}
-        {reference.lower >= 1 && <span className="required"> (obbligatorio)</span>}
+        {reference.lower >= 1 && <span className="required"> (required)</span>}
       </label>
       {current.length > 0 && (
         <ul className="ref-list">
@@ -199,16 +199,16 @@ function ReferenceField(props: {
                 type="button"
                 className="link"
                 onClick={() => (ref.model ? void openModel(ref.model, ref.id) : select(modelId, [ref.id]))}
-                title={ref.model ? 'Apri il modello che lo contiene' : 'Seleziona nel diagramma'}
+                title={ref.model ? 'Open the model that contains it' : 'Select in the diagram'}
               >
                 {ref.id}
                 {ref.model && <span className="ref-model"> in {ref.model}</span>}
               </button>
-              {ref.unresolved && <span className="ref-warning">non trovato</span>}
+              {ref.unresolved && <span className="ref-warning">not found</span>}
               <button
                 type="button"
                 className="icon"
-                aria-label={`Rimuovi il collegamento a ${ref.id}`}
+                aria-label={`Remove the link to ${ref.id}`}
                 onClick={() => mutate(modelId, (roots) => removeReference(roots, object.id, reference.name, ref))}
               >
                 ×
@@ -220,7 +220,7 @@ function ReferenceField(props: {
       {!full && (
         <select id={fieldId} value="" onChange={(e) => choose(e.target.value)} disabled={!available.length}>
           <option value="">
-            {available.length ? (current.length ? (single ? 'Sostituisci con…' : 'Aggiungi…') : 'Scegli…') : 'Nessun elemento adatto'}
+            {available.length ? (current.length ? (single ? 'Replace with…' : 'Add…') : 'Choose…') : 'No suitable element'}
           </option>
           {groups.map((group) => (
             <optgroup key={group} label={group}>
@@ -267,7 +267,7 @@ export function PropertiesPanel({ modelId, extra }: PropertiesPanelProps) {
     const result: Candidate[] = []
     for (const other of allObjects(model.doc.roots)) {
       if (other.id !== object?.id && conformsTo(metamodels, { metamodel: nsURI, name: other.eClass }, reference.target)) {
-        result.push({ ref: { id: other.id }, label: `${other.id} : ${other.eClass}`, group: 'Questo modello' })
+        result.push({ ref: { id: other.id }, label: `${other.id} : ${other.eClass}`, group: 'This model' })
       }
     }
     for (const header of models) {
@@ -288,9 +288,9 @@ export function PropertiesPanel({ modelId, extra }: PropertiesPanelProps) {
 
   if (model.selection.length > 1) {
     return (
-      <aside className="properties" aria-label="Proprietà">
-        <h2>Proprietà</h2>
-        <p className="hint">{model.selection.length} elementi selezionati. Selezionane uno solo per modificarlo.</p>
+      <aside className="properties" aria-label="Properties">
+        <h2>Properties</h2>
+        <p className="hint">{model.selection.length} elements selected. Select just one to edit it.</p>
       </aside>
     )
   }
@@ -298,13 +298,13 @@ export function PropertiesPanel({ modelId, extra }: PropertiesPanelProps) {
   if (selectedId?.startsWith('proxy:')) {
     const [external, externalId] = selectedId.slice('proxy:'.length).split('#')
     return (
-      <aside className="properties" aria-label="Proprietà">
-        <h2>Elemento di un altro modello</h2>
+      <aside className="properties" aria-label="Properties">
+        <h2>Element of another model</h2>
         <p>
-          {externalId} si trova nel modello {external}.
+          {externalId} is in the model {external}.
         </p>
         <button type="button" onClick={() => void useStudio.getState().openModel(external, externalId)}>
-          Apri {external}
+          Open {external}
         </button>
       </aside>
     )
@@ -312,19 +312,19 @@ export function PropertiesPanel({ modelId, extra }: PropertiesPanelProps) {
 
   if (!object || !descriptor) {
     return (
-      <aside className="properties" aria-label="Proprietà">
-        <h2>Proprietà</h2>
-        <p className="hint">Seleziona un elemento del diagramma per vederne e modificarne i valori.</p>
+      <aside className="properties" aria-label="Properties">
+        <h2>Properties</h2>
+        <p className="hint">Select an element in the diagram to see and edit its values.</p>
       </aside>
     )
   }
 
   return (
-    <aside className="properties" aria-label="Proprietà">
+    <aside className="properties" aria-label="Properties">
       <h2>{object.eClass}</h2>
       {located?.parent && (
         <p className="hint">
-          Contenuto in{' '}
+          Contained in{' '}
           <button type="button" className="link" onClick={() => useStudio.getState().select(modelId, [located.parent!.id])}>
             {located.parent.id}
           </button>{' '}
@@ -337,7 +337,7 @@ export function PropertiesPanel({ modelId, extra }: PropertiesPanelProps) {
         .map((attribute) => (
           <AttributeField key={attribute.name} modelId={modelId} object={object} attribute={attribute} />
         ))}
-      {references.length > 0 && <h3>Collegamenti</h3>}
+      {references.length > 0 && <h3>Links</h3>}
       {references.map((reference) => (
         <ReferenceField
           key={reference.name}

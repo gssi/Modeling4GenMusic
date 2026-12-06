@@ -5,18 +5,18 @@ context L!Learner {
 
   constraint NameRequired {
     check: self.name.isDefined() and self.name.trim().length() > 0
-    message: "Il nome del learner è obbligatorio"
+    message: "The learner name is required"
   }
 
   constraint RangeOrdered {
     check: self.lowestMidi < self.highestMidi
-    message: "L'estensione non è ordinata: la nota più bassa (" + self.lowestMidi
-      + ") deve essere minore della più alta (" + self.highestMidi + ")"
+    message: "The range is not ordered: the lowest note (" + self.lowestMidi
+      + ") must be lower than the highest (" + self.highestMidi + ")"
   }
 
   constraint CatalogForNeeds {
     check: self.needs.isEmpty() or self.hasCatalog()
-    message: "Il profilo elenca dei bisogni ma non indica il catalogo che ne definisce i tipi"
+    message: "The profile lists needs but does not indicate the catalog that defines their types"
   }
 }
 
@@ -24,8 +24,8 @@ context L!Skill {
 
   constraint SkillLevelBounds {
     check: self.level >= 0 and self.level <= 5 and self.confidence >= 0 and self.confidence <= 1
-    message: "La skill " + self.area + " ha valori fuori scala: livello " + self.level
-      + " (ammesso 0–5), confidenza " + self.confidence + " (ammessa 0–1)"
+    message: "The skill " + self.area + " has out-of-scale values: level " + self.level
+      + " (allowed 0–5), confidence " + self.confidence + " (allowed 0–1)"
   }
 }
 
@@ -35,13 +35,13 @@ context L!Need {
   constraint NeedTypeFromCatalog {
     guard: self.eContainer().hasCatalog()
     check: self.isTyped()
-    message: "Il bisogno non è di un tipo del catalogo «" + self.eContainer().catalog.name + "»"
+    message: "The need is not of a type of the catalog “" + self.eContainer().catalog.name + "”"
   }
 
   constraint RequiredParameters {
     guard: self.eContainer().hasCatalog() and self.isTyped()
     check: self.missing().isEmpty()
-    message: self.type.caption() + ": manca " + self.missing().collect(p | p.caption()).concat(", ")
+    message: self.type.caption() + ": missing " + self.missing().collect(p | p.caption()).concat(", ")
   }
 }
 
@@ -50,7 +50,7 @@ context L!Slot {
   constraint SlotOfTheType {
     guard: self.eContainer().eContainer().hasCatalog() and self.eContainer().isTyped()
     check: self.isOfTheType()
-    message: self.eContainer().type.caption() + ": un valore non corrisponde a nessun parametro del tipo"
+    message: self.eContainer().type.caption() + ": a value does not match any parameter of the type"
   }
 
   constraint SlotValue {
@@ -66,7 +66,7 @@ context L!PatternMastery {
 
   constraint PatternSyntax {
     check: rhythm.isValid(self.expression)
-    message: "Pattern ritmico non valido: " + rhythm.errorOf(self.expression)
+    message: "Invalid rhythm pattern: " + rhythm.errorOf(self.expression)
   }
 }
 

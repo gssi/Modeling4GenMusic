@@ -85,7 +85,7 @@ class OllamaClientTest {
         // A name that does not resolve stands for a machine that is off.
         ExerciseGenerator.Availability gone = client("gpu-server.invalid", TOKEN).availability();
         assertThat(gone.available()).isFalse();
-        assertThat(gone.reason()).contains("server remoto").contains("gpu-server.invalid").doesNotContain("ollama serve");
+        assertThat(gone.reason()).contains("remote Ollama server").contains("gpu-server.invalid").doesNotContain("ollama serve");
         assertThat(gone.server().remote()).isTrue();
         assertThat(gone.server().loaded()).isFalse();
     }
@@ -103,11 +103,11 @@ class OllamaClientTest {
     void saysThatTheTokenIsRefused() {
         for (OllamaClient client : List.of(client(""), client("wrong"))) {
             assertThat(client.availability().available()).isFalse();
-            assertThat(client.availability().reason()).contains("rifiuta il token");
+            assertThat(client.availability().reason()).contains("refuses the token");
             assertThatThrownBy(() -> client.complete("X:1", 1, 16)).isInstanceOf(ApiException.class)
-                    .hasMessageContaining("rifiuta il token");
+                    .hasMessageContaining("refuses the token");
             assertThatThrownBy(() -> client.chat(MODEL, List.of(new OllamaClient.Message("user", "hi")), 0.1,
-                    Duration.ofSeconds(5), 16)).isInstanceOf(ApiException.class).hasMessageContaining("rifiuta il token");
+                    Duration.ofSeconds(5), 16)).isInstanceOf(ApiException.class).hasMessageContaining("refuses the token");
         }
     }
 }

@@ -14,11 +14,11 @@ export interface DomainView {
 export function domainView(metamodel: string, role: string | undefined): DomainView | null {
   switch (metamodel) {
     case 'http://music/profile':
-      return { label: 'Scheda', component: LearnerForm }
+      return { label: 'Form', component: LearnerForm }
     case 'http://music/exercise':
-      return role === 'derived' ? { label: 'Esercizio', component: GenerationPanel } : { label: 'Scheda', component: IntentBuilder }
+      return role === 'derived' ? { label: 'Exercise', component: GenerationPanel } : { label: 'Form', component: IntentBuilder }
     case 'http://music/quality':
-      return { label: 'Scheda', component: QualityTable }
+      return { label: 'Form', component: QualityTable }
     default:
       return null
   }

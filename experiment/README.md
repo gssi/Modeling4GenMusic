@@ -85,4 +85,4 @@ The backend runs on a workspace of its own, so the models of `workspace/` are no
 - The enlargement of the staff is applied by the page that shows the score, not by the generator.
 - An exercise is a single melodic line: requirements about one hand are checked on all the notes.
 - A requirement marked as a preference is a quality goal, or a pattern the learner already masters.
-- The title printed on the scores (“Esercizio”) is the one the generator writes.
+- The title printed on the scores (“Exercise”) is the one the generator writes.

@@ -42,7 +42,7 @@ public class GenerationController {
             @RequestParam(name = "workspaceId", defaultValue = "default") String workspaceId,
             @RequestBody GenerationRequest request) {
         if (request.specModelId() == null || request.specModelId().isBlank()) {
-            throw ApiException.badRequest("Manca il campo specModelId");
+            throw ApiException.badRequest("Missing field specModelId");
         }
         return service.generate(workspaceId, request.specModelId(), request.qualityModelId(), request.generator());
     }

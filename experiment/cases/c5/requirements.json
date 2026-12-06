@@ -15,7 +15,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Tonalità scelta dalla docente"
+        "rationale": "Key chosen by the teacher"
       }
     },
     {
@@ -31,7 +31,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Metro scelto dalla docente"
+        "rationale": "Meter chosen by the teacher"
       }
     },
     {
@@ -47,7 +47,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Numero di battute scelto dalla docente"
+        "rationale": "Number of bars chosen by the teacher"
       }
     },
     {
@@ -63,7 +63,7 @@
           "TempoLimit"
         ],
         "kind": "Refinement",
-        "rationale": "Il tempo richiesto (72 bpm) è entro il tempo comodo"
+        "rationale": "The requested tempo (72 bpm) is within the comfortable tempo"
       }
     },
     {
@@ -79,7 +79,7 @@
           "StrengthenLearningPattern"
         ],
         "kind": "Refinement",
-        "rationale": "Il pattern '8 8' non risulta padroneggiato nel profilo: resta obbligatorio come richiesto"
+        "rationale": "The pattern '8 8' is not mastered in the profile: it remains mandatory as requested"
       },
       "pattern": "8 8",
       "minOccurrences": 1
@@ -97,7 +97,7 @@
           "RangeFromLearner"
         ],
         "kind": "Derivation",
-        "rationale": "Estensione di luca: dalla nota MIDI 60 alla 79"
+        "rationale": "Range of luca: from MIDI note 60 to 79"
       },
       "lowestMidi": 60,
       "highestMidi": 79
@@ -110,13 +110,13 @@
       "strength": "required",
       "origin": {
         "source": "need",
-        "needType": "Five finger position",
-        "label": "The learner's need “Five finger position”",
+        "needType": "Fixed hand position",
+        "label": "The learner's need “Fixed hand position”",
         "rules": [
           "ApplyNeeds"
         ],
         "kind": "Derivation",
-        "rationale": "Posizione fissa della mano: le note restano tra la nota MIDI 60 e la 67"
+        "rationale": "Fixed hand position: the notes stay between MIDI note 60 and 67"
       },
       "lowestMidi": 60,
       "highestMidi": 67
@@ -135,7 +135,7 @@
           "ApplyNeeds"
         ],
         "kind": "Derivation",
-        "rationale": "Limite di apertura della mano destra: massimo 7 semitoni (quinta giusta)"
+        "rationale": "Hand span limit of the right hand: at most 7 semitones (perfect fifth)"
       },
       "semitones": 7
     },
@@ -153,7 +153,7 @@
           "ApplyNeeds"
         ],
         "kind": "Derivation",
-        "rationale": "Limite di apertura della mano destra: massimo 7 semitoni (quinta giusta)"
+        "rationale": "Hand span limit of the right hand: at most 7 semitones (perfect fifth)"
       },
       "semitones": 7
     },
@@ -170,7 +170,7 @@
           "CopyQualityGoals"
         ],
         "kind": "Refinement",
-        "rationale": "Obiettivo Complessità melodica LOW fissato dalla docente"
+        "rationale": "Goal Melodic complexity LOW set by the teacher"
       },
       "dimension": "MelodicComplexity",
       "level": "LOW",
@@ -191,7 +191,7 @@
           "ApplyImplicitGoals"
         ],
         "kind": "Derivation",
-        "rationale": "La docente non indica un obiettivo per Complessità ritmica: vale il livello LOW previsto dal modello di qualità"
+        "rationale": "The teacher sets no goal for Rhythmic complexity: the level LOW set by the quality model applies"
       },
       "dimension": "RhythmicComplexity",
       "level": "LOW",

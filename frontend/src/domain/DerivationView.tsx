@@ -8,7 +8,7 @@ import { modelPath } from '../app/folders'
 const PROFILE = 'http://music/profile'
 const EXERCISE = 'http://music/exercise'
 const QUALITY = 'http://music/quality'
-const SEVERITY: Record<string, string> = { ERROR: 'Errore', WARNING: 'Avviso', INFO: 'Nota' }
+const SEVERITY: Record<string, string> = { ERROR: 'Error', WARNING: 'Warning', INFO: 'Info' }
 
 /** Choose the intent and the learner, review the checks on the intent, derive the exercise spec. */
 export function DerivationView() {
@@ -30,7 +30,7 @@ export function DerivationView() {
       setDiagnostics(await api.validate(id))
     } catch (e) {
       setDiagnostics(null)
-      setCheckError(e instanceof Error ? e.message : 'Errore inatteso')
+      setCheckError(e instanceof Error ? e.message : 'Unexpected error')
     }
   }, [])
 
@@ -66,7 +66,7 @@ export function DerivationView() {
       setDiagnostics(fixed.diagnostics)
       await reloadModel(intentId)
     } catch (e) {
-      setCheckError(e instanceof Error ? e.message : 'Errore inatteso')
+      setCheckError(e instanceof Error ? e.message : 'Unexpected error')
     }
   }
 
@@ -78,7 +78,7 @@ export function DerivationView() {
     <div className="field">
       <label htmlFor={id}>{label}</label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{options.length ? 'Scegli…' : empty}</option>
+        <option value="">{options.length ? 'Choose…' : empty}</option>
         {options.map((m) => (
           <option key={m.id} value={m.id}>
             {modelPath(m)}
@@ -91,14 +91,14 @@ export function DerivationView() {
   return (
     <div className="form-view derivation">
       <section>
-        <h2>Da quali modelli derivare</h2>
+        <h2>Models to derive from</h2>
         <div className="form-grid">
-          {select('Intento didattico', 'derive-intent', intentId, intents, (v) => setDerivationInput({ intentId: v }), 'Nessun intento nel workspace')}
-          {select('Profilo dell’allievo', 'derive-learner', learnerId, learners, (v) => setDerivationInput({ learnerId: v }), 'Nessun profilo nel workspace')}
+          {select('Teaching intent', 'derive-intent', intentId, intents, (v) => setDerivationInput({ intentId: v }), 'No intent in the workspace')}
+          {select('Learner profile', 'derive-learner', learnerId, learners, (v) => setDerivationInput({ learnerId: v }), 'No profile in the workspace')}
           <div className="field">
-            <span className="field-label">Modello di qualità</span>
-            <p aria-label="Modello di qualità dell’intento">
-              {!intentId ? 'Quello indicato dall’intento.' : qualityId ? (qualities.find((m) => m.id === qualityId)?.name ?? qualityId) : 'Nessuno: l’intento non ha obiettivi di qualità.'}
+            <span className="field-label">Quality model</span>
+            <p aria-label="Quality model of the intent">
+              {!intentId ? 'The one the intent refers to.' : qualityId ? (qualities.find((m) => m.id === qualityId)?.name ?? qualityId) : 'None: the intent has no quality goals.'}
             </p>
           </div>
         </div>
@@ -106,10 +106,10 @@ export function DerivationView() {
 
       {intentId && (
         <section aria-live="polite">
-          <h2>Controlli sull’intento</h2>
-          {checkError && <p className="field-error">Controllo non riuscito: {checkError}</p>}
-          {!checkError && diagnostics === null && <p className="hint">Controllo in corso…</p>}
-          {diagnostics?.length === 0 && <p className="hint">Nessun problema: l’intento è pronto per la derivazione.</p>}
+          <h2>Checks on the intent</h2>
+          {checkError && <p className="field-error">Check failed: {checkError}</p>}
+          {!checkError && diagnostics === null && <p className="hint">Checking…</p>}
+          {diagnostics?.length === 0 && <p className="hint">No problems: the intent is ready for derivation.</p>}
           {diagnostics && diagnostics.length > 0 && (
             <ul className="problem-list">
               {diagnostics.map((d) => (
@@ -127,34 +127,34 @@ export function DerivationView() {
                     ))}
                   {d.fixes.length > 0 &&
                     (dismissed.includes(d.id) ? (
-                      <span className="hint">Lasciato com’è.</span>
+                      <span className="hint">Left as it is.</span>
                     ) : (
                       <button type="button" onClick={() => setDismissed((ids) => [...ids, d.id])}>
-                        Lascia com’è
+                        Leave as it is
                       </button>
                     ))}
                 </li>
               ))}
             </ul>
           )}
-          {errors.length > 0 && <p className="field-error">Correggi gli errori dell’intento prima di derivare.</p>}
-          {errors.length === 0 && pending.length > 0 && <p className="hint">Per ogni correzione proposta, applicala oppure lasciala com’è.</p>}
+          {errors.length > 0 && <p className="field-error">Fix the errors in the intent before deriving.</p>}
+          {errors.length === 0 && pending.length > 0 && <p className="hint">For each proposed fix, apply it or leave it as it is.</p>}
         </section>
       )}
 
       <section>
         <button type="button" className="primary" disabled={!ready || running} onClick={() => void derive()}>
-          {running ? 'Derivazione in corso…' : 'Deriva'}
+          {running ? 'Deriving…' : 'Derive'}
         </button>
         {result && (
           <p className="derivation-done" role="status">
-            Spec derivata.{' '}
+            Spec derived.{' '}
             <button type="button" className="link" onClick={() => void openModel(result.derivedSpecModelId)}>
-              Apri la spec
+              Open the spec
             </button>{' '}
-            oppure{' '}
+            or{' '}
             <button type="button" className="link" onClick={() => void openModel(result.weavingModelId)}>
-              la traccia di derivazione
+              the derivation trace
             </button>
             .
           </p>
@@ -162,7 +162,7 @@ export function DerivationView() {
       </section>
 
       <section>
-        <h2>Il processo</h2>
+        <h2>The process</h2>
         <PipelineView done={!!result} />
       </section>
     </div>

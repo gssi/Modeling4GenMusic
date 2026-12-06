@@ -25,9 +25,9 @@ class RuleCatalogTest {
         assertThat(tempo.severity()).isEqualTo(Diagnostic.Severity.WARNING);
         assertThat(tempo.guard()).isEqualTo("self.hasLearner()");
         assertThat(tempo.check()).startsWith("self.requestedBpm <= self.learner.comfortableBpm").contains("\nor (");
-        assertThat(tempo.message()).startsWith("\"Il tempo richiesto (\"");
+        assertThat(tempo.message()).startsWith("\"The requested tempo (\"");
         assertThat(tempo.fixes()).hasSize(1);
-        assertThat(tempo.fixes().get(0).title()).isEqualTo("\"Limita il tempo a \" + self.learner.comfortableBpm + \" bpm\"");
+        assertThat(tempo.fixes().get(0).title()).isEqualTo("\"Limit the tempo to \" + self.learner.comfortableBpm + \" bpm\"");
         assertThat(tempo.fixes().get(0).body()).isEqualTo("self.maxBpm = self.learner.comfortableBpm;");
         assertThat(tempo.source()).startsWith("critique TempoAboveComfort {").endsWith("}");
         assertThat(tempo.line()).isEqualTo(7);

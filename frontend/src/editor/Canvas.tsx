@@ -93,7 +93,7 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
           position: positions[node.id] ?? { x: 0, y: 0 },
           ...nodeSize(node),
           selected: selection.includes(node.id),
-          ariaLabel: node.kind === 'proxy' ? `${node.title}, nel modello ${node.externalModel}` : [node.title, ...node.rows].join(', '),
+          ariaLabel: node.kind === 'proxy' ? `${node.title}, in the model ${node.externalModel}` : [node.title, ...node.rows].join(', '),
           data: {
             graphNode: node,
             color,
@@ -250,7 +250,7 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
     if (children > 0) {
       const names = objects.map((l) => l.object.id).join(', ')
       setConfirmDelete(
-        `Eliminando ${names} elimini anche ${children === 1 ? 'l’elemento che contiene' : `i ${children} elementi che contiene`}.`,
+        `Deleting ${names} also deletes ${children === 1 ? 'the element it contains' : `the ${children} elements it contains`}.`,
       )
     } else {
       removeSelected(modelId)
@@ -305,7 +305,7 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
     try {
       download(await (format === 'png' ? toPng(element, options) : toSvg(element, options)), `${modelId}.${format}`)
     } catch {
-      useStudio.getState().notify({ kind: 'error', text: 'Non sono riuscito a creare l’immagine del diagramma.' })
+      useStudio.getState().notify({ kind: 'error', text: 'Could not create the image of the diagram.' })
     }
   }
 
@@ -319,23 +319,23 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
 
   return (
     <div className="canvas" onKeyDown={onKeyDown}>
-      <div className="canvas-toolbar" role="toolbar" aria-label="Azioni sul diagramma">
+      <div className="canvas-toolbar" role="toolbar" aria-label="Diagram actions">
         <button type="button" className="primary" onClick={() => void save(modelId)} disabled={!model.dirty}>
-          Salva
+          Save
         </button>
-        <button type="button" onClick={() => void validate(modelId)} disabled={model.dirty} title={model.dirty ? 'Salva per poter validare' : undefined}>
-          Valida
+        <button type="button" onClick={() => void validate(modelId)} disabled={model.dirty} title={model.dirty ? 'Save to validate' : undefined}>
+          Validate
         </button>
         {toolbarExtra}
         <span className="toolbar-gap" />
         <button type="button" onClick={() => undo(modelId)} disabled={!model.past.length}>
-          Annulla
+          Undo
         </button>
         <button type="button" onClick={() => redo(modelId)} disabled={!model.future.length}>
-          Ripeti
+          Redo
         </button>
         <button type="button" onClick={requestDelete} disabled={!selection.length && !selectedEdge}>
-          Elimina
+          Delete
         </button>
         <span className="toolbar-gap" />
         <button
@@ -344,37 +344,37 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
             void relayout(modelId).then(fit)
           }}
         >
-          Riordina
+          Tidy up
         </button>
         <details className="menu">
-          <summary>Esporta</summary>
+          <summary>Export</summary>
           <div className="menu-items">
-            <a href={api.xmiUrl(modelId)} download={`${modelId}.xmi`} title={model.dirty ? 'Scarica l’ultima versione salvata' : undefined}>
-              Modello XMI
+            <a href={api.xmiUrl(modelId)} download={`${modelId}.xmi`} title={model.dirty ? 'Downloads the last saved version' : undefined}>
+              XMI model
             </a>
             <button type="button" onClick={exportYaml}>
-              Modello YAML
+              YAML model
             </button>
             <button type="button" onClick={exportJson}>
-              Modello JSON
+              JSON model
             </button>
             <button type="button" onClick={() => void exportImage('png')}>
-              Immagine PNG
+              PNG image
             </button>
             <button type="button" onClick={() => void exportImage('svg')}>
-              Immagine SVG
+              SVG image
             </button>
           </div>
         </details>
         <span className="toolbar-spacer" />
-        <button type="button" aria-label="Riduci" onClick={() => { autoFit.current = false; void flow.zoomOut() }}>
+        <button type="button" aria-label="Zoom out" onClick={() => { autoFit.current = false; void flow.zoomOut() }}>
           −
         </button>
-        <button type="button" aria-label="Ingrandisci" onClick={() => { autoFit.current = false; void flow.zoomIn() }}>
+        <button type="button" aria-label="Zoom in" onClick={() => { autoFit.current = false; void flow.zoomIn() }}>
           +
         </button>
         <button type="button" onClick={fit}>
-          Adatta
+          Fit
         </button>
       </div>
       <div
@@ -427,7 +427,7 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
           </ReactFlow>
         </CanvasContext.Provider>
         {decoration && (
-          <ul className="canvas-legend" aria-label="Legenda dei colori">
+          <ul className="canvas-legend" aria-label="Colour legend">
             {decoration.legend.map((entry) => (
               <li key={entry.tint}>
                 <span className={`legend-swatch is-tint-${entry.tint}`} aria-hidden="true" /> {entry.label}
@@ -436,14 +436,14 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
           </ul>
         )}
         {graph.nodes.length === 0 && (
-          <p className="canvas-empty">Il modello è vuoto. Scegli un elemento dall’elenco a sinistra per iniziare.</p>
+          <p className="canvas-empty">The model is empty. Pick an element from the list on the left to start.</p>
         )}
       </div>
 
       {pendingLink && (
-        <Dialog title="Quale collegamento vuoi creare?" onClose={() => setPendingLink(null)}>
+        <Dialog title="Which link do you want to create?" onClose={() => setPendingLink(null)}>
           <p>
-            Da {pendingLink.sourceId} a {pendingLink.targetId} sono possibili più riferimenti.
+            More than one reference is possible from {pendingLink.sourceId} to {pendingLink.targetId}.
           </p>
           <ul className="choice-list">
             {pendingLink.references.map((reference) => (
@@ -467,12 +467,12 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
 
       {confirmDelete && (
         <Dialog
-          title="Eliminare anche il contenuto?"
+          title="Delete the content too?"
           onClose={() => setConfirmDelete(null)}
           actions={
             <>
               <button type="button" onClick={() => setConfirmDelete(null)}>
-                Annulla
+                Cancel
               </button>
               <button
                 type="button"
@@ -482,7 +482,7 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
                   setConfirmDelete(null)
                 }}
               >
-                Elimina
+                Delete
               </button>
             </>
           }

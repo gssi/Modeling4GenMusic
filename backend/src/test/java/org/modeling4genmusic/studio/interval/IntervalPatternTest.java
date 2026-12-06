@@ -28,8 +28,8 @@ class IntervalPatternTest {
     @Test
     void namesTheOffendingStep() {
         assertThat(IntervalPattern.errorOf("+3 12")).contains("'12'");
-        assertThat(IntervalPattern.errorOf("+25")).contains("troppo ampio");
-        assertThat(IntervalPattern.errorOf(null)).contains("vuoto");
+        assertThat(IntervalPattern.errorOf("+25")).contains("too wide");
+        assertThat(IntervalPattern.errorOf(null)).contains("empty");
     }
 
     @Test
@@ -44,14 +44,14 @@ class IntervalPatternTest {
 
     @Test
     void namesIntervals() {
-        assertThat(IntervalPattern.nameOf(9)).isEqualTo("sesta maggiore");
-        assertThat(IntervalPattern.nameOf(-12)).isEqualTo("ottava");
-        assertThat(IntervalPattern.nameOf(16)).isEqualTo("decima maggiore");
-        assertThat(IntervalPattern.nameOf(20)).isEqualTo("20 semitoni");
+        assertThat(IntervalPattern.nameOf(9)).isEqualTo("major sixth");
+        assertThat(IntervalPattern.nameOf(-12)).isEqualTo("octave");
+        assertThat(IntervalPattern.nameOf(16)).isEqualTo("major tenth");
+        assertThat(IntervalPattern.nameOf(20)).isEqualTo("20 semitones");
         IntervalTool tool = new IntervalTool();
         assertThat(tool.maxLeap("+12")).isEqualTo(12);
         assertThat(tool.maxLeap(null)).isZero();
         assertThat(tool.maxLeap("x")).isZero();
-        assertThat(tool.nameOf(9)).isEqualTo("sesta maggiore");
+        assertThat(tool.nameOf(9)).isEqualTo("major sixth");
     }
 }

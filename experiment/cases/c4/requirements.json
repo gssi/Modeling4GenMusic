@@ -15,7 +15,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Tonalità scelta dalla docente"
+        "rationale": "Key chosen by the teacher"
       }
     },
     {
@@ -31,7 +31,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Metro scelto dalla docente"
+        "rationale": "Meter chosen by the teacher"
       }
     },
     {
@@ -47,7 +47,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Numero di battute scelto dalla docente"
+        "rationale": "Number of bars chosen by the teacher"
       }
     },
     {
@@ -63,7 +63,7 @@
           "TempoLimit"
         ],
         "kind": "Refinement",
-        "rationale": "Il tempo richiesto (76 bpm) è entro il tempo comodo"
+        "rationale": "The requested tempo (76 bpm) is within the comfortable tempo"
       }
     },
     {
@@ -79,7 +79,7 @@
           "StrengthenLearningPattern"
         ],
         "kind": "Refinement",
-        "rationale": "Il pattern '8 8' è già padroneggiato: resta una preferenza"
+        "rationale": "The pattern '8 8' is already mastered: it remains a preference"
       },
       "pattern": "8 8",
       "minOccurrences": 1
@@ -97,7 +97,7 @@
           "RangeFromLearner"
         ],
         "kind": "Derivation",
-        "rationale": "Estensione di sara: dalla nota MIDI 60 alla 77"
+        "rationale": "Range of sara: from MIDI note 60 to 77"
       },
       "lowestMidi": 60,
       "highestMidi": 77
@@ -116,7 +116,7 @@
           "ApplyNeeds"
         ],
         "kind": "Derivation",
-        "rationale": "Affollamento visivo: il pentagramma va ingrandito almeno di 1.8 volte"
+        "rationale": "Visual crowding: the staff must be enlarged at least 1.8 times"
       },
       "staffScale": 1.8,
       "appliedBy": "display"
@@ -135,7 +135,7 @@
           "ApplyNeeds"
         ],
         "kind": "Derivation",
-        "rationale": "Affollamento visivo: niente coppie di semicrome, che addensano la pagina"
+        "rationale": "Visual crowding: no pairs of sixteenth notes, which crowd the page"
       },
       "pattern": "16 16"
     },
@@ -152,7 +152,7 @@
           "CopyQualityGoals"
         ],
         "kind": "Refinement",
-        "rationale": "Obiettivo Complessità ritmica MEDIUM fissato dalla docente"
+        "rationale": "Goal Rhythmic complexity MEDIUM set by the teacher"
       },
       "dimension": "RhythmicComplexity",
       "level": "MEDIUM",
@@ -173,7 +173,7 @@
           "ApplyImplicitGoals"
         ],
         "kind": "Derivation",
-        "rationale": "La docente non indica un obiettivo per Complessità melodica: vale il livello LOW previsto dal modello di qualità"
+        "rationale": "The teacher sets no goal for Melodic complexity: the level LOW set by the quality model applies"
       },
       "dimension": "MelodicComplexity",
       "level": "LOW",

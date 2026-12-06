@@ -15,7 +15,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Tonalità scelta dalla docente"
+        "rationale": "Key chosen by the teacher"
       }
     },
     {
@@ -31,7 +31,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Metro scelto dalla docente"
+        "rationale": "Meter chosen by the teacher"
       }
     },
     {
@@ -47,7 +47,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Numero di battute scelto dalla docente"
+        "rationale": "Number of bars chosen by the teacher"
       }
     },
     {
@@ -63,7 +63,7 @@
           "TempoLimit"
         ],
         "kind": "ConflictFix",
-        "rationale": "Il tempo richiesto (90 bpm) supera il tempo comodo di giulia: limitato a 72 bpm",
+        "rationale": "The requested tempo (90 bpm) exceeds the comfortable tempo of giulia: limited to 72 bpm",
         "originalValue": "90",
         "newValue": "72"
       }
@@ -81,7 +81,7 @@
           "StrengthenLearningPattern"
         ],
         "kind": "Refinement",
-        "rationale": "Il pattern '8. 16' è in fase di apprendimento: diventa obbligatorio, con almeno 3 occorrenze"
+        "rationale": "The pattern '8. 16' is being learned: it becomes mandatory, with at least 3 occurrences"
       },
       "pattern": "8. 16",
       "minOccurrences": 3
@@ -99,7 +99,7 @@
           "ExcludeNotIntroduced"
         ],
         "kind": "Derivation",
-        "rationale": "Il pattern '16 8.' non è ancora stato introdotto a giulia: viene escluso"
+        "rationale": "The pattern '16 8.' has not been introduced to giulia yet: it is excluded"
       },
       "pattern": "16 8."
     },
@@ -116,7 +116,7 @@
           "RangeFromLearner"
         ],
         "kind": "Derivation",
-        "rationale": "Estensione di giulia: dalla nota MIDI 60 alla 79"
+        "rationale": "Range of giulia: from MIDI note 60 to 79"
       },
       "lowestMidi": 60,
       "highestMidi": 79
@@ -135,7 +135,7 @@
           "ApplyNeeds"
         ],
         "kind": "Derivation",
-        "rationale": "Ipovisione: il pentagramma va ingrandito almeno di 1.5 volte"
+        "rationale": "Low vision: the staff must be enlarged at least 1.5 times"
       },
       "staffScale": 1.5,
       "appliedBy": "display"
@@ -154,7 +154,7 @@
           "ApplyNeeds"
         ],
         "kind": "Derivation",
-        "rationale": "Limite di apertura della mano destra: massimo 9 semitoni (sesta maggiore)"
+        "rationale": "Hand span limit of the right hand: at most 9 semitones (major sixth)"
       },
       "semitones": 9
     },
@@ -172,7 +172,7 @@
           "ApplyNeeds"
         ],
         "kind": "Derivation",
-        "rationale": "Limite di apertura della mano destra: massimo 9 semitoni (sesta maggiore)"
+        "rationale": "Hand span limit of the right hand: at most 9 semitones (major sixth)"
       },
       "semitones": 9
     },
@@ -189,7 +189,7 @@
           "CopyQualityGoals"
         ],
         "kind": "Refinement",
-        "rationale": "Obiettivo Complessità ritmica MEDIUM fissato dalla docente"
+        "rationale": "Goal Rhythmic complexity MEDIUM set by the teacher"
       },
       "dimension": "RhythmicComplexity",
       "level": "MEDIUM",
@@ -210,7 +210,7 @@
           "ApplyImplicitGoals"
         ],
         "kind": "Derivation",
-        "rationale": "La docente non indica un obiettivo per Complessità melodica: vale il livello LOW previsto dal modello di qualità"
+        "rationale": "The teacher sets no goal for Melodic complexity: the level LOW set by the quality model applies"
       },
       "dimension": "MelodicComplexity",
       "level": "LOW",

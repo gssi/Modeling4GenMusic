@@ -23,44 +23,44 @@ interface MetamodelWording {
 }
 
 const WORDING: Record<string, MetamodelWording> = {
-  'http://music/profile': { plural: 'Profili degli allievi', singular: 'Profilo dell’allievo', tag: 'profilo', create: 'Nuovo profilo' },
+  'http://music/profile': { plural: 'Learner profiles', singular: 'Learner profile', tag: 'profile', create: 'New profile' },
   'http://music/needs': {
-    plural: 'Cataloghi dei bisogni',
-    singular: 'Catalogo dei bisogni',
-    tag: 'bisogni',
-    create: 'Nuovo catalogo dei bisogni',
+    plural: 'Needs catalogs',
+    singular: 'Needs catalog',
+    tag: 'needs',
+    create: 'New needs catalog',
   },
   'http://music/exercise': {
-    plural: 'Esercizi',
-    singular: 'Esercizio',
-    tag: 'esercizio',
-    create: 'Nuovo esercizio',
+    plural: 'Exercises',
+    singular: 'Exercise',
+    tag: 'exercise',
+    create: 'New exercise',
     roles: [
-      { value: 'intent', label: 'Intento didattico', tag: 'intento' },
-      { value: 'derived', label: 'Spec derivata', tag: 'spec derivata' },
+      { value: 'intent', label: 'Teaching intent', tag: 'intent' },
+      { value: 'derived', label: 'Derived spec', tag: 'derived spec' },
     ],
   },
   'http://music/quality': {
-    plural: 'Modelli di qualità',
-    singular: 'Modello di qualità',
-    tag: 'qualità',
-    create: 'Nuovo modello di qualità',
+    plural: 'Quality models',
+    singular: 'Quality model',
+    tag: 'quality',
+    create: 'New quality model',
   },
   'http://music/weaving': {
-    plural: 'Tracce di derivazione',
-    singular: 'Traccia di derivazione',
-    tag: 'traccia',
-    create: 'Nuova traccia di derivazione',
+    plural: 'Derivation traces',
+    singular: 'Derivation trace',
+    tag: 'trace',
+    create: 'New derivation trace',
   },
 }
 
 const RULE_EXAMPLES: Record<string, string> = {
-  'profile.evl': 'avvisa se il tempo comodo dell’allievo è sotto i 40 bpm',
-  'needs.evl': 'avvisa se un tipo di bisogno non ha una descrizione',
-  'intent.evl': 'avvisa se l’esercizio ha più di 16 battute',
-  'quality.evl': 'avvisa se un modello di qualità non ha nessun binding',
-  'weaving.evl': 'avvisa se un link non ha una motivazione scritta',
-  'derive.etl': 'dopo le regole, se la specifica ha più di 12 battute riducile a 12 e registra il motivo nella traccia',
+  'profile.evl': 'warn if the learner’s comfortable tempo is below 40 bpm',
+  'needs.evl': 'warn if a need type has no description',
+  'intent.evl': 'warn if the exercise has more than 16 bars',
+  'quality.evl': 'warn if a quality model has no binding',
+  'weaving.evl': 'warn if a link has no written rationale',
+  'derive.etl': 'after the rules, if the specification has more than 12 bars reduce them to 12 and record the reason in the trace',
 }
 
 /** A request one could make to the rule assistant for a script, to show how to phrase it. */
@@ -70,7 +70,7 @@ export function ruleExample(script: string): string | undefined {
 
 export function wording(nsURI: string, fallbackName: string): MetamodelWording {
   return (
-    WORDING[nsURI] ?? { plural: fallbackName, singular: fallbackName, tag: fallbackName, create: `Nuovo modello ${fallbackName}` }
+    WORDING[nsURI] ?? { plural: fallbackName, singular: fallbackName, tag: fallbackName, create: `New ${fallbackName} model` }
   )
 }
 

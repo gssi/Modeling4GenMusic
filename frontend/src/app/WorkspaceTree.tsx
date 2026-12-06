@@ -52,7 +52,7 @@ function MoreButton({ label, onMenu }: { label: string; onMenu: (x: number, y: n
       className="icon tree-more"
       aria-label={label}
       aria-haspopup="menu"
-      title="Azioni"
+      title="Actions"
       onClick={(e) => {
         const box = e.currentTarget.getBoundingClientRect()
         onMenu(box.left, box.bottom + 2)
@@ -110,13 +110,13 @@ export function ModelRows({ models, depth, ...tree }: TreeProps & { models: Mode
       {models.map((m) => {
         const active = m.id === tree.activeId
         const item: TreeItem = { kind: 'model', model: m }
-        const tag = kindTag(m.metamodel, m.role, tree.summaries.find((s) => s.nsURI === m.metamodel)?.name ?? 'modello')
+        const tag = kindTag(m.metamodel, m.role, tree.summaries.find((s) => s.nsURI === m.metamodel)?.name ?? 'model')
         const dot = <span className="tree-dot" style={{ background: metamodelColor(tree.summaries, m.metamodel) }} aria-hidden="true" />
         if (tree.renaming === m.id) {
           return (
             <li key={m.id} className="tree-row is-model is-renaming" style={indent(depth)}>
               {dot}
-              <RenameInput name={m.name} label={`Nuovo nome di ${m.name}`} onDone={(name) => tree.onRename(item, name)} />
+              <RenameInput name={m.name} label={`New name of ${m.name}`} onDone={(name) => tree.onRename(item, name)} />
             </li>
           )
         }
@@ -140,15 +140,15 @@ export function ModelRows({ models, depth, ...tree }: TreeProps & { models: Mode
               <span className="tree-name">
                 {m.name}
                 {tree.dirty(m.id) && (
-                  <span title="Modifiche non salvate">
+                  <span title="Unsaved changes">
                     {' '}
-                    •<span className="visually-hidden"> (modifiche non salvate)</span>
+                    •<span className="visually-hidden"> (unsaved changes)</span>
                   </span>
                 )}
               </span>
               <span className="tree-tag">{tag}</span>
             </button>
-            <MoreButton label={`Azioni su ${m.name}`} onMenu={(x, y) => tree.onMenu(item, x, y)} />
+            <MoreButton label={`Actions on ${m.name}`} onMenu={(x, y) => tree.onMenu(item, x, y)} />
           </li>
         )
       })}
@@ -163,15 +163,15 @@ export function FolderRows({ node, ...tree }: TreeProps & { node: FolderNode }) 
   const count = countModels(node)
   const project = depth === 0
   const item: TreeItem = { kind: 'folder', node }
-  const what = project ? 'progetto' : 'cartella'
+  const what = project ? 'project' : 'folder'
   return (
     // Released anywhere on a folder, also on what it holds, a dragged thing goes in the folder.
-    <section className="workspace-folder" aria-label={`Cartella ${node.path}`} {...tree.dropZone(node.path)}>
+    <section className="workspace-folder" aria-label={`Folder ${node.path}`} {...tree.dropZone(node.path)}>
       {tree.renaming === node.path ? (
         <div className="tree-row is-folder is-renaming" style={indent(depth)}>
           <span className="tree-mark" aria-hidden="true" />
           <FolderIcon project={project} />
-          <RenameInput name={node.name} label={`Nuovo nome ${project ? 'del progetto' : 'della cartella'} ${node.name}`} onDone={(name) => tree.onRename(item, name)} />
+          <RenameInput name={node.name} label={`New name of ${what} ${node.name}`} onDone={(name) => tree.onRename(item, name)} />
         </div>
       ) : (
         <div
@@ -196,11 +196,11 @@ export function FolderRows({ node, ...tree }: TreeProps & { node: FolderNode }) 
             {count > 0 && (
               <span className="tree-count">
                 {count}
-                <span className="visually-hidden"> {count === 1 ? 'modello' : 'modelli'}</span>
+                <span className="visually-hidden"> {count === 1 ? 'model' : 'models'}</span>
               </span>
             )}
           </button>
-          <MoreButton label={`Azioni ${project ? 'sul' : 'sulla'} ${what} ${node.path}`} onMenu={(x, y) => tree.onMenu(item, x, y)} />
+          <MoreButton label={`Actions on ${what} ${node.path}`} onMenu={(x, y) => tree.onMenu(item, x, y)} />
         </div>
       )}
       {open && (
@@ -211,7 +211,7 @@ export function FolderRows({ node, ...tree }: TreeProps & { node: FolderNode }) 
           <ModelRows models={node.models} depth={depth + 1} {...tree} />
           {node.children.length === 0 && node.models.length === 0 && (
             <p className="hint tree-empty" style={indent(depth + 1)}>
-              Vuota
+              Empty
             </p>
           )}
         </div>

@@ -27,10 +27,10 @@ class RoundTripTest {
     private static final String WS = "default";
     private static final String PROFILE = "http://music/profile";
     private static final String NEEDS = "http://music/needs";
-    private static final String CATALOG = "catalogo";
+    private static final String CATALOG = "catalog";
     private static final String EXERCISE = "http://music/exercise";
     private static final String QUALITY = "http://music/quality";
-    private static final String QUALITY_MODEL = "qualita";
+    private static final String QUALITY_MODEL = "quality";
     private static final String WEAVING = "http://music/weaving";
 
     @TempDir
@@ -107,11 +107,11 @@ class RoundTripTest {
 
     /** Saved before each test: the profiles refer to it. */
     private void saveTheCatalog() {
-        ModelDocument saved = save(NEEDS, "Catalogo", null, catalogRoots());
+        ModelDocument saved = save(NEEDS, "Catalog", null, catalogRoots());
         assertThat(saved.id()).isEqualTo(CATALOG);
         assertThat(store.get(WS, CATALOG).roots()).isEqualTo(catalogRoots());
         // The quality model the goals of the exercises refer to.
-        assertThat(save(QUALITY, "Qualita", null, qualityRoots()).id()).isEqualTo(QUALITY_MODEL);
+        assertThat(save(QUALITY, "Quality", null, qualityRoots()).id()).isEqualTo(QUALITY_MODEL);
     }
 
     private static List<ObjectNode> exerciseRoots(String learnerModel) {
@@ -135,7 +135,7 @@ class RoundTripTest {
         ObjectNode band = leaf("r_med", "Band",
                 Map.of("level", "MEDIUM", "min", 0.3, "max", 0.6, "hint", "Mix quarter notes with eighth notes."));
         ObjectNode dimension = node("d1", "QualityDimension",
-                Map.of("name", "RhythmicComplexity", "label", "Complessità ritmica", "metric", "shortNoteShare",
+                Map.of("name", "RhythmicComplexity", "label", "Rhythmic complexity", "metric", "shortNoteShare",
                         "skillLimited", true, "skillArea", "RHYTHM", "implicit", true, "defaultLevel", "LOW"),
                 Map.of("bands", List.of(band)), null);
         return List.of(node("qm", "QualityModel", Map.of("instrument", "PIANO"),
@@ -144,8 +144,8 @@ class RoundTripTest {
 
     @Test
     void profileRoundTrip() {
-        ModelDocument saved = save(PROFILE, "Profilo Giulia", null, profileRoots());
-        assertThat(saved.id()).isEqualTo("profilo-giulia");
+        ModelDocument saved = save(PROFILE, "Giulia Profile", null, profileRoots());
+        assertThat(saved.id()).isEqualTo("giulia-profile");
         assertThat(saved.version()).isEqualTo(2);
         assertThat(saved.roots()).isEqualTo(profileRoots());
         assertThat(store.get(WS, saved.id()).roots()).isEqualTo(profileRoots());
@@ -153,12 +153,12 @@ class RoundTripTest {
 
     @Test
     void exerciseRoundTripKeepsCrossModelReference() {
-        ModelDocument profile = save(PROFILE, "Profilo Giulia", null, profileRoots());
-        ModelDocument intent = save(EXERCISE, "Intento", "intent", exerciseRoots(profile.id()));
+        ModelDocument profile = save(PROFILE, "Giulia Profile", null, profileRoots());
+        ModelDocument intent = save(EXERCISE, "Intent", "intent", exerciseRoots(profile.id()));
         assertThat(intent.role()).isEqualTo("intent");
         assertThat(store.get(WS, intent.id()).roots()).isEqualTo(exerciseRoots(profile.id()));
         String xmi = new String(store.exportXmi(WS, intent.id()), StandardCharsets.UTF_8);
-        assertThat(xmi).contains("href=\"profilo-giulia.xmi#giulia\"").contains("xmi:id=\"spec\"");
+        assertThat(xmi).contains("href=\"giulia-profile.xmi#giulia\"").contains("xmi:id=\"spec\"");
     }
 
     @Test
@@ -169,15 +169,15 @@ class RoundTripTest {
 
     @Test
     void weavingRoundTripReferencesElementsOfAnyModel() {
-        ModelDocument profile = save(PROFILE, "Profilo Giulia", null, profileRoots());
-        ModelDocument intent = save(EXERCISE, "Intento", "intent", exerciseRoots(profile.id()));
-        ModelDocument derived = save(EXERCISE, "Spec derivata", "derived", exerciseRoots(profile.id()));
+        ModelDocument profile = save(PROFILE, "Giulia Profile", null, profileRoots());
+        ModelDocument intent = save(EXERCISE, "Intent", "intent", exerciseRoots(profile.id()));
+        ModelDocument derived = save(EXERCISE, "Derived spec", "derived", exerciseRoots(profile.id()));
         ModelDocument quality = save(QUALITY, "Piano", null, qualityRoots());
 
         ObjectNode source = node("src1", "SourceEnd", Map.of("origin", "TEACHER", "feature", "requestedBpm"), null,
                 Map.of("element", List.of(new Ref(intent.id(), "spec", null))));
         ObjectNode fix = node("l1", "ConflictFix",
-                Map.of("rule", "TempoLimit", "rationale", "Il tempo richiesto supera quello comodo",
+                Map.of("rule", "TempoLimit", "rationale", "The requested tempo exceeds the comfortable one",
                         "targetFeature", "maxBpm", "critique", "TempoAboveComfort", "originalValue", "90",
                         "newValue", "72"),
                 Map.of("sources", List.of(source)),
@@ -200,7 +200,7 @@ class RoundTripTest {
 
     @Test
     void rejectsStaleVersionUnknownFeatureAndDanglingReference() {
-        ModelDocument created = store.create(WS, PROFILE, "Profilo", null);
+        ModelDocument created = store.create(WS, PROFILE, "Profile", null);
         store.replace(WS, created.id(), created.withRoots(profileRoots()));
         assertThatThrownBy(() -> store.replace(WS, created.id(), created.withRoots(profileRoots())))
                 .isInstanceOf(ApiException.class).hasMessageContaining("modified elsewhere");
@@ -210,15 +210,15 @@ class RoundTripTest {
         assertThatThrownBy(() -> store.replace(WS, current.id(), current.withRoots(unknown)))
                 .isInstanceOf(ApiException.class).hasMessageContaining("shoeSize");
 
-        ModelDocument intent = store.create(WS, EXERCISE, "Intento", "intent");
+        ModelDocument intent = store.create(WS, EXERCISE, "Intent", "intent");
         assertThatThrownBy(() -> store.replace(WS, intent.id(), intent.withRoots(exerciseRoots("missing"))))
                 .isInstanceOf(ApiException.class).hasMessageContaining("unknown element");
     }
 
     @Test
     void danglingReferenceIsReportedAsUnresolved() {
-        ModelDocument profile = save(PROFILE, "Profilo Giulia", null, profileRoots());
-        ModelDocument intent = save(EXERCISE, "Intento", "intent", exerciseRoots(profile.id()));
+        ModelDocument profile = save(PROFILE, "Giulia Profile", null, profileRoots());
+        ModelDocument intent = save(EXERCISE, "Intent", "intent", exerciseRoots(profile.id()));
         store.delete(WS, profile.id());
         Ref learner = store.get(WS, intent.id()).roots().get(0).references().get("learner").get(0);
         assertThat(learner).isEqualTo(new Ref(profile.id(), "giulia", true));

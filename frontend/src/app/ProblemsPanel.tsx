@@ -2,7 +2,7 @@ import type { Diagnostic, Severity } from '../api/types'
 import { useStudio } from './store'
 
 const ORDER: Record<Severity, number> = { ERROR: 0, WARNING: 1, INFO: 2 }
-const LABEL: Record<Severity, string> = { ERROR: 'Errore', WARNING: 'Avviso', INFO: 'Nota' }
+const LABEL: Record<Severity, string> = { ERROR: 'Error', WARNING: 'Warning', INFO: 'Info' }
 
 export function ProblemsPanel({ modelId }: { modelId: string | null }) {
   const model = useStudio((s) => (modelId ? s.open[modelId] : undefined))
@@ -12,13 +12,13 @@ export function ProblemsPanel({ modelId }: { modelId: string | null }) {
 
   let body
   if (!modelId || !model) {
-    body = <p className="hint">Apri un modello per vederne i problemi.</p>
+    body = <p className="hint">Open a model to see its problems.</p>
   } else if (model.dirty) {
-    body = <p className="hint">Ci sono modifiche non salvate. I problemi si aggiornano al salvataggio.</p>
+    body = <p className="hint">There are unsaved changes. Problems are updated on save.</p>
   } else if (!model.validated) {
-    body = <p className="hint">Validazione in corso…</p>
+    body = <p className="hint">Validating…</p>
   } else if (!model.diagnostics.length) {
-    body = <p className="hint">Nessun problema nel modello.</p>
+    body = <p className="hint">No problems in the model.</p>
   } else {
     const sorted = [...model.diagnostics].sort((a, b) => ORDER[a.severity] - ORDER[b.severity])
     body = (
@@ -31,7 +31,7 @@ export function ProblemsPanel({ modelId }: { modelId: string | null }) {
               className="problem-message"
               disabled={!d.elementId}
               onClick={() => d.elementId && select(modelId, [d.elementId])}
-              title={d.elementId ? `Mostra ${d.elementId} nel modello` : undefined}
+              title={d.elementId ? `Show ${d.elementId} in the model` : undefined}
             >
               {d.message}
               <span className="problem-source">
@@ -40,8 +40,8 @@ export function ProblemsPanel({ modelId }: { modelId: string | null }) {
               </span>
             </button>
             {isRule(d.constraint) && (
-              <button type="button" className="problem-rule" onClick={() => openRules(d.constraint)} title={`Mostra la regola ${d.constraint}`}>
-                Vedi la regola
+              <button type="button" className="problem-rule" onClick={() => openRules(d.constraint)} title={`Show the rule ${d.constraint}`}>
+                See the rule
               </button>
             )}
             {d.fixes.map((fix, index) => (
@@ -58,14 +58,14 @@ export function ProblemsPanel({ modelId }: { modelId: string | null }) {
   const errors = model?.diagnostics.filter((d) => d.severity === 'ERROR').length ?? 0
   const warnings = model?.diagnostics.filter((d) => d.severity === 'WARNING').length ?? 0
   return (
-    <section className="problems" aria-label="Problemi">
+    <section className="problems" aria-label="Problems">
       <h2>
-        Problemi
+        Problems
         {model && !model.dirty && model.validated && (errors > 0 || warnings > 0) && (
           <span className="problems-count">
-            {errors > 0 && `${errors} ${errors === 1 ? 'errore' : 'errori'}`}
+            {errors > 0 && `${errors} ${errors === 1 ? 'error' : 'errors'}`}
             {errors > 0 && warnings > 0 && ', '}
-            {warnings > 0 && `${warnings} ${warnings === 1 ? 'avviso' : 'avvisi'}`}
+            {warnings > 0 && `${warnings} ${warnings === 1 ? 'warning' : 'warnings'}`}
           </span>
         )}
       </h2>

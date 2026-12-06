@@ -12,9 +12,9 @@ interface PaletteProps {
 /** Concrete classes of the metamodel. Drag one onto the diagram, or press it to add it. */
 export function Palette({ metamodel, color, onAdd }: PaletteProps) {
   return (
-    <section className="palette" aria-label="Elementi che puoi aggiungere">
-      <h2>Elementi</h2>
-      <p className="hint">Trascina sul diagramma, oppure premi per aggiungere.</p>
+    <section className="palette" aria-label="Elements you can add">
+      <h2>Elements</h2>
+      <p className="hint">Drag onto the diagram, or click to add.</p>
       <ul>
         {concreteClasses(metamodel).map((c) => (
           <li key={c.name}>

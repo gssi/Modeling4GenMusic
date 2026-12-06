@@ -71,7 +71,7 @@ class Box:
         self.head = HEAD_STEREO if stereotype else HEAD
         texts = [width_of(title, 15, True) + 24] + [width_of(r, 13.5) + 2 * PAD for r in self.rows]
         if stereotype:
-            texts.append(width_of(f'«{stereotype}»', 12.5) + 24)
+            texts.append(width_of(f'<<{stereotype}>>', 12.5) + 24)
         self.w = max(84, *texts)
         self.h = self.head + (len(self.rows) * ROW + PAD if self.rows else 0)
 
@@ -93,7 +93,7 @@ class Box:
                f'<rect x="{self.x}" y="{self.y}" width="{self.w:.1f}" height="{self.head}" fill="{head}" stroke="{stroke}" stroke-width="1.3"{dash}/>']
         name_y = self.y + (36 if self.stereotype else 20)
         if self.stereotype:
-            out.append(text(self.cx, self.y + 17, f'«{self.stereotype}»', 12.5, anchor='middle', style='italic'))
+            out.append(text(self.cx, self.y + 17, f'<<{self.stereotype}>>', 12.5, anchor='middle', style='italic'))
         out.append(text(self.cx, name_y, self.title, 15, anchor='middle', weight='bold', style=italic))
         for i, row in enumerate(self.rows):
             out.append(text(self.x + PAD, self.y + self.head + 18 + i * ROW, row, 13.5))
@@ -172,7 +172,7 @@ def write(package, boxes, connectors, origin, lowest=0):
     width = max(b.right for b in boxes) + 40 - ox
     height = max(lowest, max(b.bottom for b in boxes)) + 37 - oy
     body = (f'<rect x="{ox}" y="{oy}" width="{width:.1f}" height="{height:.1f}" fill="#FFFFFF"/>'
-            + text(ox + 70, -14, f'Metamodello {package.name} ({package.ns_uri})', 20, weight='bold')
+            + text(ox + 70, -14, f'Metamodel {package.name} ({package.ns_uri})', 20, weight='bold')
             + ''.join(connectors) + ''.join(b.svg() for b in boxes))
     svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width:.1f}" height="{height:.1f}" '
            f'viewBox="{ox} {oy} {width:.1f} {height:.1f}">{body}</svg>\n')
@@ -270,7 +270,7 @@ def exercise():
         # The type of an attribute of another metamodel, shown as a dependency on that classifier.
         f'<polyline points="{span.x + 40:.1f},{span.bottom} {span.x + 40:.1f},{hand.y}" fill="none" stroke="{LINE}" stroke-width="1.3" stroke-dasharray="5 3"/>',
         arrow([(span.x + 40, span.bottom), (span.x + 40, hand.y)]),
-        text(span.x + 48, span.bottom + 30, 'tipo di hand', 12.5, fill=LINE),
+        text(span.x + 48, span.bottom + 30, 'type of hand', 12.5, fill=LINE),
     ]
     classes = [spec, constraint, goal, *subclasses, pattern, external, dimension, quality_model, hand]
     write(p, classes + enum_column(p, max(b.right for b in classes) + 70, 20), connectors, (-10, -60))

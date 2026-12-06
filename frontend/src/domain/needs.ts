@@ -114,8 +114,8 @@ export function newNeed(id: string, catalog: NeedCatalog, type: NeedType): Model
 /** The bounds of a parameter in words, undefined when it has none. */
 export function boundsHint(parameter: NeedParameter): string | undefined {
   const { min, max } = parameter
-  if (min !== undefined && max !== undefined) return `Da ${min} a ${max}.`
-  if (min !== undefined) return `Almeno ${min}.`
-  if (max !== undefined) return `Al massimo ${max}.`
+  if (min !== undefined && max !== undefined) return `From ${min} to ${max}.`
+  if (min !== undefined) return `At least ${min}.`
+  if (max !== undefined) return `At most ${max}.`
   return undefined
 }

@@ -6,11 +6,11 @@ import { roleLabel, ruleExample, wording } from '../domain/labels'
 import { serverState } from '../domain/serverState'
 import { useStudio } from './store'
 
-const SEVERITY: Record<Severity, string> = { ERROR: 'Errore', WARNING: 'Avviso', INFO: 'Nota' }
+const SEVERITY: Record<Severity, string> = { ERROR: 'Error', WARNING: 'Warning', INFO: 'Info' }
 const BLOCKS: Record<Severity, string> = {
-  ERROR: 'Un errore indica un modello non valido: va corretto.',
-  WARNING: 'Un avviso segnala qualcosa da valutare: non blocca.',
-  INFO: 'Una nota è solo informativa.',
+  ERROR: 'An error means the model is not valid: it must be fixed.',
+  WARNING: 'A warning points out something to consider: it does not block.',
+  INFO: 'An info message is only informative.',
 }
 
 /** `T!ExerciseSpec` reads as the class name; the part before `!` is the name of the model in the script. */
@@ -45,15 +45,15 @@ function RuleCard({ rule, focused }: { rule: RuleSetRule; focused: boolean }) {
           {SEVERITY[rule.severity]}
         </span>
         {rule.name}
-        <span className="rule-line">riga {rule.line}</span>
+        <span className="rule-line">line {rule.line}</span>
       </h5>
       {rule.comment && <p className="rule-comment">{rule.comment}</p>}
       <dl>
-        <Code label="Si controlla quando" text={rule.guard} />
-        <Code label="Deve valere" text={rule.check} />
-        <Code label="Messaggio" text={rule.message} />
+        <Code label="Checked when" text={rule.guard} />
+        <Code label="Must hold" text={rule.check} />
+        <Code label="Message" text={rule.message} />
         {rule.fixes.map((fix, i) => (
-          <Code key={i} label="Correzione rapida" text={[fix.guard && `guard: ${fix.guard}`, `title: ${fix.title ?? ''}`, fix.body].filter(Boolean).join('\n')} />
+          <Code key={i} label="Quick fix" text={[fix.guard && `guard: ${fix.guard}`, `title: ${fix.title ?? ''}`, fix.body].filter(Boolean).join('\n')} />
         ))}
       </dl>
     </article>
@@ -98,7 +98,7 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
     api
       .getAssistant()
       .then((s) => !cancelled && setStatus(s))
-      .catch(() => !cancelled && setStatus({ available: false, model: '', reason: 'Il server non risponde.' }))
+      .catch(() => !cancelled && setStatus({ available: false, model: '', reason: 'The server is not responding.' }))
     return () => {
       cancelled = true
     }
@@ -120,18 +120,18 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
   const sound = !!proposal && proposal.problems.length === 0 && proposal.failures.length === 0
   const effects = proposal?.effects
   return (
-    <section className="rule-assistant" aria-label="Assistente per le regole">
-      <h4>Descrivi la regola</h4>
+    <section className="rule-assistant" aria-label="Rule assistant">
+      <h4>Describe the rule</h4>
       {status && !status.available ? (
         <p className="hint">
-          L’assistente non è disponibile. {status.reason} Puoi comunque scrivere la regola a mano qui sotto.
+          The assistant is not available. {status.reason} You can still write the rule by hand below.
         </p>
       ) : (
         <>
           <p className="hint">
-            Scrivi cosa deve fare la regola: un modello linguistico{' '}
-            {status?.server?.remote ? `su un server remoto (${status.server.host})` : 'locale'}
-            {status?.model ? ` (${status.model})` : ''} la traduce in {evl ? 'EVL' : 'ETL'}. È una proposta: leggila prima di inserirla.
+            Write what the rule must do: a language model{' '}
+            {status?.server?.remote ? `on a remote server (${status.server.host})` : 'running locally'}
+            {status?.model ? ` (${status.model})` : ''} translates it into {evl ? 'EVL' : 'ETL'}. It is a proposal: read it before inserting it.
           </p>
           {status?.available && status.server && (
             <p className={`generator-server is-${serverState(status.server, 'rule').tone}`} role="status">
@@ -139,18 +139,18 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
             </p>
           )}
           <label htmlFor={`rules-ask-${script}`} className="visually-hidden">
-            Descrizione della regola
+            Rule description
           </label>
           <textarea
             id={`rules-ask-${script}`}
             rows={2}
             value={description}
-            placeholder={example ? `Per esempio: ${example}` : undefined}
+            placeholder={example ? `For example: ${example}` : undefined}
             onChange={(e) => setDescription(e.target.value)}
           />
           <div className="rule-editor-actions">
             <button type="button" onClick={() => void ask()} disabled={!status?.available || asking || !description.trim()}>
-              Proponi la regola
+              Propose the rule
             </button>
           </div>
         </>
@@ -158,10 +158,10 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
       <div aria-live="polite">
         {asking && (
           <p className="hint">
-            Sto scrivendo e controllando la regola:{' '}
+            Writing and checking the rule:{' '}
             {status?.server && !status.server.loaded
-              ? 'il modello va prima caricato in memoria, possono servire un paio di minuti…'
-              : 'può servire fino a un minuto…'}
+              ? 'the model must first be loaded into memory, it may take a couple of minutes…'
+              : 'it may take up to a minute…'}
           </p>
         )}
         {error && <p className="rule-problems">{error}</p>}
@@ -171,54 +171,54 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
               <code>{proposal.rule}</code>
             </pre>
             {sound ? (
-              <p className="rule-sound">La proposta ha sintassi corretta e gira sui modelli del workspace.</p>
+              <p className="rule-sound">The proposal has correct syntax and runs on the workspace models.</p>
             ) : (
               <div className="rule-problems">
                 <p>
-                  Dopo {proposal.attempts === 1 ? 'un tentativo' : `${proposal.attempts} tentativi`} la proposta ha ancora errori. Puoi
-                  inserirla e correggerla a mano, oppure descriverla in un altro modo.
+                  After {proposal.attempts === 1 ? 'one attempt' : `${proposal.attempts} attempts`} the proposal still has errors. You can
+                  insert it and fix it by hand, or describe it in another way.
                 </p>
                 <ul>
                   {proposal.problems.map((p, i) => (
                     <li key={`p${i}`}>
-                      Sintassi, riga {p.line}: {p.reason}
+                      Syntax, line {p.line}: {p.reason}
                     </li>
                   ))}
                   {proposal.failures.map((f) => (
                     <li key={f.modelId}>
-                      «{f.modelName}»: {f.message}
+                      “{f.modelName}”: {f.message}
                     </li>
                   ))}
                 </ul>
               </div>
             )}
             {sound && effects && effects.models === 0 && (
-              <p className="hint">Nel workspace non ci sono modelli su cui provarla: controlla con cura che faccia ciò che hai chiesto.</p>
+              <p className="hint">There are no models in the workspace to try it on: check carefully that it does what you asked.</p>
             )}
             {sound && effects && effects.models > 0 && effects.reports.length === 0 && (
               <p>
-                Provata su {effects.models === 1 ? 'un modello' : `${effects.models} modelli`} del workspace, non segnala nulla. Se ti
-                aspettavi una segnalazione, la regola non fa ciò che hai chiesto.
+                Tried on {effects.models === 1 ? 'one model' : `${effects.models} models`} of the workspace, it reports nothing. If you
+                expected a report, the rule does not do what you asked.
               </p>
             )}
             {sound && effects && effects.reports.length > 0 && (
               <>
                 <p>
-                  Provata su {effects.models === 1 ? 'un modello' : `${effects.models} modelli`} del workspace, segnalerebbe questo. Se
-                  non te lo aspettavi, la regola non fa ciò che hai chiesto.
+                  Tried on {effects.models === 1 ? 'one model' : `${effects.models} models`} of the workspace, it would report this. If
+                  you did not expect it, the rule does not do what you asked.
                 </p>
                 <ul>
                   {effects.reports.slice(0, 6).map((r, i) => (
                     <li key={i}>
-                      «{r.modelName}»{r.elementId ? `, ${r.elementId}` : ''}: {r.message}
+                      “{r.modelName}”{r.elementId ? `, ${r.elementId}` : ''}: {r.message}
                     </li>
                   ))}
-                  {effects.reports.length > 6 && <li>e altre {effects.reports.length - 6} segnalazioni</li>}
+                  {effects.reports.length > 6 && <li>and {effects.reports.length - 6} more reports</li>}
                 </ul>
               </>
             )}
             {sound && !evl && (
-              <p className="hint">Una derivazione di prova è riuscita; per vedere cosa cambia nella specifica va rifatto «Deriva un esercizio» dopo il salvataggio.</p>
+              <p className="hint">A trial derivation succeeded; to see what changes in the specification, run “Derive an exercise” again after saving.</p>
             )}
             <div className="rule-editor-actions">
               <button
@@ -230,10 +230,10 @@ function RuleAssistant({ script, source, onInsert }: { script: string; source: s
                   setDescription('')
                 }}
               >
-                Inserisci nel testo
+                Insert into the text
               </button>
               <button type="button" onClick={() => setProposal(null)}>
-                Scarta
+                Discard
               </button>
             </div>
           </div>
@@ -305,7 +305,7 @@ function RuleEditor({ set, onClose }: { set: Editable; onClose: () => void }) {
   return (
     <div className="rule-editor">
       <RuleAssistant script={set.script} source={source} onInsert={insert} />
-      <label htmlFor={`rules-source-${set.script}`}>Testo di {set.script}</label>
+      <label htmlFor={`rules-source-${set.script}`}>Text of {set.script}</label>
       <textarea
         id={`rules-source-${set.script}`}
         ref={area}
@@ -319,20 +319,20 @@ function RuleEditor({ set, onClose }: { set: Editable; onClose: () => void }) {
         onChange={(e) => setSource(e.target.value)}
       />
       <div id={`rules-check-${set.script}`} className="rule-check" aria-live="polite">
-        {check.status === 'unchanged' && <p className="hint">Nessuna modifica. Il testo viene controllato mentre scrivi.</p>}
-        {check.status === 'checking' && <p className="hint">Controllo in corso…</p>}
-        {check.status === 'failed' && <p className="rule-problems">Controllo non riuscito: {check.text}</p>}
+        {check.status === 'unchanged' && <p className="hint">No changes. The text is checked as you type.</p>}
+        {check.status === 'checking' && <p className="hint">Checking…</p>}
+        {check.status === 'failed' && <p className="rule-problems">Check failed: {check.text}</p>}
         {result && result.problems.length > 0 && (
           <div className="rule-problems">
             <p>
-              {result.problems.length === 1 ? 'C’è un errore di sintassi' : `Ci sono ${result.problems.length} errori di sintassi`}: correggi per
-              poter salvare.
+              {result.problems.length === 1 ? 'There is a syntax error' : `There are ${result.problems.length} syntax errors`}: fix
+              {result.problems.length === 1 ? ' it' : ' them'} to be able to save.
             </p>
             <ul>
               {result.problems.map((p, i) => (
                 <li key={i}>
                   <button type="button" className="link" onClick={() => goToLine(p.line)}>
-                    riga {p.line}, colonna {p.column}
+                    line {p.line}, column {p.column}
                   </button>
                   : {p.reason}
                 </li>
@@ -342,11 +342,11 @@ function RuleEditor({ set, onClose }: { set: Editable; onClose: () => void }) {
         )}
         {result && result.problems.length === 0 && result.failures.length > 0 && (
           <div className="rule-problems">
-            <p>La sintassi è corretta, ma eseguite sui modelli del workspace le regole si fermano con un errore:</p>
+            <p>The syntax is correct, but when run on the workspace models the rules stop with an error:</p>
             <ul>
               {result.failures.map((f) => (
                 <li key={f.modelId}>
-                  «{f.modelName}»: {f.message}
+                  “{f.modelName}”: {f.message}
                 </li>
               ))}
             </ul>
@@ -354,16 +354,16 @@ function RuleEditor({ set, onClose }: { set: Editable; onClose: () => void }) {
         )}
         {sound && (
           <p className="rule-sound">
-            Sintassi corretta e prova sui modelli del workspace riuscita: {result.count} regole.
+            Correct syntax and successful trial on the workspace models: {result.count} rules.
           </p>
         )}
       </div>
       <div className="rule-editor-actions">
         <button type="button" className="primary" onClick={() => void save()} disabled={!changed || !sound || saving}>
-          Salva le regole
+          Save the rules
         </button>
         <button type="button" onClick={onClose}>
-          Annulla
+          Cancel
         </button>
       </div>
     </div>
@@ -401,40 +401,40 @@ function RuleSetSection({ set, query, focus }: { set: RuleSet; query: string; fo
   if (query && shown === 0 && !editing) return null
 
   return (
-    <section className="rule-set" aria-label={`Regole di ${set.script}`}>
+    <section className="rule-set" aria-label={`Rules of ${set.script}`}>
       <h3>
         {wording(set.metamodel, name).plural}
         <span className="rule-set-file">
           {set.script}
-          {set.modified && ', modificato'}
+          {set.modified && ', modified'}
         </span>
         {!editing && (
           <span className="rule-set-actions">
-            <button type="button" onClick={() => setEditing(true)} aria-label={`Modifica ${set.script}`}>
-              Modifica
+            <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${set.script}`}>
+              Edit
             </button>
             {set.modified && (
-              <button type="button" onClick={() => setResetting(true)} aria-label={`Ripristina le regole originali di ${set.script}`}>
-                Ripristina le originali
+              <button type="button" onClick={() => setResetting(true)} aria-label={`Restore the original rules of ${set.script}`}>
+                Restore the originals
               </button>
             )}
           </span>
         )}
       </h3>
       <p className="hint">
-        {total} {total === 1 ? 'regola' : 'regole'} sui modelli «{name}»
-        {set.exceptRoles.length > 0 && `, tranne quelli di tipo «${set.exceptRoles.map((r) => roleLabel(set.metamodel, r)).join('», «')}»`}. Nello
-        script il modello si chiama {set.model}
-        {set.related.map((r) => `; ${r.alias} è il modello «${metamodelName(r.metamodel)}» raggiunto da «${r.reference}»`).join('')}.
-        {set.tools.length > 0 && ` Funzioni di supporto disponibili: ${set.tools.join(', ')}.`}
+        {total} {total === 1 ? 'rule' : 'rules'} on “{name}” models
+        {set.exceptRoles.length > 0 && `, except those of type “${set.exceptRoles.map((r) => roleLabel(set.metamodel, r)).join('”, “')}”`}. In the
+        script the model is called {set.model}
+        {set.related.map((r) => `; ${r.alias} is the “${metamodelName(r.metamodel)}” model reached through “${r.reference}”`).join('')}.
+        {set.tools.length > 0 && ` Helper functions available: ${set.tools.join(', ')}.`}
       </p>
       {set.problems.length > 0 && (
         <div className="rule-problems" role="alert">
-          <p>Lo script ha errori di sintassi e non può essere eseguito:</p>
+          <p>The script has syntax errors and cannot be run:</p>
           <ul>
             {set.problems.map((p, i) => (
               <li key={i}>
-                riga {p.line}, colonna {p.column}: {p.reason}
+                line {p.line}, column {p.column}: {p.reason}
               </li>
             ))}
           </ul>
@@ -443,12 +443,12 @@ function RuleSetSection({ set, query, focus }: { set: RuleSet; query: string; fo
       {editing && <RuleEditor set={editable} onClose={() => setEditing(false)} />}
       {resetting && (
         <Dialog
-          title={`Ripristinare le regole originali di ${set.script}?`}
+          title={`Restore the original rules of ${set.script}?`}
           onClose={() => setResetting(false)}
           actions={
             <>
               <button type="button" onClick={() => setResetting(false)}>
-                Annulla
+                Cancel
               </button>
               <button
                 type="button"
@@ -458,17 +458,17 @@ function RuleSetSection({ set, query, focus }: { set: RuleSet; query: string; fo
                   setResetting(false)
                 }}
               >
-                Ripristina
+                Restore
               </button>
             </>
           }
         >
-          <p>Le modifiche fatte a questo script vanno perse e tornano le regole fornite con l’applicazione.</p>
+          <p>The changes made to this script are lost and the rules shipped with the application come back.</p>
         </Dialog>
       )}
       {!editing && groups.map(([type, rules]) => (
         <div key={type} className="rule-context">
-          <h4>Per ogni {className(type)}</h4>
+          <h4>For every {className(type)}</h4>
           {rules.map((rule) => (
             <RuleCard key={rule.name} rule={rule} focused={rule.name === focus} />
           ))}
@@ -476,7 +476,7 @@ function RuleSetSection({ set, query, focus }: { set: RuleSet; query: string; fo
       ))}
       {!query && !editing && set.operations.length > 0 && (
         <details className="rule-more">
-          <summary>Operazioni usate dalle regole ({set.operations.length})</summary>
+          <summary>Operations used by the rules ({set.operations.length})</summary>
           {set.operations.map((op) => (
             <div key={`${op.context ?? ''}.${op.name}`}>
               {op.comment && <p className="rule-comment">{op.comment}</p>}
@@ -489,7 +489,7 @@ function RuleSetSection({ set, query, focus }: { set: RuleSet; query: string; fo
       )}
       {!query && !editing && (
         <details className="rule-more">
-          <summary>Sorgente completo di {set.script}</summary>
+          <summary>Full source of {set.script}</summary>
           <pre className="rule-code">
             <code>{set.source}</code>
           </pre>
@@ -519,44 +519,44 @@ function TransformationSection({ script, query }: { script: TransformationScript
     [script.script, script.source],
   )
   const models = (list: TransformationScript['inputs']) =>
-    list.map((m) => `${m.alias} («${summaries.find((s) => s.nsURI === m.metamodel)?.name ?? m.metamodel}»)`).join(', ')
+    list.map((m) => `${m.alias} (“${summaries.find((s) => s.nsURI === m.metamodel)?.name ?? m.metamodel}”)`).join(', ')
   const rules = script.rules.filter((r) => textMatches(query, r.name, r.comment, r.source))
   const blocks = script.blocks.filter((b) => textMatches(query, b.name, b.comment, b.source))
   if (query && !rules.length && !blocks.length && !editing) return null
 
   return (
-    <section className="rule-set" aria-label={`Regole di ${script.script}`}>
+    <section className="rule-set" aria-label={`Rules of ${script.script}`}>
       <h3>
-        Derivazione dell’esercizio
+        Exercise derivation
         <span className="rule-set-file">
           {script.script}
-          {script.modified && ', modificato'}
+          {script.modified && ', modified'}
         </span>
         {!editing && (
           <span className="rule-set-actions">
-            <button type="button" onClick={() => setEditing(true)} aria-label={`Modifica ${script.script}`}>
-              Modifica
+            <button type="button" onClick={() => setEditing(true)} aria-label={`Edit ${script.script}`}>
+              Edit
             </button>
             {script.modified && (
-              <button type="button" onClick={() => setResetting(true)} aria-label={`Ripristina le regole originali di ${script.script}`}>
-                Ripristina le originali
+              <button type="button" onClick={() => setResetting(true)} aria-label={`Restore the original rules of ${script.script}`}>
+                Restore the originals
               </button>
             )}
           </span>
         )}
       </h3>
       <p className="hint">
-        {script.rules.length} regole che creano elementi e {script.blocks.length} blocchi eseguiti prima e dopo. Lo script legge{' '}
-        {models(script.inputs)} e scrive {models(script.outputs)}.
-        {script.tools.length > 0 && ` Funzioni di supporto disponibili: ${script.tools.join(', ')}.`}
+        {script.rules.length} rules that create elements and {script.blocks.length} blocks run before and after. The script reads{' '}
+        {models(script.inputs)} and writes {models(script.outputs)}.
+        {script.tools.length > 0 && ` Helper functions available: ${script.tools.join(', ')}.`}
       </p>
       {script.problems.length > 0 && (
         <div className="rule-problems" role="alert">
-          <p>Lo script ha errori di sintassi e non può essere eseguito:</p>
+          <p>The script has syntax errors and cannot be run:</p>
           <ul>
             {script.problems.map((p, i) => (
               <li key={i}>
-                riga {p.line}, colonna {p.column}: {p.reason}
+                line {p.line}, column {p.column}: {p.reason}
               </li>
             ))}
           </ul>
@@ -565,12 +565,12 @@ function TransformationSection({ script, query }: { script: TransformationScript
       {editing && <RuleEditor set={editable} onClose={() => setEditing(false)} />}
       {resetting && (
         <Dialog
-          title={`Ripristinare le regole originali di ${script.script}?`}
+          title={`Restore the original rules of ${script.script}?`}
           onClose={() => setResetting(false)}
           actions={
             <>
               <button type="button" onClick={() => setResetting(false)}>
-                Annulla
+                Cancel
               </button>
               <button
                 type="button"
@@ -580,33 +580,33 @@ function TransformationSection({ script, query }: { script: TransformationScript
                   setResetting(false)
                 }}
               >
-                Ripristina
+                Restore
               </button>
             </>
           }
         >
-          <p>Le modifiche fatte a questo script vanno perse e tornano le regole fornite con l’applicazione.</p>
+          <p>The changes made to this script are lost and the rules shipped with the application come back.</p>
         </Dialog>
       )}
       {!editing && rules.length > 0 && (
         <div className="rule-context">
-          <h4>Regole che creano elementi</h4>
+          <h4>Rules that create elements</h4>
           {rules.map((rule) => (
             <article key={rule.name} className="rule" aria-label={rule.name}>
               <h5>
                 {rule.name}
-                <span className="rule-line">riga {rule.line}</span>
+                <span className="rule-line">line {rule.line}</span>
               </h5>
               {rule.comment && <p className="rule-comment">{rule.comment}</p>}
               <dl>
-                <dt>Da</dt>
+                <dt>From</dt>
                 <dd>{rule.from}</dd>
-                <dt>Crea</dt>
+                <dt>Creates</dt>
                 <dd>{rule.to.join(', ')}</dd>
-                <Code label="Si applica quando" text={rule.guard} />
+                <Code label="Applies when" text={rule.guard} />
               </dl>
               <details className="rule-more">
-                <summary>Testo della regola</summary>
+                <summary>Rule text</summary>
                 <pre className="rule-code">
                   <code>{rule.source}</code>
                 </pre>
@@ -617,18 +617,18 @@ function TransformationSection({ script, query }: { script: TransformationScript
       )}
       {!editing && blocks.length > 0 && (
         <div className="rule-context">
-          <h4>Blocchi eseguiti prima e dopo le regole</h4>
+          <h4>Blocks run before and after the rules</h4>
           {blocks.map((block) => (
             <article key={`${block.kind}.${block.name ?? block.line}`} className="rule" aria-label={block.name ?? block.kind}>
               <h5>
-                {block.name ?? (block.kind === 'pre' ? 'Preparazione' : 'Chiusura')}
+                {block.name ?? (block.kind === 'pre' ? 'Setup' : 'Wrap-up')}
                 <span className="rule-line">
-                  {block.kind === 'pre' ? 'prima delle regole' : 'dopo le regole'}, riga {block.line}
+                  {block.kind === 'pre' ? 'before the rules' : 'after the rules'}, line {block.line}
                 </span>
               </h5>
               {block.comment && <p className="rule-comment">{block.comment}</p>}
               <details className="rule-more">
-                <summary>Testo del blocco</summary>
+                <summary>Block text</summary>
                 <pre className="rule-code">
                   <code>{block.source}</code>
                 </pre>
@@ -639,7 +639,7 @@ function TransformationSection({ script, query }: { script: TransformationScript
       )}
       {!query && !editing && script.operations.length > 0 && (
         <details className="rule-more">
-          <summary>Operazioni usate dalle regole ({script.operations.length})</summary>
+          <summary>Operations used by the rules ({script.operations.length})</summary>
           {script.operations.map((op) => (
             <div key={`${op.context ?? ''}.${op.name}.${op.line}`}>
               {op.comment && <p className="rule-comment">{op.comment}</p>}
@@ -652,7 +652,7 @@ function TransformationSection({ script, query }: { script: TransformationScript
       )}
       {!query && !editing && (
         <details className="rule-more">
-          <summary>Sorgente completo di {script.script}</summary>
+          <summary>Full source of {script.script}</summary>
           <pre className="rule-code">
             <code>{script.source}</code>
           </pre>
@@ -674,28 +674,28 @@ export function RulesView() {
     if (!rules) void useStudio.getState().loadRules()
   }, [rules])
 
-  if (!rules) return <p className="hint form-view">Lettura delle regole…</p>
+  if (!rules) return <p className="hint form-view">Reading the rules…</p>
   const visible =
     rules.some((set) => !needle || set.contexts.some((c) => c.rules.some((r) => matches(r, needle)))) ||
     !!transformation?.rules.some((r) => textMatches(needle, r.name, r.comment, r.source)) ||
     !!transformation?.blocks.some((b) => textMatches(needle, b.name, b.comment, b.source))
   return (
     <div className="form-view rules">
-      <h2>Regole</h2>
+      <h2>Rules</h2>
       <p>
-        Le regole di validazione (EVL) sono i controlli fatti a ogni salvataggio; quelle di derivazione (ETL) costruiscono la
-        specifica dell’esercizio. Sono mostrate come le legge il motore che le esegue. Con «Modifica» cambi il testo di uno
-        script: si salva solo se la sintassi è corretta e se le regole girano sui modelli del workspace.
+        The validation rules (EVL) are the checks made on every save; the derivation rules (ETL) build the exercise
+        specification. They are shown as the engine that runs them reads them. “Edit” lets you change the text of a
+        script: it is saved only if the syntax is correct and the rules run on the workspace models.
       </p>
       <div className="field rules-filter">
-        <label htmlFor="rules-filter">Cerca tra le regole</label>
-        <input id="rules-filter" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nome o testo, per esempio «bpm»" />
+        <label htmlFor="rules-filter">Search the rules</label>
+        <input id="rules-filter" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Name or text, for example “bpm”" />
       </div>
       {rules.map((set) => (
         <RuleSetSection key={set.script} set={set} query={needle} focus={needle ? null : focus} />
       ))}
       {transformation && <TransformationSection script={transformation} query={needle} />}
-      {!visible && <p className="hint">Nessuna regola contiene «{query.trim()}».</p>}
+      {!visible && <p className="hint">No rule contains “{query.trim()}”.</p>}
     </div>
   )
 }

@@ -7,22 +7,22 @@ context W!DerivationWeaving {
   // listing every element of the spec as untraced.
   critique TraceWithoutLinks {
     check: self.links.notEmpty()
-    message: "La traccia non ha ancora collegamenti. Si ottiene completa con «Deriva un esercizio»; "
-      + "a mano serve un link per ogni elemento della spec derivata"
+    message: "The trace has no links yet. A complete one is obtained with “Derive an exercise”; "
+      + "by hand, one link is needed for every element of the derived spec"
   }
 
   critique DerivedSpecIsTheIntent {
     guard: self.derivedSpec.isDefined() and self.teacherIntent.isDefined()
     check: self.derivedSpec <> self.teacherIntent
-    message: "La spec derivata e l'intento della docente sono lo stesso elemento: "
-      + "la traccia deve collegare l'intento a una spec diversa, quella derivata"
+    message: "The derived spec and the teacher’s intent are the same element: "
+      + "the trace must link the intent to a different spec, the derived one"
   }
 
   // Completeness: every element of the derived spec is the target of at least one link.
   constraint DerivedElementTraced {
     guard: self.links.notEmpty()
     check: self.untraced().isEmpty()
-    message: "Elementi della spec derivata senza un link di provenienza: "
+    message: "Elements of the derived spec without a provenance link: "
       + self.untraced().collect(e | e.eClass().name + " " + e.eResource().getID(e)).concat(", ")
   }
 }

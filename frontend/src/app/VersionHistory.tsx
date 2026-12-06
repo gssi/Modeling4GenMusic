@@ -8,25 +8,25 @@ import { useStudio } from './store'
 function originLabel(version: ModelVersion): string {
   switch (version.origin) {
     case 'CREATED':
-      return 'Creazione'
+      return 'Created'
     case 'IMPORTED':
-      return 'Importazione'
+      return 'Imported'
     case 'SAVED':
-      return 'Salvataggio'
+      return 'Saved'
     case 'FIXED':
-      return 'Correzione rapida'
+      return 'Quick fix'
     case 'DERIVED':
-      return 'Derivazione'
+      return 'Derivation'
     case 'RESTORED':
-      return `Ripristino della versione ${version.restoredFrom}`
+      return `Restored from version ${version.restoredFrom}`
     default:
-      return 'Modifica fuori dall’editor'
+      return 'Changed outside the editor'
   }
 }
 
-const when = (savedAt: string) => new Date(savedAt).toLocaleString('it-IT', { dateStyle: 'medium', timeStyle: 'short' })
+const when = (savedAt: string) => new Date(savedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
 
-const shown = (value: AttributeValue | undefined) => (value === undefined || value === '' ? 'vuoto' : String(value))
+const shown = (value: AttributeValue | undefined) => (value === undefined || value === '' ? 'empty' : String(value))
 
 const objectName = (object: ModelObject) => `${object.eClass} ${object.id}`
 
@@ -47,14 +47,14 @@ function ObjectList({ title, objects }: { title: string; objects: ModelObject[] 
 /** What the chosen version holds, told as differences from what is open in the editor. */
 function Comparison({ current, past }: { current: ModelObject[]; past: ModelDocument }) {
   const diff = diffRoots(current, past.roots)
-  if (isEmptyDiff(diff)) return <p className="hint">Ha lo stesso contenuto del modello aperto.</p>
+  if (isEmptyDiff(diff)) return <p className="hint">It has the same content as the open model.</p>
   return (
     <div className="version-diff">
-      <ObjectList title="Ha in più" objects={diff.added} />
-      <ObjectList title="Non ha" objects={diff.removed} />
+      <ObjectList title="It also has" objects={diff.added} />
+      <ObjectList title="It does not have" objects={diff.removed} />
       {diff.changed.length > 0 && (
         <>
-          <h4>Ha valori diversi</h4>
+          <h4>It has different values</h4>
           <ul>
             {diff.changed.map((change) => (
               <li key={change.object.id}>
@@ -62,11 +62,11 @@ function Comparison({ current, past }: { current: ModelObject[]; past: ModelDocu
                 <ul>
                   {change.attributes.map((a) => (
                     <li key={a.name}>
-                      {a.name}: {shown(a.after)} <span className="hint">(ora {shown(a.before)})</span>
+                      {a.name}: {shown(a.after)} <span className="hint">(now {shown(a.before)})</span>
                     </li>
                   ))}
                   {change.references.map((name) => (
-                    <li key={name}>{name}: collegamenti diversi</li>
+                    <li key={name}>{name}: different links</li>
                   ))}
                 </ul>
               </li>
@@ -125,13 +125,13 @@ function VersionDialog({ modelId, onClose }: { modelId: string; onClose: () => v
 
   return (
     <Dialog
-      title={`Versioni di «${model.doc.name}»`}
+      title={`Versions of “${model.doc.name}”`}
       wide
       onClose={onClose}
       actions={
         <>
           <button type="button" onClick={onClose}>
-            Chiudi
+            Close
           </button>
           <button
             type="button"
@@ -139,22 +139,22 @@ function VersionDialog({ modelId, onClose }: { modelId: string; onClose: () => v
             onClick={() => void restore()}
             disabled={chosen === null || chosen === currentVersion || model.dirty || restoring}
           >
-            {chosen === null || chosen === currentVersion ? 'Ripristina' : `Ripristina la versione ${chosen}`}
+            {chosen === null || chosen === currentVersion ? 'Restore' : `Restore version ${chosen}`}
           </button>
         </>
       }
     >
       {error && <p role="alert">{error}</p>}
-      {!versions && !error && <p className="hint">Lettura delle versioni…</p>}
+      {!versions && !error && <p className="hint">Reading the versions…</p>}
       {versions && (
         <div className="versions">
-          <ul className="version-list" aria-label="Versioni salvate">
+          <ul className="version-list" aria-label="Saved versions">
             {versions.map((v) => (
               <li key={v.version}>
                 <button type="button" className={v.version === chosen ? 'is-on' : undefined} aria-pressed={v.version === chosen} onClick={() => setChosen(v.version)}>
                   <span className="version-number">
-                    Versione {v.version}
-                    {v.version === currentVersion && ' (attuale)'}
+                    Version {v.version}
+                    {v.version === currentVersion && ' (current)'}
                   </span>
                   <span className="version-detail">
                     {when(v.savedAt)}, {originLabel(v).toLowerCase()}
@@ -163,23 +163,23 @@ function VersionDialog({ modelId, onClose }: { modelId: string; onClose: () => v
               </li>
             ))}
           </ul>
-          <section className="version-compare" aria-live="polite" aria-label="Confronto con il modello aperto">
+          <section className="version-compare" aria-live="polite" aria-label="Comparison with the open model">
             {chosen === null ? (
-              <p className="hint">Questo modello ha una sola versione. Ogni salvataggio ne aggiunge una.</p>
+              <p className="hint">This model has only one version. Every save adds one.</p>
             ) : shownPast ? (
               <>
-                <h3>La versione {chosen} rispetto al modello aperto</h3>
+                <h3>Version {chosen} compared with the open model</h3>
                 <Comparison current={model.doc.roots} past={shownPast} />
               </>
             ) : (
-              <p className="hint">Lettura della versione {chosen}…</p>
+              <p className="hint">Reading version {chosen}…</p>
             )}
           </section>
         </div>
       )}
-      {model.dirty && <p className="hint">Il modello ha modifiche non salvate: salvale o annullale prima di ripristinare una versione.</p>}
+      {model.dirty && <p className="hint">The model has unsaved changes: save or undo them before restoring a version.</p>}
       {!model.dirty && chosen !== null && chosen !== currentVersion && (
-        <p className="hint">Il ripristino aggiunge una nuova versione con questo contenuto: quelle esistenti restano.</p>
+        <p className="hint">Restoring adds a new version with this content: the existing ones are kept.</p>
       )}
     </Dialog>
   )
@@ -191,7 +191,7 @@ export function VersionsButton({ modelId }: { modelId: string }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}>
-        Versioni
+        Versions
       </button>
       {open && <VersionDialog modelId={modelId} onClose={() => setOpen(false)} />}
     </>

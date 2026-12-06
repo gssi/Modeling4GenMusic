@@ -13,7 +13,7 @@ function Checks({ report }: { report: GenerationReport }) {
     <ul className="check-list">
       {report.checks.map((check) => (
         <li key={check.name + check.message} className={check.passed ? 'is-ok' : check.blocking ? 'is-bad' : 'is-note'}>
-          <span className="check-state">{check.passed ? 'Superato' : check.blocking ? 'Non superato' : 'Da rivedere'}</span>
+          <span className="check-state">{check.passed ? 'Passed' : check.blocking ? 'Failed' : 'To review'}</span>
           <span>{check.message || check.name}</span>
         </li>
       ))}
@@ -46,10 +46,10 @@ export function GenerationPanel({ modelId }: { modelId: string }) {
   return (
     <div className="form-view">
       <section>
-        <h2>Esercizio</h2>
+        <h2>Exercise</h2>
         <fieldset className="generator-choice">
-          <legend>Chi scrive l’esercizio</legend>
-          {generators.length === 0 && <p className="hint">Non riesco a leggere l’elenco dei generatori dal server.</p>}
+          <legend>Who writes the exercise</legend>
+          {generators.length === 0 && <p className="hint">Cannot read the list of generators from the server.</p>}
           {generators.map((g) => (
             <label key={g.id} className={g.available ? undefined : 'is-unavailable'}>
               <input
@@ -62,14 +62,14 @@ export function GenerationPanel({ modelId }: { modelId: string }) {
               />
               <span>
                 <strong>{g.label}</strong>
-                {g.id === 'mock' && <span className="hint"> Sempre lo stesso brano di prova, qualunque sia la spec.</span>}
+                {g.id === 'mock' && <span className="hint"> Always the same test piece, whatever the spec.</span>}
                 {g.model && (
                   <span className="hint">
                     {' '}
-                    {g.server?.remote ? `Modello musicale su un server remoto (${g.server.host})` : 'Modello musicale locale'}: {g.model}.
+                    {g.server?.remote ? `Music model on a remote server (${g.server.host})` : 'Local music model'}: {g.model}.
                   </span>
                 )}
-                {!g.available && g.reason && <span className="generator-reason"> Non disponibile. {g.reason}.</span>}
+                {!g.available && g.reason && <span className="generator-reason"> Not available. {g.reason}.</span>}
                 {g.available && g.server && (
                   <span className={`generator-server is-${serverState(g.server).tone}`} role="status">
                     {serverState(g.server).text}
@@ -81,18 +81,18 @@ export function GenerationPanel({ modelId }: { modelId: string }) {
         </fieldset>
         <div className="form-add">
           <button type="button" className="primary" onClick={() => void generate(modelId)} disabled={generating || !chosen?.available}>
-            {generating ? 'Generazione in corso…' : result ? 'Genera di nuovo' : 'Genera esercizio'}
+            {generating ? 'Generating…' : result ? 'Generate again' : 'Generate exercise'}
           </button>
           <button type="button" onClick={() => void loadGenerators()} disabled={generating}>
-            Ricontrolla i generatori
+            Recheck the generators
           </button>
         </div>
         {generating && chosen?.model && (
           <p className="hint" role="status">
-            Il modello scrive e l’esercizio viene controllato; se non rispetta la spec si riprova.{' '}
+            The model writes and the exercise is checked; if it does not meet the spec, it tries again.{' '}
             {chosen.server && !chosen.server.loaded
-              ? 'Prima va caricato in memoria: può volerci un paio di minuti.'
-              : 'Può volerci qualche decina di secondi.'}
+              ? 'It must be loaded into memory first: this can take a couple of minutes.'
+              : 'This can take a few tens of seconds.'}
           </p>
         )}
       </section>
@@ -100,41 +100,41 @@ export function GenerationPanel({ modelId }: { modelId: string }) {
       {result && (
         <>
           <section>
-            <h2>Partitura</h2>
+            <h2>Score</h2>
             <p className="hint">
-              {meta.generator === 'mock' ? 'Brano di prova.' : `Scritto da ${String(meta.model ?? meta.generator)}.`}
-              {typeof meta.attempts === 'number' && meta.attempts > 1 && ` Scelto tra ${meta.attempts} tentativi.`}
-              {typeof meta.seconds === 'number' && meta.generator !== 'mock' && ` Tempo: ${meta.seconds} secondi.`}
-              {scale !== 1 && ` Pentagramma ingrandito ${scale} volte, come richiesto dal vincolo di resa.`}
+              {meta.generator === 'mock' ? 'Test piece.' : `Written by ${String(meta.model ?? meta.generator)}.`}
+              {typeof meta.attempts === 'number' && meta.attempts > 1 && ` Chosen among ${meta.attempts} attempts.`}
+              {typeof meta.seconds === 'number' && meta.generator !== 'mock' && ` Time: ${meta.seconds} seconds.`}
+              {scale !== 1 && ` Staff magnified ${scale} times, as the rendering constraint requires.`}
             </p>
-            <ScorePlayer abc={result.abc} scale={scale} program={program} label="Partitura dell’esercizio generato" />
+            <ScorePlayer abc={result.abc} scale={scale} program={program} label="Score of the generated exercise" />
             <details>
-              <summary>Testo ABC</summary>
+              <summary>ABC text</summary>
               <pre className="abc-source">{result.abc}</pre>
             </details>
           </section>
 
           <section>
-            <h2>Controllo rispetto alla spec</h2>
+            <h2>Check against the spec</h2>
             <p className={`verdict ${result.report.valid ? 'is-ok' : 'is-bad'}`} role="status">
               {!result.report.valid
                 ? attempts.length > 1
-                  ? `Non valido: nessuno dei ${attempts.length} tentativi supera tutti i controlli obbligatori. Questo è il migliore.`
-                  : 'Non valido: almeno un controllo obbligatorio non è superato.'
+                  ? `Not valid: none of the ${attempts.length} attempts passes all the required checks. This is the best one.`
+                  : 'Not valid: at least one required check is not passed.'
                 : result.report.checks.every((c) => c.passed)
-                  ? 'Valido: l’esercizio rispetta tutti i controlli.'
-                  : 'Valido: i controlli obbligatori sono superati, ma c’è qualcosa da rivedere.'}
+                  ? 'Valid: the exercise passes all the checks.'
+                  : 'Valid: the required checks are passed, but there is something to review.'}
             </p>
             <Checks report={result.report} />
           </section>
 
           {discarded.length > 0 && (
             <section>
-              <h2>Tentativi scartati</h2>
+              <h2>Discarded attempts</h2>
               {discarded.map((attempt, index) => (
                 <details key={index} className="attempt">
                   <summary>
-                    Tentativo scartato {index + 1}: {attempt.report.checks.filter((c) => c.blocking && !c.passed).length} controlli obbligatori non superati
+                    Discarded attempt {index + 1}: {attempt.report.checks.filter((c) => c.blocking && !c.passed).length} required checks failed
                   </summary>
                   <Checks report={attempt.report} />
                   <pre className="abc-source">{attempt.abc}</pre>

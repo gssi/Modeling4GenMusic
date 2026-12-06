@@ -75,7 +75,7 @@ final class RulePrompt {
                 fenced code block, with no explanation. Do not repeat or change the rules already in the \
                 script. Use only the classes, features, operations and tools listed by the user: never \
                 invent a feature. Rule names are in UpperCamelCase English and must be new. Texts shown \
-                to people (messages, rationales) are in Italian. Never use `Native`."""));
+                to people (messages, rationales) are in English. Never use `Native`."""));
 
         StringBuilder user = new StringBuilder();
         user.append("Script: ").append(context.script()).append("\n\n");

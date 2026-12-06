@@ -210,14 +210,14 @@ class ValidationTest {
         String id = save(PROFILE, "Empty pattern", null, learner);
         Diagnostic diagnostic = only(service.validate(WS, id), "PatternSyntax");
         assertThat(diagnostic.elementId()).isEqualTo("pm_empty");
-        assertThat(diagnostic.message()).contains("vuoto");
+        assertThat(diagnostic.message()).contains("empty");
     }
 
     // ---------------------------------------------------------------- intent.evl
 
     @Test
     void validIntentHasNoDiagnostics() {
-        String id = save(EXERCISE, "Intento", "intent", intent(giulia(), 60, 0,
+        String id = save(EXERCISE, "Intent", "intent", intent(giulia(), 60, 0,
                 List.of(patternConstraint("c1", "ContainsPattern", "8. 16"),
                         patternConstraint("c2", "ExcludesPattern", "16 8.")),
                 List.of(goal("g1", "RhythmicComplexity", "MEDIUM"), goal("g2", "MelodicComplexity", "HIGH"))));
@@ -226,12 +226,12 @@ class ValidationTest {
 
     @Test
     void tempoAboveComfortIsFixable() {
-        String id = save(EXERCISE, "Intento", null, intent(giulia(), 90, 0, List.of(), List.of()));
+        String id = save(EXERCISE, "Intent", null, intent(giulia(), 90, 0, List.of(), List.of()));
         Diagnostic diagnostic = only(service.validate(WS, id), "TempoAboveComfort");
         assertThat(diagnostic.severity()).isEqualTo(Severity.WARNING);
         assertThat(diagnostic.elementId()).isEqualTo("intent");
         assertThat(diagnostic.message()).contains("90").contains("72");
-        assertThat(diagnostic.fixes()).extracting(Diagnostic.Fix::title).containsExactly("Limita il tempo a 72 bpm");
+        assertThat(diagnostic.fixes()).extracting(Diagnostic.Fix::title).containsExactly("Limit the tempo to 72 bpm");
 
         ValidationService.FixResult result = service.applyFix(WS, id, diagnostic.id(), 0);
         assertThat(result.model().version()).isEqualTo(3);
@@ -243,13 +243,13 @@ class ValidationTest {
 
     @Test
     void tempoAboveComfortStaysWhenTheLimitIsTooHigh() {
-        String id = save(EXERCISE, "Intento", "intent", intent(giulia(), 90, 80, List.of(), List.of()));
+        String id = save(EXERCISE, "Intent", "intent", intent(giulia(), 90, 80, List.of(), List.of()));
         assertThat(names(service.validate(WS, id))).containsExactly("TempoAboveComfort");
     }
 
     @Test
     void containsExcludesConflict() {
-        String id = save(EXERCISE, "Intento", "intent", intent(giulia(), 60, 0,
+        String id = save(EXERCISE, "Intent", "intent", intent(giulia(), 60, 0,
                 List.of(patternConstraint("c1", "ContainsPattern", "8. 16"),
                         patternConstraint("c2", "ExcludesPattern", " 8.   16")),
                 List.of()));
@@ -260,7 +260,7 @@ class ValidationTest {
 
     @Test
     void patternNotIntroduced() {
-        String id = save(EXERCISE, "Intento", "intent",
+        String id = save(EXERCISE, "Intent", "intent",
                 intent(giulia(), 60, 0, List.of(patternConstraint("c1", "ContainsPattern", "16 8.")), List.of()));
         Diagnostic diagnostic = only(service.validate(WS, id), "PatternNotIntroduced");
         assertThat(diagnostic.severity()).isEqualTo(Severity.WARNING);
@@ -269,7 +269,7 @@ class ValidationTest {
 
     @Test
     void complexityAboveLevel() {
-        String id = save(EXERCISE, "Intento", "intent", intent(giulia(), 60, 0, List.of(),
+        String id = save(EXERCISE, "Intent", "intent", intent(giulia(), 60, 0, List.of(),
                 List.of(goal("g1", "RhythmicComplexity", "HIGH"), goal("g2", "Density", "HIGH"))));
         Diagnostic diagnostic = only(service.validate(WS, id), "ComplexityAboveLevel");
         assertThat(diagnostic.severity()).isEqualTo(Severity.WARNING);
@@ -280,20 +280,20 @@ class ValidationTest {
     @Test
     void intentRulesNeedALearnerAndSkipDerivedSpecs() {
         List<ObjectNode> goals = List.of(goal("g1", "RhythmicComplexity", "HIGH"));
-        String noLearner = save(EXERCISE, "Senza learner", "intent", intent(null, 90, 0, List.of(), goals));
+        String noLearner = save(EXERCISE, "No learner", "intent", intent(null, 90, 0, List.of(), goals));
         assertThat(service.validate(WS, noLearner)).isEmpty();
-        String derived = save(EXERCISE, "Derivata", "derived", intent(giulia(), 90, 0, List.of(), goals));
+        String derived = save(EXERCISE, "Derived", "derived", intent(giulia(), 90, 0, List.of(), goals));
         assertThat(service.validate(WS, derived)).isEmpty();
     }
 
     @Test
     void goalsNeedADimensionOfTheQualityModelOfTheIntent() {
         assertThat(service.validate(WS, PIANO)).isEmpty();
-        String other = save(QUALITY, "Altro", null, quality(
+        String other = save(QUALITY, "Other", null, quality(
                 List.of(band("o_low", "LOW", 0, 0.5), band("o_high", "HIGH", 0.5, 1))));
 
         // The goal uses a dimension of a quality model that is not the one of the intent.
-        String foreign = save(EXERCISE, "Altra dimensione", "intent", intent(giulia(), 60, 0, List.of(),
+        String foreign = save(EXERCISE, "Other dimension", "intent", intent(giulia(), 60, 0, List.of(),
                 List.of(goal("g1", other, "b_rhythm", "LOW"))));
         Diagnostic diagnostic = only(service.validate(WS, foreign), "GoalDimension");
         assertThat(diagnostic.severity()).isEqualTo(Severity.ERROR);
@@ -301,11 +301,11 @@ class ValidationTest {
 
         // Goals without a quality model have nothing that says what they mean.
         ObjectNode spec = intent(giulia(), 60, 0, List.of(), List.of(goal("g1", "Density", "LOW")));
-        String orphan = save(EXERCISE, "Senza modello", "intent", new ObjectNode(spec.id(), spec.eClass(), spec.attributes(),
+        String orphan = save(EXERCISE, "No model", "intent", new ObjectNode(spec.id(), spec.eClass(), spec.attributes(),
                 spec.contents(), references(giulia(), null)));
         assertThat(names(service.validate(WS, orphan))).containsExactly("QualityModelForGoals");
 
-        String twice = save(EXERCISE, "Due volte", "intent", intent(giulia(), 60, 0, List.of(),
+        String twice = save(EXERCISE, "Twice", "intent", intent(giulia(), 60, 0, List.of(),
                 List.of(goal("g1", "Density", "LOW"), goal("g2", "Density", "HIGH"))));
         assertThat(names(service.validate(WS, twice))).containsExactly("OneGoalPerDimension", "OneGoalPerDimension");
     }
@@ -318,17 +318,17 @@ class ValidationTest {
                 "defaultLevel", "HIGH"), Map.of("bands", List.of(band("a", "LOW", 0, 1), band("b", "LOW", 0, 1))), null);
         ObjectNode two = node("d2", "QualityDimension", Map.of("name", "Density", "metric", "noteDensity"),
                 Map.of("bands", List.of(band("c", "LOW", 0, 1))), null);
-        String id = save(QUALITY, "Doppio", null, node("qm", "QualityModel", Map.of(), Map.of("dimensions", List.of(one, two)), null));
+        String id = save(QUALITY, "Double", null, node("qm", "QualityModel", Map.of(), Map.of("dimensions", List.of(one, two)), null));
         assertThat(names(service.validate(WS, id))).containsExactlyInAnyOrder("UniqueDimensionNames", "BandCoverage",
                 "OneBandPerLevel", "DefaultLevelHasABand");
 
         // A metric is a measure the studio can take: a name it does not know is refused, with the ones it knows.
         ObjectNode unknown = node("d1", "QualityDimension", Map.of("name", "Swing", "label", "Swing", "metric", "swingFeel"),
                 Map.of("bands", List.of(band("a", "LOW", 0, 1))), null);
-        String strange = save(QUALITY, "Strano", null, node("qm", "QualityModel", Map.of(), Map.of("dimensions", List.of(unknown)), null));
+        String strange = save(QUALITY, "Strange", null, node("qm", "QualityModel", Map.of(), Map.of("dimensions", List.of(unknown)), null));
         Diagnostic metric = only(service.validate(WS, strange), "KnownMetric");
         assertThat(metric.severity()).isEqualTo(Severity.ERROR);
-        assertThat(metric.message()).isEqualTo("Swing: la metrica «swingFeel» non esiste. Quelle disponibili: "
+        assertThat(metric.message()).isEqualTo("Swing: the metric “swingFeel” does not exist. Available ones: "
                 + "shortNoteShare, rhythmVariety, meanLeap, rangeUse, noteDensity");
     }
 
@@ -371,7 +371,7 @@ class ValidationTest {
     void missingRequiredAttributeAndContainment() {
         Map<String, Object> attributes = learnerAttributes();
         attributes.remove("name");
-        String profile = save(PROFILE, "Senza nome", null, learner(attributes, 2, 0.7, "8. 16"));
+        String profile = save(PROFILE, "No name", null, learner(attributes, 2, 0.7, "8. 16"));
         List<Diagnostic> diagnostics = service.validate(WS, profile);
         Diagnostic missing = only(diagnostics, "Multiplicity");
         assertThat(missing.severity()).isEqualTo(Severity.ERROR);
@@ -380,7 +380,7 @@ class ValidationTest {
         assertThat(missing.id()).isEqualTo(profile + "#Multiplicity.name@giulia");
         assertThat(names(diagnostics)).contains("NameRequired");
 
-        String intent = save(EXERCISE, "Intento", "intent", intent(null, 60, 0,
+        String intent = save(EXERCISE, "Intent", "intent", intent(null, 60, 0,
                 List.of(node("c1", "ContainsPattern", Map.of(), null, null)), List.of()));
         Diagnostic noPattern = only(service.validate(WS, intent), "Multiplicity");
         assertThat(noPattern.elementId()).isEqualTo("c1");
@@ -390,7 +390,7 @@ class ValidationTest {
     @Test
     void danglingCrossModelReference() {
         String profile = giulia();
-        String id = save(EXERCISE, "Intento", "intent", intent(profile, 90, 0, List.of(), List.of()));
+        String id = save(EXERCISE, "Intent", "intent", intent(profile, 90, 0, List.of(), List.of()));
         store.delete(WS, profile);
         List<Diagnostic> diagnostics = service.validate(WS, id);
         Diagnostic dangling = only(diagnostics, "UnresolvedReference");
@@ -454,16 +454,16 @@ class ValidationTest {
         assertThat(narrow.severity()).isEqualTo(Diagnostic.Severity.ERROR);
         assertThat(narrow.elementId()).isEqualTo("slot_maxStretchSemitones");
         assertThat(narrow.message()).isEqualTo(
-                "Limite di apertura della mano, apertura massima: il valore 1 è sotto il minimo ammesso (2)");
+                "Hand span limit, maximum span: the value 1 is below the minimum allowed (2)");
         assertThat(only(service.validate(WS, profileWithReach("Too wide", Map.of("maxStretchSemitones", "25"))),
-                "SlotValue").message()).contains("sopra il massimo ammesso (24)");
+                "SlotValue").message()).contains("above the maximum allowed (24)");
         assertThat(only(service.validate(WS, profileWithReach("Negative span",
                 Map.of("handSpanCm", "-1.0", "maxStretchSemitones", "9"))), "SlotValue").message())
-                .contains("misura in cm").contains("-1.0");
+                .contains("size in cm").contains("-1.0");
         assertThat(only(service.validate(WS, profileWithReach("Half a semitone", Map.of("maxStretchSemitones", "9.5"))),
-                "SlotValue").message()).contains("non è un numero intero");
+                "SlotValue").message()).contains("is not an integer");
         assertThat(only(service.validate(WS, profileWithReach("Third hand", Map.of("hand", "MIDDLE"))), "SlotValue")
-                .message()).contains("LEFT o RIGHT");
+                .message()).contains("LEFT or RIGHT");
     }
 
     @Test
@@ -516,9 +516,9 @@ class ValidationTest {
                 "KnownConstraintClass@e3", "BindableFeature@b1", "BindableFeature@b2", "BindableFeature@b3",
                 "BindableFeature@b4", "BoundOnANumber@e5");
         assertThat(diagnostics).allMatch(d -> d.severity() == Diagnostic.Severity.ERROR);
-        assertThat(only(diagnostics, "BoundOnANumber").message()).contains("Odd").contains("«key»");
+        assertThat(only(diagnostics, "BoundOnANumber").message()).contains("Odd").contains("“key”");
         assertThat(diagnostics.stream().filter(d -> "b2".equals(d.elementId())).findFirst().orElseThrow().message())
-                .contains("non accetta un parametro di tipo HAND");
+                .contains("does not accept a parameter of kind HAND");
     }
 
     @Test
@@ -532,7 +532,7 @@ class ValidationTest {
         assertThat(diagnostic.severity()).isEqualTo(Diagnostic.Severity.WARNING);
         assertThat(diagnostic.elementId()).isEqualTo("c_leap");
         assertThat(diagnostic.fixes()).isEmpty();
-        assertThat(diagnostic.message()).contains("12 semitoni (ottava)").contains("cambio di posizione");
+        assertThat(diagnostic.message()).contains("12 semitones (octave)").contains("change of hand position");
 
         // Only the right hand counts, and without a limit there is nothing to compare with.
         String leftOnly = profileWithReach("Left only", Map.of("hand", "LEFT", "maxStretchSemitones", "5"));
