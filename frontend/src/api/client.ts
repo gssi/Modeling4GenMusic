@@ -10,6 +10,7 @@ import type {
   MetricInfo,
   ModelHeader,
   ModelLayout,
+  ModelObject,
   ModelVersion,
   RuleProposal,
   RuleSet,
@@ -70,8 +71,9 @@ export const api = {
   getMetamodel: (prefix: string) => request<MetamodelDescriptor>(url(`/metamodels/${prefix}`)),
 
   listModels: () => request<ModelHeader[]>(url('/models')),
-  createModel: (metamodel: string, name: string, role?: string, folder?: string) =>
-    request<ModelDocument>(url('/models'), json('POST', { metamodel, name, role, folder })),
+  /** With `roots` the model is born with that content, checked as on a save. */
+  createModel: (metamodel: string, name: string, role?: string, folder?: string, roots?: ModelObject[]) =>
+    request<ModelDocument>(url('/models'), json('POST', { metamodel, name, role, folder, roots })),
   moveModel: (id: string, folder: string) => request<ModelHeader>(url(`${model(id)}/folder`), json('PUT', { folder })),
   renameModel: (id: string, name: string) => request<ModelHeader>(url(`${model(id)}/name`), json('PUT', { name })),
   getModel: (id: string) => request<ModelDocument>(url(model(id))),

@@ -19,6 +19,7 @@ import { type ClassDisplay, projectGraph } from '../editor/graph'
 import { autoLayout, placeNewNode, pushApart } from '../editor/layout'
 import { type Metamodels, canBeRoot, findClass, instantiate } from '../editor/metamodel'
 import { addChild, addRoot, cloneWithNewIds, locate, removeObjects, uniqueId } from '../editor/modelOps'
+import { fromYamlFile } from '../editor/yamlSyntax'
 import { isInside, movedPath } from './folders'
 
 /** Id of the tab that hosts the derivation view; it is not a model. */
@@ -42,7 +43,7 @@ export interface OpenModel {
   lastEdit?: { key: string; at: number }
 }
 
-export type ViewMode = 'diagram' | 'form'
+export type ViewMode = 'diagram' | 'form' | 'text'
 
 export interface DerivationState {
   learnerId: string
@@ -82,6 +83,8 @@ interface StudioState {
   /** Other models read to offer cross-model reference targets. */
   externals: Record<string, ModelDocument>
   viewMode: Record<string, ViewMode>
+  /** Models whose text view holds a text that cannot be read: what is typed there is not in the model yet. */
+  textInvalid: Record<string, boolean>
   /** Where the elements of a derived spec come from, by model id. */
   provenance: Record<string, Provenance>
   /** Model shown beside the active one, to look at the sources of a derived element. */
@@ -100,6 +103,7 @@ interface StudioState {
   ruleFocus: string | null
 
   setViewMode: (modelId: string, mode: ViewMode) => void
+  setTextInvalid: (modelId: string, invalid: boolean) => void
   setRole: (modelId: string, role: string) => void
   openDerivation: () => void
   openRules: (ruleName?: string) => void
@@ -309,6 +313,7 @@ export const useStudio = create<StudioState>((set, get) => {
     clipboard: null,
     externals: {},
     viewMode: {},
+    textInvalid: {},
     provenance: {},
     split: null,
     derivation: { learnerId: '', intentId: '', qualityId: '', running: false, result: null },
@@ -321,6 +326,8 @@ export const useStudio = create<StudioState>((set, get) => {
     generatorId: null,
 
     setViewMode: (modelId, mode) => set((state) => ({ viewMode: { ...state.viewMode, [modelId]: mode } })),
+    setTextInvalid: (modelId, invalid) =>
+      set((state) => (!!state.textInvalid[modelId] === invalid ? {} : { textInvalid: { ...state.textInvalid, [modelId]: invalid } })),
 
     setRole: (modelId, role) =>
       patch(modelId, (model) => (model.doc.role === role ? {} : { doc: { ...model.doc, role }, dirty: true, validated: false })),
@@ -507,7 +514,25 @@ export const useStudio = create<StudioState>((set, get) => {
 
     importModel: async (file, role, folder) => {
       try {
-        const doc = await api.importModel(file, role, folder)
+        let doc: ModelDocument
+        if (/\.ya?ml$/i.test(file.name)) {
+          const read = fromYamlFile(await file.text(), get().metamodels)
+          if (!read.ok) {
+            const [first, ...others] = read.problems
+            const more = others.length === 1 ? ' (e un altro errore)' : others.length ? ` (e altri ${others.length} errori)` : ''
+            set({
+              notice: {
+                kind: 'error',
+                text: `Importazione di «${file.name}» non riuscita: riga ${first.line}, colonna ${first.column}: ${first.reason}${more}`,
+              },
+            })
+            return
+          }
+          const name = read.name ?? file.name.replace(/\.ya?ml$/i, '')
+          doc = await api.createModel(read.metamodel, name, role ?? read.role, folder, read.roots)
+        } else {
+          doc = await api.importModel(file, role, folder)
+        }
         set((s) => ({ externals: {}, notice: { kind: 'info', text: `Importato «${doc.name}».` }, open: s.open }))
         await get().refreshModels()
         await get().openModel(doc.id)
@@ -770,12 +795,18 @@ export const useStudio = create<StudioState>((set, get) => {
     save: async (modelId) => {
       const model = get().open[modelId]
       if (!model) return
+      if (get().textInvalid[modelId]) {
+        set({ notice: { kind: 'error', text: 'Correggi gli errori nel testo YAML prima di salvare: il modello non contiene ancora ciò che hai scritto.' } })
+        return
+      }
       try {
         const saved = await api.saveModel(model.doc)
         patch(modelId, (current) => ({
           // Keep edits made while the request was in flight.
           doc: current.doc.roots === model.doc.roots ? saved : { ...current.doc, version: saved.version },
           dirty: current.doc.roots !== model.doc.roots,
+          // An edit after a save is a step of its own, also when it continues the one before.
+          lastEdit: undefined,
         }))
         set((state) => ({
           externals: {},

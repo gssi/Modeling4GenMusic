@@ -31,7 +31,7 @@ export function ProblemsPanel({ modelId }: { modelId: string | null }) {
               className="problem-message"
               disabled={!d.elementId}
               onClick={() => d.elementId && select(modelId, [d.elementId])}
-              title={d.elementId ? `Mostra ${d.elementId} nel diagramma` : undefined}
+              title={d.elementId ? `Mostra ${d.elementId} nel modello` : undefined}
             >
               {d.message}
               <span className="problem-source">

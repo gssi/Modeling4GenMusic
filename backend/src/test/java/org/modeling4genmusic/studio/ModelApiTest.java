@@ -194,6 +194,30 @@ class ModelApiTest {
     }
 
     @Test
+    void aModelIsCreatedWithItsContent() throws Exception {
+        mvc.perform(post("/api/models").contentType(MediaType.APPLICATION_JSON).content("""
+                {"metamodel":"http://music/profile","name":"Born Full","folder":"Imported",
+                 "roots":[{"id":"l","eClass":"Learner","attributes":{"name":"anna","comfortableBpm":60},
+                   "contents":{"skills":[{"id":"s","eClass":"Skill","attributes":{"level":2}}]}}]}"""))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.id").value("born-full"))
+                .andExpect(jsonPath("$.version").value(1))
+                .andExpect(jsonPath("$.roots[0].contents.skills[0].attributes.level").value(2));
+        mvc.perform(get("/api/models/born-full")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.folder").value("Imported"))
+                .andExpect(jsonPath("$.roots[0].attributes.comfortableBpm").value(60));
+        mvc.perform(get("/api/models/born-full/versions")).andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].origin").value("IMPORTED"));
+
+        // A content that is refused leaves no model behind.
+        mvc.perform(post("/api/models").contentType(MediaType.APPLICATION_JSON).content("""
+                {"metamodel":"http://music/exercise","name":"Born Broken",
+                 "roots":[{"id":"e","eClass":"ExerciseSpec",
+                   "references":{"learner":[{"model":"nobody","id":"x"}]}}]}"""))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/api/models/born-broken")).andExpect(status().isNotFound());
+    }
+
+    @Test
     void importsGiuliaFixtures() throws Exception {
         for (String file : new String[] { "default.needs.xmi", "giulia.intent.xmi", "giulia.profile.xmi", "piano.quality.xmi" }) {
             byte[] bytes = Files.readAllBytes(Path.of("../fixtures/giulia", file));
