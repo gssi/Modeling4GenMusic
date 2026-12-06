@@ -30,7 +30,8 @@ backend/      Spring Boot: EMF models, persistence, validation (rules in src/mai
 frontend/     React + Vite: generic editor in src/editor/, domain parts in src/domain/
 fixtures/     sample XMI models (Giulia)
 workspace/    models created at runtime, with their history (outside git)
-experiment/   cases and results of the evaluation with the experts, published as a static site
+experiment/   cases and results of the evaluation with the experts, published as a static site;
+              in demo/ the snapshot the static demo of the studio reads
 docs/         changelog and ADRs
 ```
 
@@ -93,6 +94,48 @@ cd frontend && npx playwright install chromium && npm run e2e
 
 The end-to-end test starts backend (port 8090) and frontend (port 5174) by itself on a temporary
 workspace, so it does not touch the models in `workspace/`.
+
+## Static demo
+
+The studio can be published as a static site, with no backend and no music model: the models of
+the experiment cases are already in it, and what the server would compute is the one recorded on
+the real studio.
+
+```
+cd frontend
+npm run dev:demo      # local preview
+npm run build:demo    # static site in frontend/dist-demo/
+```
+
+`frontend/dist-demo/` is self-contained and uses relative paths only: copy its content, the empty
+file `.nojekyll` included, to the root or to a folder of any repository published with GitHub
+Pages. Nothing here publishes it.
+
+What the demo does and does not:
+
+- Every view works on the recorded models: diagram, form, YAML, versions, rules, provenance,
+  derivation log. Models can be edited, created, renamed, moved and deleted, but the changes live
+  in the page and are lost when it is reloaded.
+- **Validation** is the recorded one. A model that was changed, or that refers to a changed one,
+  gets a single note saying that it was not validated.
+- **Derive an exercise** gives back the derived spec and the trace recorded for the five cases,
+  as long as profile, intent, needs catalog and quality model are the recorded ones.
+- **Generate exercise** shows the exercise recorded for that derived spec in
+  `experiment/cases/<id>/result.json`, with its checks and every attempt. No music model runs.
+- Quick fixes, changes to the rules, the rule assistant and the import of XMI files are refused
+  with a message. YAML files can be imported.
+
+The data are in `experiment/demo/snapshot.json`, recorded from a backend that runs on a workspace
+of its own:
+
+```
+cd backend && SERVER_PORT=8091 STUDIO_WORKSPACE_DIR=../experiment/.workspace-demo mvn spring-boot:run
+node experiment/demo-snapshot.mjs      # imports experiment/cases/ and writes the snapshot
+```
+
+The script derives and generates nothing: it imports the models kept in `experiment/cases/`, the
+derived ones included, and takes the exercises from the results of the experiment. Record the
+snapshot again after a change to the metamodels, to the rules or to the cases.
 
 ## Generation with Ollama
 

@@ -6,6 +6,7 @@
 /frontend/node_modules/
 /frontend/dist/
 /frontend/dist-experiment/
+/frontend/dist-demo/
 /frontend/test-results/
 /frontend/playwright-report/
 
@@ -20,6 +21,8 @@
 /experiment/.workspace/
 # ... and of the one that takes the picture of the studio (experiment/screenshot.mjs)
 /experiment/.workspace-screenshot/
+# ... and of the one the snapshot of the static demo is recorded from (experiment/demo-snapshot.mjs)
+/experiment/.workspace-demo/
 
 # Documentation (kept local, not versioned)
 /docs/

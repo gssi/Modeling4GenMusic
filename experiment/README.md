@@ -16,6 +16,8 @@ cases/<id>/requirements.json   the requirements, read from the derived spec, wit
 cases/<id>/exercise.abc        the generated exercise
 cases/<id>/result.json         automatic checks, every attempt, seed and request sent to the model
 run.mjs                   the script that produced everything but the inputs
+demo/snapshot.json        what the static demo of the studio reads in place of the backend
+demo-snapshot.mjs         the script that records it from the cases (see “Static demo” in ../README.md)
 ```
 
 | Case | Needs in the profile | What it puts to the test |
