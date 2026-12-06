@@ -20,9 +20,11 @@ import { parallelLanes, projectGraph } from './graph'
 import { nodeSize } from './layout'
 import { EdgeMarkers, ModelEdge, type ModelFlowEdge } from './ModelEdge'
 import { CanvasContext } from './canvasContext'
+import { downloadText } from './download'
 import { ModelNode, type ModelFlowNode } from './ModelNode'
 import { addReference, descendants, locate, removeReference } from './modelOps'
 import { PALETTE_MIME } from './Palette'
+import { toYamlFile } from './yamlSyntax'
 
 const nodeTypes = { model: ModelNode }
 const edgeTypes = { model: ModelEdge }
@@ -307,12 +309,8 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
     }
   }
 
-  const exportJson = () => {
-    const blob = new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' })
-    const href = URL.createObjectURL(blob)
-    download(href, `${modelId}.json`)
-    setTimeout(() => URL.revokeObjectURL(href), 1000)
-  }
+  const exportJson = () => downloadText(JSON.stringify(doc, null, 2), `${modelId}.json`, 'application/json')
+  const exportYaml = () => downloadText(toYamlFile(doc, metamodels), `${modelId}.yaml`, 'application/yaml')
 
   const actions = useMemo(
     () => ({ canConnect, openExternal: (external: string, id: string) => void openModel(external, id) }),
@@ -354,6 +352,9 @@ function CanvasInner({ modelId, decoration, toolbarExtra }: CanvasProps) {
             <a href={api.xmiUrl(modelId)} download={`${modelId}.xmi`} title={model.dirty ? 'Scarica l’ultima versione salvata' : undefined}>
               Modello XMI
             </a>
+            <button type="button" onClick={exportYaml}>
+              Modello YAML
+            </button>
             <button type="button" onClick={exportJson}>
               Modello JSON
             </button>

@@ -132,7 +132,7 @@ export function WorkspacePanel() {
       return [
         { label: 'Nuovo modello…', onSelect: () => setAsked({ kind: 'new-model', folder: '' }) },
         { label: 'Nuovo progetto…', onSelect: () => setAsked({ kind: 'new-folder', parent: tree }) },
-        { label: 'Importa XMI…', onSelect: () => chooseFiles('') },
+        { label: 'Importa XMI o YAML…', onSelect: () => chooseFiles('') },
       ]
     }
     if (target.kind === 'model') {
@@ -151,7 +151,7 @@ export function WorkspacePanel() {
         disabled: folderDepth(node.path) >= MAX_FOLDER_DEPTH,
         onSelect: () => setAsked({ kind: 'new-folder', parent: node }),
       },
-      { label: 'Importa XMI qui…', onSelect: () => chooseFiles(node.path) },
+      { label: 'Importa XMI o YAML qui…', onSelect: () => chooseFiles(node.path) },
       { label: 'Rinomina', separated: true, onSelect: () => setRenaming(node.path) },
       { label: 'Sposta in…', onSelect: () => setAsked({ kind: 'move', item: target }) },
       { label: 'Elimina…', danger: true, separated: true, onSelect: () => setAsked({ kind: 'delete-folder', node }) },
@@ -221,8 +221,8 @@ export function WorkspacePanel() {
       <div className="workspace-head">
         <div className="workspace-title">
           <h2>Workspace</h2>
-          <button type="button" onClick={() => chooseFiles('')}>
-            Importa XMI
+          <button type="button" title="Carica modelli da file XMI o YAML" onClick={() => chooseFiles('')}>
+            Importa
           </button>
         </div>
         <div className="workspace-tools">
@@ -236,7 +236,7 @@ export function WorkspacePanel() {
         <input
           ref={fileInput}
           type="file"
-          accept=".xmi,application/xml,text/xml"
+          accept=".xmi,.yaml,.yml,application/xml,text/xml,application/yaml"
           multiple
           hidden
           onChange={async (e) => {
@@ -260,7 +260,7 @@ export function WorkspacePanel() {
         )}
       </div>
 
-      {empty && <p className="hint">Il workspace è vuoto. Crea un progetto per raccogliere i modelli che vanno insieme, oppure importa un file XMI.</p>}
+      {empty && <p className="hint">Il workspace è vuoto. Crea un progetto per raccogliere i modelli che vanno insieme, oppure importa un file XMI o YAML.</p>}
       {nothingFound && <p className="hint">Nessun modello o cartella con «{query.trim()}» nel nome.</p>}
       {shown.children.map((child) => (
         <FolderRows key={child.path} node={child} {...rows} />

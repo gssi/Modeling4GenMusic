@@ -133,7 +133,7 @@ quattro livelli, `Classe 3/Giulia`), e i modelli come foglie, con il tipo indica
 etichetta. I modelli fuori da ogni progetto stanno in fondo. Il campo di ricerca filtra per nome.
 
 Le azioni di una riga sono nel suo menu, con «⋯» o con il clic destro: nuovo modello, nuova
-cartella, importa XMI, rinomina, sposta, elimina. Modelli e cartelle si spostano anche
+cartella, importa XMI o YAML, rinomina, sposta, elimina. Modelli e cartelle si spostano anche
 trascinandoli su una cartella, o sul pannello per portarli in cima. Ciò che si deriva da un intento
 finisce nella cartella dell'intento.
 
@@ -245,10 +245,44 @@ Le derivazioni già fatte non cambiano: per applicare le nuove regole va rifatto
 API: `GET /api/derivations/script`, `POST /api/derivations/script/check`,
 `PUT /api/derivations/script`, `DELETE /api/derivations/script`.
 
+## Il modello come testo
+
+La vista «YAML» mostra il modello come testo e lo fa modificare; vale per ogni metamodello. È lo
+stesso modello del diagramma e della scheda: annulla, salvataggio, versioni e validazione sono gli
+stessi, e sul disco resta l'XMI.
+
+```yaml
+class: ExerciseSpec
+id: intent
+key: G
+bars: 8
+learner: giulia.profile#giulia
+constraints:
+  - class: ContainsPattern
+    id: c_contains_dotted
+    pattern:
+      id: p_dotted
+      expression: 8. 16
+```
+
+- Un elemento è una mappa: `class`, `id`, poi attributi, elementi contenuti (annidati) e
+  riferimenti, con i nomi del metamodello.
+- Un riferimento è l'`id` dell'elemento, oppure `modello#id` se sta in un altro modello.
+- `class` si può omettere dove può stare una sola classe; un `id` mancante viene assegnato.
+- Il testo è controllato mentre si scrive, con riga e colonna di ogni errore. Finché ha errori il
+  modello resta com'era e non si salva.
+- Le posizioni nel diagramma non sono nel testo.
+
+«Esporta YAML» (e «Esporta → Modello YAML» nel diagramma) scarica un file con in testa
+`metamodel`, `name` e `role`, poi `---` e lo stesso testo. «Importa» lo ricarica come modello
+nuovo; `POST /api/models` accetta per questo anche `roots`, il contenuto con cui il modello nasce.
+Le scelte sono in `docs/adr/0008-yaml-textual-syntax.md`.
+
 ## Dal profilo all'esercizio
 
 1. Crea o importa un catalogo dei bisogni, un profilo, un intento didattico e un modello di
-   qualità. Ogni modello si modifica come diagramma oppure, con il selettore «Scheda», come modulo.
+   qualità. Ogni modello si modifica come diagramma oppure, con il selettore accanto, come modulo
+   («Scheda») o come testo («YAML», vedi sotto).
 2. «Deriva un esercizio» fa scegliere intento e profilo (il modello di qualità è quello
    dell'intento), mostra i controlli sull'intento con le
    correzioni proposte e produce la specifica dell'esercizio e la traccia di derivazione.
@@ -258,7 +292,7 @@ API: `GET /api/derivations/script`, `POST /api/derivations/script/check`,
 4. La vista «Esercizio» della specifica chiede un esercizio e lo controlla. Può scriverlo un
    brano di prova fisso oppure un modello musicale locale servito da Ollama (vedi sotto).
 
-Per caricare l'esempio, importa dall'editor i file di `fixtures/giulia/` con «Importa XMI»,
+Per caricare l'esempio, importa dall'editor i file di `fixtures/giulia/` con «Importa»,
 partendo da `default.needs.xmi`: il profilo cita il catalogo dei bisogni.
 
 ## Obiettivi di qualità

@@ -15,6 +15,7 @@ import { domainView } from './domain/views'
 import { Canvas } from './editor/Canvas'
 import { Palette } from './editor/Palette'
 import { PropertiesPanel } from './editor/PropertiesPanel'
+import { TextView } from './editor/TextView'
 
 /** Where the model is in the workspace; a level shows that folder in the panel on the left. */
 function ModelPath({ folder }: { folder: string }) {
@@ -49,16 +50,19 @@ function ModelPane({ modelId, beside }: { modelId: string; beside?: boolean }) {
     <section className="pane" aria-label={model.doc.name}>
       <div className="pane-head">
         {beside && <h2>{model.doc.name}</h2>}
-        {view && (
-          <div className="segmented" role="group" aria-label="Vista del modello">
-            <button type="button" className={mode === 'diagram' ? 'is-on' : undefined} aria-pressed={mode === 'diagram'} onClick={() => setViewMode(modelId, 'diagram')}>
-              Diagramma
-            </button>
+        <div className="segmented" role="group" aria-label="Vista del modello">
+          <button type="button" className={mode === 'diagram' ? 'is-on' : undefined} aria-pressed={mode === 'diagram'} onClick={() => setViewMode(modelId, 'diagram')}>
+            Diagramma
+          </button>
+          {view && (
             <button type="button" className={mode === 'form' ? 'is-on' : undefined} aria-pressed={mode === 'form'} onClick={() => setViewMode(modelId, 'form')}>
               {view.label}
             </button>
-          </div>
-        )}
+          )}
+          <button type="button" className={mode === 'text' ? 'is-on' : undefined} aria-pressed={mode === 'text'} onClick={() => setViewMode(modelId, 'text')}>
+            YAML
+          </button>
+        </div>
         {roles.length > 0 && (
           <label className="pane-role">
             Tipo
@@ -98,6 +102,8 @@ function ModelPane({ modelId, beside }: { modelId: string; beside?: boolean }) {
             <Form modelId={modelId} />
           </div>
         </div>
+      ) : mode === 'text' ? (
+        <TextView key={modelId} modelId={modelId} toolbarExtra={<VersionsButton modelId={modelId} />} />
       ) : (
         <Canvas key={modelId} modelId={modelId} decoration={decoration} toolbarExtra={<VersionsButton modelId={modelId} />} />
       )}
@@ -200,7 +206,8 @@ export default function App() {
 
   const active = activeId ? open[activeId] : undefined
   const activeMetamodel = active ? metamodels[active.doc.metamodel] : undefined
-  const diagram = !!active && (viewMode[active.doc.id] ?? 'diagram') === 'diagram'
+  const activeMode = active ? (viewMode[active.doc.id] ?? 'diagram') : 'diagram'
+  const diagram = !!active && activeMode === 'diagram'
   const beside = split && split !== activeId && open[split] ? split : null
   const activeProvenance = active ? provenance[active.doc.id] : undefined
   // Two open models with one name are told apart by their folder.
@@ -291,7 +298,7 @@ export default function App() {
             <h2>Apri un modello o creane uno</h2>
             <p>
               A sinistra trovi il workspace: i progetti, con le loro cartelle e i modelli. «Nuovo modello» ne crea uno,
-              «Importa XMI» ne carica uno esistente; le altre azioni sono nel menu «⋯» di ogni riga. Quando hai profilo,
+              «Importa» ne carica uno da un file XMI o YAML; le altre azioni sono nel menu «⋯» di ogni riga. Quando hai profilo,
               intento e modello di qualità, «Deriva un esercizio» produce la specifica completa.
             </p>
           </div>
@@ -308,7 +315,20 @@ export default function App() {
         {active && !diagram && (
           <aside className="properties" aria-label="Proprietà">
             <h2>Proprietà</h2>
-            <p className="hint">Nella scheda modifichi i valori direttamente. Passa a «Diagramma» per vedere ogni elemento con le sue proprietà.</p>
+            {activeMode === 'text' ? (
+              <>
+                <p className="hint">
+                  Nel testo ogni elemento è una mappa: «class», «id», poi i suoi attributi, gli elementi che contiene e i suoi riferimenti.
+                </p>
+                <p className="hint">
+                  Un riferimento è l’id dell’elemento, oppure «modello#id» se sta in un altro modello. «class» si può omettere dove può stare una
+                  sola classe; un «id» mancante viene assegnato.
+                </p>
+                <p className="hint">Passa a «Diagramma» per vedere ogni elemento con le sue proprietà.</p>
+              </>
+            ) : (
+              <p className="hint">Nella scheda modifichi i valori direttamente. Passa a «Diagramma» per vedere ogni elemento con le sue proprietà.</p>
+            )}
           </aside>
         )}
       </div>

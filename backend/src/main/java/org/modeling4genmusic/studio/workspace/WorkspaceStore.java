@@ -146,16 +146,31 @@ public class WorkspaceStore {
 
     public synchronized ModelDocument create(String workspaceId, String metamodel, String name, String role,
             String folder) {
+        return create(workspaceId, metamodel, name, role, folder, null);
+    }
+
+    /**
+     * Creates a model. With {@code roots} it is born with that content, checked as on a save: a content that
+     * is refused leaves no model behind.
+     */
+    public synchronized ModelDocument create(String workspaceId, String metamodel, String name, String role,
+            String folder, List<ModelDocument.ObjectNode> roots) {
         EPackage ePackage = requirePackage(metamodel);
         if (name == null || name.isBlank()) {
             throw ApiException.badRequest("Model name is required");
         }
         String id = uniqueId(workspaceId, slug(name));
-        XMLResource resource = (XMLResource) newResourceSet().createResource(uri(workspaceId, id));
+        ResourceSet resourceSet = newResourceSet();
+        XMLResource resource = (XMLResource) resourceSet.createResource(uri(workspaceId, id));
+        boolean filled = roots != null && !roots.isEmpty();
+        if (filled) {
+            ModelJsonMapper.fromJson(roots, resource, ePackage,
+                    (modelId, elementId) -> resolveExternal(resourceSet, workspaceId, modelId, elementId));
+        }
         ModelMeta meta = new ModelMeta(name.strip(), ePackage.getNsURI(), 1, blankToNull(role), folderPath(folder));
-        write(workspaceId, id, resource, meta, ModelVersion.CREATED, null);
+        write(workspaceId, id, resource, meta, filled ? ModelVersion.IMPORTED : ModelVersion.CREATED, null);
         registerFolder(workspaceId, meta.folder());
-        return header(id, meta).withRoots(List.of());
+        return header(id, meta).withRoots(ModelJsonMapper.toJson(resource));
     }
 
     /** Replaces the content of a model; fails with 409 when the client edited a stale version. */

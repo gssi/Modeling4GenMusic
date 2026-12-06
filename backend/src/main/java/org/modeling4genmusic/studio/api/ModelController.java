@@ -38,7 +38,9 @@ public class ModelController {
         this.store = store;
     }
 
-    public record CreateRequest(String metamodel, String name, String role, String folder) {
+    /** {@code roots} is optional: the content the model is born with. */
+    public record CreateRequest(String metamodel, String name, String role, String folder,
+            List<ModelDocument.ObjectNode> roots) {
     }
 
     @GetMapping
@@ -51,7 +53,8 @@ public class ModelController {
     @ResponseStatus(HttpStatus.CREATED)
     public ModelDocument create(@RequestParam(name = WS, defaultValue = DEFAULT_WS) String workspaceId,
             @RequestBody CreateRequest request) {
-        return store.create(workspaceId, request.metamodel(), request.name(), request.role(), request.folder());
+        return store.create(workspaceId, request.metamodel(), request.name(), request.role(), request.folder(),
+                request.roots());
     }
 
     @PostMapping(path = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

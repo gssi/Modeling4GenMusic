@@ -2015,6 +2015,32 @@ button.link {
   resize: vertical;
 }
 
+/* The model as text: the text takes the height of the pane, the outcome of the check stays below it. */
+.text-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+  padding: 0.75rem;
+}
+
+.text-view > .rule-source {
+  flex: 1;
+  min-height: 8rem;
+  resize: none;
+}
+
+.text-view > .rule-source[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.text-view > .rule-check {
+  flex: none;
+  max-height: 40%;
+  overflow-y: auto;
+}
+
 .rule-check p {
   margin: 0;
 }
