@@ -41,12 +41,17 @@ npm run dev:experiment      # local preview
 npm run build:experiment    # static site in frontend/dist-experiment/
 ```
 
+The build is a single `index.html` with everything in it, the files of `cases/` included: the
+links under “Files of this case” hand over the copies the page carries. It asks nothing to the
+site it comes from, so it also works in a sandboxed frame.
+
 - **Expert view** (default): description of the case, requirements with their ids, the score with
   playback, the files to download. Nothing is collected: answers go in a separate questionnaire
   and cite the ids (`C3-R2`).
 - **Researcher view** (add `?view=full` to the address, before the `#`): the automatic checks, all
   the attempts, the request sent to the model and the rule behind each
-  requirement. The expert view has no link to it, but the files it reads are public.
+  requirement. The expert view has no link to it, but what it shows is in the page for whoever
+  reads its source.
 
 The workflow `.github/workflows/pages.yml` publishes the site on GitHub Pages at every push to
 `main` that touches it. Playback downloads the instrument sounds from the Internet.

@@ -107,9 +107,13 @@ npm run dev:demo      # local preview
 npm run build:demo    # static site in frontend/dist-demo/
 ```
 
-`frontend/dist-demo/` is self-contained and uses relative paths only: copy its content, the empty
-file `.nojekyll` included, to the root or to a folder of any repository published with GitHub
-Pages. Nothing here publishes it.
+`frontend/dist-demo/` holds a single `index.html` with everything in it: the script, the styles,
+the fonts and the recorded data. Copy that file wherever static pages are served, under any path.
+It asks nothing to the site it comes from, so it also works in a sandboxed frame with no access to
+its own origin, where requests for scripts, fonts and data files would be refused and the storage
+of the browser is denied. Only the instrument sounds of the playback are downloaded, from the
+Internet. In a frame whose sandbox does not allow downloads the exports do nothing: the browser
+blocks them, and the page cannot tell. Nothing here publishes the demo.
 
 What the demo does and does not:
 

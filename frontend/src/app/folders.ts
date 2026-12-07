@@ -1,4 +1,5 @@
 import type { ModelHeader } from '../api/types'
+import { readStored, writeStored } from './storage'
 
 /**
  * Folders of the workspace. A folder is named by its whole path (`Class 3/Giulia`); the ones at the
@@ -143,7 +144,7 @@ const CLOSED_KEY = 'studio.folders.closed'
 
 export function readClosedFolders(): string[] {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]')
+    const stored: unknown = JSON.parse(readStored(CLOSED_KEY) ?? '[]')
     return Array.isArray(stored) ? stored.filter((p): p is string => typeof p === 'string') : []
   } catch {
     return []
@@ -151,9 +152,5 @@ export function readClosedFolders(): string[] {
 }
 
 export function writeClosedFolders(paths: string[]): void {
-  try {
-    localStorage.setItem(CLOSED_KEY, JSON.stringify(paths))
-  } catch {
-    // the panel still works, it only forgets which folders were closed
-  }
+  writeStored(CLOSED_KEY, JSON.stringify(paths))
 }

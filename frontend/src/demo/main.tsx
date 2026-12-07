@@ -11,7 +11,14 @@ import { downloadText } from '../editor/download'
 import { DemoServer, type Snapshot } from './server'
 
 // The static demo: the studio as it is, with the calls to the backend answered in the page from a
-// snapshot (see server.ts). Nothing leaves the browser but the request for the snapshot itself.
+// snapshot (see server.ts). The built page carries the snapshot in itself, and then nothing is
+// asked to the site it comes from; the preview reads it as a file.
+
+declare global {
+  interface Window {
+    __SNAPSHOT__?: Snapshot
+  }
+}
 
 const network = window.fetch.bind(window)
 const root = createRoot(document.getElementById('root')!)
@@ -54,18 +61,26 @@ function install(server: DemoServer) {
   )
 }
 
-try {
+async function snapshot(): Promise<Snapshot> {
+  if (window.__SNAPSHOT__) return window.__SNAPSHOT__
   const response = await network('./snapshot.json')
   if (!response.ok) throw new Error(`snapshot.json: ${response.status}`)
-  install(new DemoServer((await response.json()) as Snapshot))
-  root.render(
-    <StrictMode>
-      <App />
-      <p className="demo-badge" title="The models, their validation, the derivations and the exercises were recorded on the studio. Changes stay in this page and are lost when it is reloaded.">
-        Static demo · recorded data
-      </p>
-    </StrictMode>,
-  )
-} catch (e) {
-  root.render(<p className="demo-failed">The demo could not read its data ({e instanceof Error ? e.message : String(e)}).</p>)
+  return (await response.json()) as Snapshot
 }
+
+snapshot().then(
+  (recorded) => {
+    install(new DemoServer(recorded))
+    root.render(
+      <StrictMode>
+        <App />
+        <p className="demo-badge" title="The models, their validation, the derivations and the exercises were recorded on the studio. Changes stay in this page and are lost when it is reloaded.">
+          Static demo · recorded data
+        </p>
+      </StrictMode>,
+    )
+  },
+  (e: unknown) => {
+    root.render(<p className="demo-failed">The demo could not read its data ({e instanceof Error ? e.message : String(e)}).</p>)
+  },
+)

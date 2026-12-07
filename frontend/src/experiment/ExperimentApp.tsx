@@ -164,8 +164,8 @@ function CasePage({ entry, cases }: { entry: CaseEntry; cases: CaseEntry[] }) {
         <h2>Files of this case</h2>
         <ul className="downloads">
           {downloads(entry).map((file) => (
-            <li key={file.href}>
-              <a href={file.href} download>
+            <li key={file.fileName}>
+              <a href={file.href} download={file.fileName}>
                 {file.label}
               </a>
             </li>
