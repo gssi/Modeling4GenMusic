@@ -82,7 +82,7 @@ def render(name, title, type_class, instance_class, types, instances, captions):
     bus = y2 - 23
     lines = [dashed([(boxes[0].cx, bus), (boxes[-1].cx, bus)])]
     lines += [dashed([(b.cx, b.y), (b.cx, bus)]) for b in boxes]
-    lines.append(instance_of([(type_class.cx, bus), (type_class.cx, type_class.bottom)], 'istanza di', (type_class.cx + 10, bus - 6)))
+    lines.append(instance_of([(type_class.cx, bus), (type_class.cx, type_class.bottom)], 'instance of', (type_class.cx + 10, bus - 6)))
     for box, parent in placed:
         if box.y - parent.bottom > 30:
             # straight up, at a point that is over the instance and under its type
@@ -92,7 +92,7 @@ def render(name, title, type_class, instance_class, types, instances, captions):
     lines.append(dashed([(min(b.cx for b, _ in placed) - 40, low), (right, low)]))
     lines += [dashed([(b.cx - 40, b.bottom), (b.cx - 40, low)]) for b, _ in placed if b.bottom == max(
         p.bottom for p, q in placed if q is _)]
-    lines.append(instance_of([(right, low), (right, instance_class.bottom)], 'istanza di', (right + 10, y2 + 30)))
+    lines.append(instance_of([(right, low), (right, instance_class.bottom)], 'instance of', (right + 10, y2 + 30)))
 
     body = (f'<rect x="0" y="0" width="{width:.1f}" height="{height:.1f}" fill="#FFFFFF"/>'
             + text(20, 40, title, 20, weight='bold')
@@ -127,13 +127,13 @@ def needs():
     for n in profile.findall('needs'):
         rows = [f"{parameters[target_id(s, 'parameter')]} = {s.get('value')}" for s in n.findall('slots')]
         instances.append((n.get(XMI_ID), rows, target_id(n, 'type')))
-    render('needs', 'Bisogni: dal metamodello ai bisogni di un allievo',
+    render('needs', 'Needs: from the metamodel to the needs of a learner',
            class_box(Package('needs'), 'NeedType', 0, 0), class_box(Package('profile'), 'Need', 0, 0), types, instances, {
-               'classes': ('Metamodelli', 'Le classi: fisse, cambiarle richiede di cambiare il codice.'),
-               'types': ('Catalogo dei bisogni (default.needs)',
-                         'I tipi: dati di un modello. Ognuno dichiara i parametri e, con →, che cosa fa alla specifica.'),
-               'instances': (f"Profilo di {profile.get('name')} (giulia.profile)",
-                             'I bisogni di un allievo: ognuno indica il suo tipo e ne valorizza i parametri.'),
+               'classes': ('Metamodels', 'The classes: fixed, changing them requires changing the code.'),
+               'types': ('Needs catalog (default.needs)',
+                         'The types: data of a model. Each one declares its parameters and, with →, what it does to the specification.'),
+               'instances': (f"Profile of {profile.get('name')} (giulia.profile)",
+                             'The needs of a learner: each one names its type and gives a value to its parameters.'),
                'link': 'type',
            })
 
@@ -142,7 +142,7 @@ def quality():
     model = ET.parse(FIXTURES / 'piano.quality.xmi').getroot()
     spec = ET.parse(DERIVED / 'c2.intent.derived.xmi').getroot()
     # Which rule put each goal in the spec says who wanted it: read from the trace of the derivation.
-    reasons = {'CopyQualityGoals': 'chiesto dalla docente', 'ApplyImplicitGoals': 'implicito nel modello di qualità'}
+    reasons = {'CopyQualityGoals': 'asked for by the teacher', 'ApplyImplicitGoals': 'implicit in the quality model'}
     wanted = {}
     for link in ET.parse(DERIVED / 'c2.intent.weaving.xmi').getroot().findall('links'):
         if link.get('rule') in reasons:
@@ -156,15 +156,15 @@ def quality():
         types.append((d.get(XMI_ID), d.get('name'), rows))
     instances = [(g.get(XMI_ID), [f"level = {g.get('level', 'LOW')}", wanted.get(g.get(XMI_ID), '')], target_id(g, 'dimension'))
                  for g in spec.findall('qualityGoals')]
-    render('quality', 'Qualità: dal metamodello agli obiettivi di un esercizio',
+    render('quality', 'Quality: from the metamodel to the goals of an exercise',
            class_box(Package('quality'), 'QualityDimension', 0, 0), class_box(Package('exercise'), 'QualityGoal', 0, 0),
            types, instances, {
-               'classes': ('Metamodelli', 'Le classi: fisse, cambiarle richiede di cambiare il codice.'),
-               'types': ('Modello di qualità (piano.quality)',
-                         'Le dimensioni: dati di un modello. Ognuna dichiara la metrica con cui si misura e che cosa vuol dire ogni livello.'),
-               'instances': ('Specifica derivata per Giulia',
-                             'Gli obiettivi di un esercizio: ognuno indica una dimensione e il livello. '
-                             'Uno viene dall\'intento, l\'altro lo aggiunge la derivazione.'),
+               'classes': ('Metamodels', 'The classes: fixed, changing them requires changing the code.'),
+               'types': ('Quality model (piano.quality)',
+                         'The dimensions: data of a model. Each one declares the metric it is measured with and what each level means.'),
+               'instances': ('Specification derived for Giulia',
+                             'The goals of an exercise: each one names a dimension and the level. '
+                             'One comes from the intent, the other is added by the derivation.'),
                'link': 'dimension',
            })
 

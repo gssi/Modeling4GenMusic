@@ -7,8 +7,8 @@
     { "alias": "N", "metamodel": "http://music/needs", "via": "L", "reference": "catalog", "validated": true }
   ],
   "outputs": [
-    { "alias": "S", "metamodel": "http://music/exercise", "idSuffix": "derived", "name": "Spec derivata da %s", "role": "derived", "result": "derivedSpecModelId" },
-    { "alias": "W", "metamodel": "http://music/weaving", "idSuffix": "weaving", "name": "Traccia di %s", "result": "weavingModelId", "validated": true }
+    { "alias": "S", "metamodel": "http://music/exercise", "idSuffix": "derived", "name": "Spec derived from %s", "role": "derived", "result": "derivedSpecModelId" },
+    { "alias": "W", "metamodel": "http://music/weaving", "idSuffix": "weaving", "name": "Trace of %s", "result": "weavingModelId", "validated": true }
   ],
   "tools": {
     "rhythm": "org.modeling4genmusic.studio.rhythm.RhythmTool",

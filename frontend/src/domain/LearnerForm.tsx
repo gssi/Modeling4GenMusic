@@ -10,10 +10,10 @@ import { modelPath } from '../app/folders'
 
 type Form = ReturnType<typeof useModelForm>
 
-const AREA_LABELS: Record<string, string> = { RHYTHM: 'Ritmo', PITCH_READING: 'Lettura delle note', TECHNIQUE: 'Tecnica' }
-const INSTRUMENT_LABELS: Record<string, string> = { PIANO: 'Pianoforte', GUITAR: 'Chitarra', FLUTE: 'Flauto' }
-const HAND_LABELS: Record<string, string> = { LEFT: 'Sinistra', RIGHT: 'Destra' }
-const STATUS_LABELS: Record<string, string> = { MASTERED: 'Acquisito', LEARNING: 'In apprendimento', NOT_INTRODUCED: 'Non ancora introdotto' }
+const AREA_LABELS: Record<string, string> = { RHYTHM: 'Rhythm', PITCH_READING: 'Note reading', TECHNIQUE: 'Technique' }
+const INSTRUMENT_LABELS: Record<string, string> = { PIANO: 'Piano', GUITAR: 'Guitar', FLUTE: 'Flute' }
+const HAND_LABELS: Record<string, string> = { LEFT: 'Left', RIGHT: 'Right' }
+const STATUS_LABELS: Record<string, string> = { MASTERED: 'Mastered', LEARNING: 'Learning', NOT_INTRODUCED: 'Not introduced yet' }
 
 /** One parameter of a need, edited with the control its kind calls for. The model keeps the value as text. */
 function ParameterField({ form, need, catalog, type, parameter }: { form: Form; need: ModelObject; catalog: NeedCatalog; type: NeedType; parameter: NeedParameter }) {
@@ -24,8 +24,8 @@ function ParameterField({ form, need, catalog, type, parameter }: { form: Form; 
   const name = `${type.label}: ${parameter.label.toLowerCase()}`
   const write = (next: string | undefined) =>
     slot ? form.set(slot.id, 'value', next) : next !== undefined && form.insert({ id: need.id, feature: 'slots' }, newSlot(need.id, catalog, parameter, next))
-  const fallback = slot && value === undefined && parameter.defaultValue !== undefined ? `Vuoto: vale ${parameter.defaultValue}.` : undefined
-  const hint = [boundsHint(parameter), parameter.required ? undefined : 'Facoltativo.', fallback].filter(Boolean).join(' ') || undefined
+  const fallback = slot && value === undefined && parameter.defaultValue !== undefined ? `Empty: ${parameter.defaultValue} applies.` : undefined
+  const hint = [boundsHint(parameter), parameter.required ? undefined : 'Optional.', fallback].filter(Boolean).join(' ') || undefined
 
   if (parameter.kind === 'RHYTHM') {
     return (
@@ -47,7 +47,7 @@ function ParameterField({ form, need, catalog, type, parameter }: { form: Form; 
             const choices = REACH_CHOICES.filter((n) => (parameter.min === undefined || n >= parameter.min) && (parameter.max === undefined || n <= parameter.max))
             return (
               <select id={id} aria-label={name} value={numeric ?? ''} onChange={(e) => write(e.target.value)}>
-                {numeric === undefined && <option value="">Scegli…</option>}
+                {numeric === undefined && <option value="">Choose…</option>}
                 {(numeric === undefined || choices.includes(numeric) ? choices : [numeric, ...choices]).map((n) => (
                   <option key={n} value={n}>
                     {intervalName(n)}
@@ -92,12 +92,12 @@ function NeedsSection({ form, learner, modelId }: { form: Form; learner: ModelOb
 
   return (
     <section>
-      <h2>Bisogni</h2>
-      <p className="hint">Limiti stabili dell’allievo, non obiettivi: l’esercizio li rispetta sempre. I tipi disponibili vengono dal catalogo scelto.</p>
-      <Field label="Catalogo dei bisogni" hint={catalogs.length ? undefined : 'Nessun catalogo nel workspace: importane o creane uno per descrivere i bisogni.'}>
+      <h2>Needs</h2>
+      <p className="hint">Lasting limits of the learner, not goals: the exercise always respects them. The available types come from the chosen catalog.</p>
+      <Field label="Needs catalog" hint={catalogs.length ? undefined : 'No catalog in the workspace: import or create one to describe the needs.'}>
         {(id) => (
           <select id={id} value={catalogRef?.model ?? ''} onChange={(e) => chooseCatalog(e.target.value)}>
-            <option value="">Nessuno</option>
+            <option value="">None</option>
             {catalogRef?.model && !catalogs.some((c) => c.id === catalogRef.model) && <option value={catalogRef.model}>{catalogRef.model}</option>}
             {catalogs.map((c) => (
               <option key={c.id} value={c.id}>
@@ -107,7 +107,7 @@ function NeedsSection({ form, learner, modelId }: { form: Form; learner: ModelOb
           </select>
         )}
       </Field>
-      {catalog && needs.length === 0 && <p className="hint">Nessun bisogno indicato.</p>}
+      {catalog && needs.length === 0 && <p className="hint">No needs given.</p>}
       {needs.map((need) => {
         const type = typeOf(need, catalog)
         const title = type?.label ?? need.references.type?.[0]?.id ?? need.id
@@ -115,7 +115,7 @@ function NeedsSection({ form, learner, modelId }: { form: Form; learner: ModelOb
           <div key={need.id} className="form-card">
             <div className="form-row-head">
               <h3>{title}</h3>
-              <button type="button" className="icon" aria-label={`Togli il bisogno ${title}`} onClick={() => form.remove(need.id)}>
+              <button type="button" className="icon" aria-label={`Remove the need ${title}`} onClick={() => form.remove(need.id)}>
                 ×
               </button>
             </div>
@@ -129,15 +129,15 @@ function NeedsSection({ form, learner, modelId }: { form: Form; learner: ModelOb
                 </div>
               )
             ) : (
-              <p className="field-error">Il tipo di questo bisogno non è nel catalogo scelto: la derivazione lo ignora.</p>
+              <p className="field-error">The type of this need is not in the chosen catalog: the derivation ignores it.</p>
             )}
           </div>
         )
       })}
       {catalog && (
         <div className="form-add">
-          <select aria-label="Tipo di bisogno da aggiungere" value={newType} onChange={(e) => setNewType(e.target.value)}>
-            <option value="">Scegli il tipo di bisogno…</option>
+          <select aria-label="Need type to add" value={newType} onChange={(e) => setNewType(e.target.value)}>
+            <option value="">Choose the need type…</option>
             {catalog.types.map((type) => (
               <option key={type.id} value={type.id}>
                 {type.label}
@@ -153,7 +153,7 @@ function NeedsSection({ form, learner, modelId }: { form: Form; learner: ModelOb
               setNewType('')
             }}
           >
-            Aggiungi bisogno
+            Add need
           </button>
         </div>
       )}
@@ -169,9 +169,9 @@ export function LearnerForm({ modelId }: { modelId: string }) {
   if (!learner || learner.eClass !== 'Learner') {
     return (
       <div className="form-view">
-        <p>Questo modello non contiene ancora un allievo.</p>
+        <p>This model does not contain a learner yet.</p>
         <button type="button" className="primary" onClick={() => form.add('Learner', null)}>
-          Crea il profilo
+          Create the profile
         </button>
       </div>
     )
@@ -184,33 +184,33 @@ export function LearnerForm({ modelId }: { modelId: string }) {
   return (
     <div className="form-view">
       <section>
-        <h2>Allievo</h2>
+        <h2>Learner</h2>
         <div className="form-grid">
-          <Field label="Nome">{(id) => <TextInput id={id} value={a.name} onChange={(v) => form.set(learner.id, 'name', v)} />}</Field>
-          <Field label="Strumento">
+          <Field label="Name">{(id) => <TextInput id={id} value={a.name} onChange={(v) => form.set(learner.id, 'name', v)} />}</Field>
+          <Field label="Instrument">
             {(id) => (
               <Select id={id} value={a.instrument} options={form.literals('Learner', 'instrument')} labels={INSTRUMENT_LABELS} onChange={(v) => form.set(learner.id, 'instrument', v)} />
             )}
           </Field>
-          <Field label="Tempo comodo (bpm)">
+          <Field label="Comfortable tempo (bpm)">
             {(id) => <NumberInput id={id} integer value={a.comfortableBpm} onChange={(v) => form.set(learner.id, 'comfortableBpm', v ?? 0)} />}
           </Field>
-          <Field label="Nota più grave">{(id) => <NoteSelect id={id} value={a.lowestMidi} onChange={(v) => form.set(learner.id, 'lowestMidi', v)} />}</Field>
-          <Field label="Nota più acuta">{(id) => <NoteSelect id={id} value={a.highestMidi} onChange={(v) => form.set(learner.id, 'highestMidi', v)} />}</Field>
+          <Field label="Lowest note">{(id) => <NoteSelect id={id} value={a.lowestMidi} onChange={(v) => form.set(learner.id, 'lowestMidi', v)} />}</Field>
+          <Field label="Highest note">{(id) => <NoteSelect id={id} value={a.highestMidi} onChange={(v) => form.set(learner.id, 'highestMidi', v)} />}</Field>
         </div>
       </section>
 
       <section>
-        <h2>Abilità</h2>
-        <p className="hint">Livello da 0 a 5 e quanto sei sicuro della stima, da 0 a 1.</p>
+        <h2>Skills</h2>
+        <p className="hint">Level from 0 to 5 and how sure you are of the estimate, from 0 to 1.</p>
         <table className="form-table">
           <thead>
             <tr>
               <th scope="col">Area</th>
-              <th scope="col">Livello</th>
-              <th scope="col">Confidenza</th>
+              <th scope="col">Level</th>
+              <th scope="col">Confidence</th>
               <th scope="col">
-                <span className="visually-hidden">Azioni</span>
+                <span className="visually-hidden">Actions</span>
               </th>
             </tr>
           </thead>
@@ -223,11 +223,11 @@ export function LearnerForm({ modelId }: { modelId: string }) {
                   <tr key={area}>
                     <th scope="row">{name}</th>
                     <td colSpan={2} className="hint">
-                      Non valutata.
+                      Not assessed.
                     </td>
                     <td>
                       <button type="button" onClick={() => form.add('Skill', { id: learner.id, feature: 'skills' }, { area, level: 0, confidence: 0.5 })}>
-                        Valuta {name.toLowerCase()}
+                        Assess {name.toLowerCase()}
                       </button>
                     </td>
                   </tr>
@@ -240,7 +240,7 @@ export function LearnerForm({ modelId }: { modelId: string }) {
                   <th scope="row">{name}</th>
                   <td>
                     <span className="slider">
-                      <input type="range" min={0} max={5} step={1} value={level} aria-label={`Livello di ${name}`} onChange={(e) => form.set(skill.id, 'level', Number(e.target.value))} />
+                      <input type="range" min={0} max={5} step={1} value={level} aria-label={`Level of ${name}`} onChange={(e) => form.set(skill.id, 'level', Number(e.target.value))} />
                       <output>{level}</output>
                     </span>
                   </td>
@@ -252,14 +252,14 @@ export function LearnerForm({ modelId }: { modelId: string }) {
                         max={1}
                         step={0.05}
                         value={confidence}
-                        aria-label={`Confidenza su ${name}`}
+                        aria-label={`Confidence in ${name}`}
                         onChange={(e) => form.set(skill.id, 'confidence', Math.round(Number(e.target.value) * 100) / 100)}
                       />
                       <output>{confidence}</output>
                     </span>
                   </td>
                   <td>
-                    <button type="button" className="icon" aria-label={`Togli la valutazione di ${name}`} onClick={() => form.remove(skill.id)}>
+                    <button type="button" className="icon" aria-label={`Remove the assessment of ${name}`} onClick={() => form.remove(skill.id)}>
                       ×
                     </button>
                   </td>
@@ -273,18 +273,18 @@ export function LearnerForm({ modelId }: { modelId: string }) {
       <NeedsSection form={form} learner={learner} modelId={modelId} />
 
       <section>
-        <h2>Pattern ritmici</h2>
+        <h2>Rhythmic patterns</h2>
         <p className="hint">{RHYTHM_HINT}</p>
         {patterns.length === 0 ? (
-          <p className="hint">Nessun pattern. Aggiungi quelli che l’allievo conosce, sta imparando o non ha ancora incontrato.</p>
+          <p className="hint">No patterns. Add the ones the learner knows, is learning or has not met yet.</p>
         ) : (
           <table className="form-table">
             <thead>
               <tr>
-                <th scope="col">Pattern e notazione</th>
-                <th scope="col">Stato</th>
+                <th scope="col">Pattern and notation</th>
+                <th scope="col">Status</th>
                 <th scope="col">
-                  <span className="visually-hidden">Azioni</span>
+                  <span className="visually-hidden">Actions</span>
                 </th>
               </tr>
             </thead>
@@ -296,7 +296,7 @@ export function LearnerForm({ modelId }: { modelId: string }) {
                   </td>
                   <td>
                     <Select
-                      label={`Stato del pattern ${index + 1}`}
+                      label={`Status of pattern ${index + 1}`}
                       value={pattern.attributes.status}
                       options={form.literals('PatternMastery', 'status')}
                       labels={STATUS_LABELS}
@@ -304,7 +304,7 @@ export function LearnerForm({ modelId }: { modelId: string }) {
                     />
                   </td>
                   <td>
-                    <button type="button" className="icon" aria-label={`Elimina il pattern ${index + 1}`} onClick={() => form.remove(pattern.id)}>
+                    <button type="button" className="icon" aria-label={`Delete pattern ${index + 1}`} onClick={() => form.remove(pattern.id)}>
                       ×
                     </button>
                   </td>
@@ -314,7 +314,7 @@ export function LearnerForm({ modelId }: { modelId: string }) {
           </table>
         )}
         <button type="button" onClick={() => form.add('PatternMastery', { id: learner.id, feature: 'patterns' })}>
-          Aggiungi pattern
+          Add pattern
         </button>
       </section>
     </div>

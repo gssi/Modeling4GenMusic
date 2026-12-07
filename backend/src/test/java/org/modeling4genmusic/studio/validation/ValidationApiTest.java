@@ -65,7 +65,7 @@ class ValidationApiTest {
                 .andExpect(jsonPath("$[0].severity").value("WARNING"))
                 .andExpect(jsonPath("$[0].constraint").value("TempoAboveComfort"))
                 .andExpect(jsonPath("$[0].fixes", hasSize(1)))
-                .andExpect(jsonPath("$[0].fixes[0].title").value("Limita il tempo a 72 bpm"));
+                .andExpect(jsonPath("$[0].fixes[0].title").value("Limit the tempo to 72 bpm"));
 
         String fix = "{\"diagnosticId\":\"" + diagnosticId + "\",\"fixIndex\":0}";
         mvc.perform(post("/api/models/giulia.intent/fixes").contentType(MediaType.APPLICATION_JSON)

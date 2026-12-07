@@ -13,10 +13,10 @@ public final class IntervalPattern {
     /** Widest step that can be written: two octaves. */
     public static final int MAX_STEP = 24;
 
-    private static final String[] NAMES = { "unisono", "seconda minore", "seconda maggiore", "terza minore",
-            "terza maggiore", "quarta giusta", "tritono", "quinta giusta", "sesta minore", "sesta maggiore",
-            "settima minore", "settima maggiore", "ottava", "nona minore", "nona maggiore", "decima minore",
-            "decima maggiore" };
+    private static final String[] NAMES = { "unison", "minor second", "major second", "minor third",
+            "major third", "perfect fourth", "tritone", "perfect fifth", "minor sixth", "major sixth",
+            "minor seventh", "major seventh", "octave", "minor ninth", "major ninth", "minor tenth",
+            "major tenth" };
 
     private final List<Integer> steps;
 
@@ -58,22 +58,22 @@ public final class IntervalPattern {
     /** Returns the reason why the expression is not a valid pattern, or null when it is valid. */
     public static String errorOf(String expression) {
         if (expression == null || expression.isBlank()) {
-            return "il pattern è vuoto";
+            return "the pattern is empty";
         }
         for (String text : expression.strip().split("\\s+")) {
             if (!text.matches("0|[+-][1-9][0-9]?")) {
-                return "passo non valido '" + text + "' (ammessi: 0, oppure un numero di semitoni con il segno, come +3 o -2)";
+                return "invalid step '" + text + "' (allowed: 0, or a signed number of semitones, such as +3 or -2)";
             }
             if (!text.equals("0") && Integer.parseInt(text.substring(1)) > MAX_STEP) {
-                return "passo troppo ampio '" + text + "' (al massimo " + MAX_STEP + " semitoni)";
+                return "step too wide '" + text + "' (at most " + MAX_STEP + " semitones)";
             }
         }
         return null;
     }
 
-    /** Italian name of an interval of that many semitones, for example "sesta maggiore" for 9. */
+    /** English name of an interval of that many semitones, for example "major sixth" for 9. */
     public static String nameOf(int semitones) {
         int size = Math.abs(semitones);
-        return size < NAMES.length ? NAMES[size] : size + " semitoni";
+        return size < NAMES.length ? NAMES[size] : size + " semitones";
     }
 }

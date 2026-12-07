@@ -26,16 +26,16 @@ export interface PlayerText {
 }
 
 const TEXT: PlayerText = {
-  group: 'Ascolto dell’esercizio',
-  play: 'Ascolta',
-  pause: 'Pausa',
-  resume: 'Riprendi',
-  loading: 'Preparo l’audio…',
-  restart: 'Da capo',
-  speed: 'Velocità',
-  speeds: ['Metà velocità', 'Tre quarti', 'Velocità scritta'],
-  error: 'Non riesco a preparare l’audio: per scaricare i suoni dello strumento serve la connessione a Internet.',
-  unsupported: 'Questo browser non può riprodurre l’audio dell’esercizio.',
+  group: 'Listening to the exercise',
+  play: 'Listen',
+  pause: 'Pause',
+  resume: 'Resume',
+  loading: 'Preparing the audio…',
+  restart: 'From the start',
+  speed: 'Speed',
+  speeds: ['Half speed', 'Three quarters', 'Written speed'],
+  error: 'Cannot prepare the audio: an Internet connection is needed to download the instrument sounds.',
+  unsupported: 'This browser cannot play the audio of the exercise.',
 }
 
 type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'error'

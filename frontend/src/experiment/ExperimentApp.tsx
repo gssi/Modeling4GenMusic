@@ -164,8 +164,8 @@ function CasePage({ entry, cases }: { entry: CaseEntry; cases: CaseEntry[] }) {
         <h2>Files of this case</h2>
         <ul className="downloads">
           {downloads(entry).map((file) => (
-            <li key={file.href}>
-              <a href={file.href} download>
+            <li key={file.fileName}>
+              <a href={file.href} download={file.fileName}>
                 {file.label}
               </a>
             </li>
@@ -219,7 +219,7 @@ function Checks({ checks }: { checks: Result['report']['checks'] }) {
         <li key={index} className={check.passed ? 'is-ok' : check.blocking ? 'is-bad' : 'is-note'}>
           <span className="check-state">{check.passed ? 'passed' : check.blocking ? 'failed' : 'remark'}</span>
           <span>
-            <code>{check.name}</code> · <span lang="it">{check.message}</span>
+            <code>{check.name}</code> · <span>{check.message}</span>
           </span>
         </li>
       ))}
@@ -232,7 +232,7 @@ function ResearcherView({ requirements, result }: { requirements: CaseData; resu
   return (
     <div className="researcher">
       <h2>Researcher view</h2>
-      <p className="hint">Not shown to the experts. Messages produced by the studio are in Italian.</p>
+      <p className="hint">Not shown to the experts.</p>
       {!result ? (
         <p className="hint">No result file for this case.</p>
       ) : (
@@ -271,7 +271,7 @@ function ResearcherView({ requirements, result }: { requirements: CaseData; resu
                 <ul className="plain">
                   {result.intentWarnings.map((w) => (
                     <li key={w.rule}>
-                      <code>{w.rule}</code> · <span lang="it">{w.message}</span>
+                      <code>{w.rule}</code> · <span>{w.message}</span>
                     </li>
                   ))}
                 </ul>
@@ -319,7 +319,7 @@ function ResearcherView({ requirements, result }: { requirements: CaseData; resu
                   </td>
                   <td>{r.appliedBy === 'display' ? 'no: applied by the page' : r.enforced ? (r.strength === 'preferred' ? 'yes, as a preference' : 'yes') : 'no: not enforced'}</td>
                   <td>{r.origin.rules?.join(' → ')}</td>
-                  <td lang="it">
+                  <td>
                     {r.origin.rationale}
                     {r.origin.originalValue !== undefined && ` (${r.origin.originalValue} → ${r.origin.newValue})`}
                   </td>

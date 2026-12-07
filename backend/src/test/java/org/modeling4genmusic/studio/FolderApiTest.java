@@ -64,12 +64,12 @@ class FolderApiTest {
         String ws = "empty";
         mvc.perform(get("/api/folders").param("workspaceId", ws)).andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
-        createFolder(ws, " Classe 3 // Pianoforte/ ").andExpect(status().isCreated())
-                .andExpect(jsonPath("$.path").value("Classe 3/Pianoforte"));
+        createFolder(ws, " Class 3 // Piano/ ").andExpect(status().isCreated())
+                .andExpect(jsonPath("$.path").value("Class 3/Piano"));
         mvc.perform(get("/api/folders").param("workspaceId", ws))
-                .andExpect(jsonPath("$", contains("Classe 3", "Classe 3/Pianoforte")));
+                .andExpect(jsonPath("$", contains("Class 3", "Class 3/Piano")));
 
-        createFolder(ws, "Classe 3").andExpect(status().isConflict());
+        createFolder(ws, "Class 3").andExpect(status().isConflict());
         createFolder(ws, "  ").andExpect(status().isBadRequest());
         createFolder(ws, "a/b/c/d/e").andExpect(status().isBadRequest());
     }
@@ -77,86 +77,86 @@ class FolderApiTest {
     @Test
     void aFolderStaysWhenItsLastModelLeaves() throws Exception {
         String ws = "stays";
-        createModel(ws, "Solo", "Archivio/2025");
+        createModel(ws, "Solo", "Archive/2025");
         mvc.perform(get("/api/folders").param("workspaceId", ws))
-                .andExpect(jsonPath("$", contains("Archivio", "Archivio/2025")));
+                .andExpect(jsonPath("$", contains("Archive", "Archive/2025")));
 
         mvc.perform(put("/api/models/solo/folder").param("workspaceId", ws).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"folder\":\"Nuova\"}")).andExpect(status().isOk());
+                .content("{\"folder\":\"New\"}")).andExpect(status().isOk());
         mvc.perform(get("/api/folders").param("workspaceId", ws))
-                .andExpect(jsonPath("$", contains("Archivio", "Archivio/2025", "Nuova")));
+                .andExpect(jsonPath("$", contains("Archive", "Archive/2025", "New")));
 
         mvc.perform(delete("/api/models/solo").param("workspaceId", ws)).andExpect(status().isNoContent());
-        mvc.perform(get("/api/folders").param("workspaceId", ws)).andExpect(jsonPath("$", hasItem("Nuova")));
+        mvc.perform(get("/api/folders").param("workspaceId", ws)).andExpect(jsonPath("$", hasItem("New")));
     }
 
     @Test
     void theFoldersOfAWorkspaceSavedBeforeAreTheOnesOfItsModels() throws Exception {
         String ws = "legacy";
-        createModel(ws, "Old", "Classe 1/Flauto");
+        createModel(ws, "Old", "Class 1/Flute");
         Files.delete(workspace.resolve(ws).resolve("folders.json"));
 
         mvc.perform(get("/api/folders").param("workspaceId", ws))
-                .andExpect(jsonPath("$", contains("Classe 1", "Classe 1/Flauto")));
-        moveFolder(ws, "Classe 1", "Classe 2").andExpect(status().isOk());
+                .andExpect(jsonPath("$", contains("Class 1", "Class 1/Flute")));
+        moveFolder(ws, "Class 1", "Class 2").andExpect(status().isOk());
         mvc.perform(get("/api/models/old").param("workspaceId", ws))
-                .andExpect(jsonPath("$.folder").value("Classe 2/Flauto"));
+                .andExpect(jsonPath("$.folder").value("Class 2/Flute"));
     }
 
     @Test
     void renamingOrMovingAFolderTakesItsContentAlong() throws Exception {
         String ws = "moves";
-        createModel(ws, "Giulia", "Classe 3/Pianoforte");
-        createModel(ws, "Marco", "Classe 3");
-        createModel(ws, "Altro", "Classe 30");
-        createFolder(ws, "Classe 3/Vuota").andExpect(status().isCreated());
-        createFolder(ws, "Archivio").andExpect(status().isCreated());
+        createModel(ws, "Giulia", "Class 3/Piano");
+        createModel(ws, "Marco", "Class 3");
+        createModel(ws, "Other", "Class 30");
+        createFolder(ws, "Class 3/Empty").andExpect(status().isCreated());
+        createFolder(ws, "Archive").andExpect(status().isCreated());
 
-        moveFolder(ws, "Classe 3", "Terza").andExpect(status().isOk()).andExpect(jsonPath("$.path").value("Terza"));
+        moveFolder(ws, "Class 3", "Third").andExpect(status().isOk()).andExpect(jsonPath("$.path").value("Third"));
         mvc.perform(get("/api/folders").param("workspaceId", ws))
-                .andExpect(jsonPath("$", contains("Archivio", "Classe 30", "Terza", "Terza/Pianoforte", "Terza/Vuota")));
+                .andExpect(jsonPath("$", contains("Archive", "Class 30", "Third", "Third/Empty", "Third/Piano")));
         mvc.perform(get("/api/models/giulia").param("workspaceId", ws))
-                .andExpect(jsonPath("$.folder").value("Terza/Pianoforte")).andExpect(jsonPath("$.version").value(1));
-        mvc.perform(get("/api/models/marco").param("workspaceId", ws)).andExpect(jsonPath("$.folder").value("Terza"));
+                .andExpect(jsonPath("$.folder").value("Third/Piano")).andExpect(jsonPath("$.version").value(1));
+        mvc.perform(get("/api/models/marco").param("workspaceId", ws)).andExpect(jsonPath("$.folder").value("Third"));
         // A folder whose name only starts the same way is another folder.
-        mvc.perform(get("/api/models/altro").param("workspaceId", ws))
-                .andExpect(jsonPath("$.folder").value("Classe 30"));
+        mvc.perform(get("/api/models/other").param("workspaceId", ws))
+                .andExpect(jsonPath("$.folder").value("Class 30"));
 
         // Into another folder.
-        moveFolder(ws, "Terza", "Archivio/Terza").andExpect(status().isOk());
+        moveFolder(ws, "Third", "Archive/Third").andExpect(status().isOk());
         mvc.perform(get("/api/models/giulia").param("workspaceId", ws))
-                .andExpect(jsonPath("$.folder").value("Archivio/Terza/Pianoforte"));
-        mvc.perform(get("/api/folders").param("workspaceId", ws)).andExpect(jsonPath("$", not(hasItem("Terza"))))
-                .andExpect(jsonPath("$", hasItems("Archivio/Terza", "Archivio/Terza/Vuota")));
+                .andExpect(jsonPath("$.folder").value("Archive/Third/Piano"));
+        mvc.perform(get("/api/folders").param("workspaceId", ws)).andExpect(jsonPath("$", not(hasItem("Third"))))
+                .andExpect(jsonPath("$", hasItems("Archive/Third", "Archive/Third/Empty")));
 
-        moveFolder(ws, "Archivio", "Archivio/Dentro").andExpect(status().isBadRequest());
-        moveFolder(ws, "Archivio", "Classe 30").andExpect(status().isConflict());
-        moveFolder(ws, "Nessuna", "Altrove").andExpect(status().isNotFound());
-        // Archivio/Terza/Pianoforte would end up five levels deep: nothing moves.
-        moveFolder(ws, "Archivio", "a/b/Archivio").andExpect(status().isBadRequest());
+        moveFolder(ws, "Archive", "Archive/Inside").andExpect(status().isBadRequest());
+        moveFolder(ws, "Archive", "Class 30").andExpect(status().isConflict());
+        moveFolder(ws, "None", "Elsewhere").andExpect(status().isNotFound());
+        // Archive/Third/Piano would end up five levels deep: nothing moves.
+        moveFolder(ws, "Archive", "a/b/Archive").andExpect(status().isBadRequest());
         mvc.perform(get("/api/models/giulia").param("workspaceId", ws))
-                .andExpect(jsonPath("$.folder").value("Archivio/Terza/Pianoforte"));
+                .andExpect(jsonPath("$.folder").value("Archive/Third/Piano"));
     }
 
     @Test
     void aFolderWithModelsIsDeletedOnlyOnRequest() throws Exception {
         String ws = "deletes";
-        createFolder(ws, "Vuota/Dentro").andExpect(status().isCreated());
-        createModel(ws, "Dentro", "Piena/Sotto");
-        createModel(ws, "Fuori", "Altra");
+        createFolder(ws, "Empty/Inside").andExpect(status().isCreated());
+        createModel(ws, "Inside", "Full/Below");
+        createModel(ws, "Outside", "Other");
 
-        mvc.perform(delete("/api/folders").param("workspaceId", ws).param("path", "Vuota"))
+        mvc.perform(delete("/api/folders").param("workspaceId", ws).param("path", "Empty"))
                 .andExpect(status().isNoContent());
-        mvc.perform(delete("/api/folders").param("workspaceId", ws).param("path", "Vuota"))
+        mvc.perform(delete("/api/folders").param("workspaceId", ws).param("path", "Empty"))
                 .andExpect(status().isNotFound());
 
-        mvc.perform(delete("/api/folders").param("workspaceId", ws).param("path", "Piena"))
+        mvc.perform(delete("/api/folders").param("workspaceId", ws).param("path", "Full"))
                 .andExpect(status().isConflict());
-        mvc.perform(get("/api/models/dentro").param("workspaceId", ws)).andExpect(status().isOk());
-        mvc.perform(delete("/api/folders").param("workspaceId", ws).param("path", "Piena").param("recursive", "true"))
+        mvc.perform(get("/api/models/inside").param("workspaceId", ws)).andExpect(status().isOk());
+        mvc.perform(delete("/api/folders").param("workspaceId", ws).param("path", "Full").param("recursive", "true"))
                 .andExpect(status().isNoContent());
-        mvc.perform(get("/api/models/dentro").param("workspaceId", ws)).andExpect(status().isNotFound());
-        mvc.perform(get("/api/models/fuori").param("workspaceId", ws)).andExpect(status().isOk());
-        mvc.perform(get("/api/folders").param("workspaceId", ws)).andExpect(jsonPath("$", contains("Altra")));
+        mvc.perform(get("/api/models/inside").param("workspaceId", ws)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/models/outside").param("workspaceId", ws)).andExpect(status().isOk());
+        mvc.perform(get("/api/folders").param("workspaceId", ws)).andExpect(jsonPath("$", contains("Other")));
     }
 }

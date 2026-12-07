@@ -6,32 +6,32 @@ export function PipelineView({ done }: { done: boolean }) {
     </svg>
   )
   return (
-    <figure className="pipeline" aria-label="Processo dalla descrizione dell’allievo all’esercizio">
+    <figure className="pipeline" aria-label="Process from the learner’s description to the exercise">
       <ol>
         <li className="pipeline-inputs">
-          <span className="pipeline-box">Profilo dell’allievo</span>
-          <span className="pipeline-box">Intento didattico</span>
-          <span className="pipeline-box">Modello di qualità</span>
+          <span className="pipeline-box">Learner profile</span>
+          <span className="pipeline-box">Teaching intent</span>
+          <span className="pipeline-box">Quality model</span>
         </li>
         <li>{arrow}</li>
         <li>
           <span className="pipeline-box is-phase">
-            <strong>Fase 1</strong> Derivazione
+            <strong>Phase 1</strong> Derivation
           </span>
         </li>
         <li>{arrow}</li>
         <li className="pipeline-inputs">
-          <span className={`pipeline-box${done ? ' is-done' : ''}`}>Spec dell’esercizio</span>
-          <span className={`pipeline-box${done ? ' is-done' : ''}`}>Traccia di derivazione</span>
+          <span className={`pipeline-box${done ? ' is-done' : ''}`}>Exercise spec</span>
+          <span className={`pipeline-box${done ? ' is-done' : ''}`}>Derivation trace</span>
         </li>
         <li>{arrow}</li>
         <li className="pipeline-later">
           {[2, 3, 4, 5].map((phase) => (
             <span key={phase} className="pipeline-box is-phase is-stub">
-              <strong>Fase {phase}</strong>
+              <strong>Phase {phase}</strong>
             </span>
           ))}
-          <span className="hint">Generazione e controllo dell’esercizio: non ancora disponibili.</span>
+          <span className="hint">Generation and checking of the exercise: not available yet.</span>
         </li>
       </ol>
     </figure>

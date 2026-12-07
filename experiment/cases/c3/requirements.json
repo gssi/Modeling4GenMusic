@@ -15,7 +15,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Tonalità scelta dalla docente"
+        "rationale": "Key chosen by the teacher"
       }
     },
     {
@@ -31,7 +31,7 @@
           "CopyIntent"
         ],
         "kind": "Refinement",
-        "rationale": "Metro scelto dalla docente"
+        "rationale": "Meter chosen by the teacher"
       }
     },
     {
@@ -49,7 +49,7 @@
           "ApplyNeedLimits"
         ],
         "kind": "ConflictFix",
-        "rationale": "Attenzione breve: l'esercizio non supera 4 battute",
+        "rationale": "Short attention span: the exercise does not exceed 4 bars",
         "originalValue": "8",
         "newValue": "4"
       }
@@ -69,7 +69,7 @@
           "ApplyNeedLimits"
         ],
         "kind": "ConflictFix",
-        "rationale": "Velocità motoria ridotta: il tempo non supera 60 bpm",
+        "rationale": "Reduced motor speed: the tempo does not exceed 60 bpm",
         "originalValue": "90",
         "newValue": "60"
       }
@@ -87,7 +87,7 @@
           "StrengthenLearningPattern"
         ],
         "kind": "Refinement",
-        "rationale": "Il pattern '8 8' non risulta padroneggiato nel profilo: resta obbligatorio come richiesto"
+        "rationale": "The pattern '8 8' is not mastered in the profile: it remains mandatory as requested"
       },
       "pattern": "8 8",
       "minOccurrences": 1
@@ -105,7 +105,7 @@
           "RangeFromLearner"
         ],
         "kind": "Derivation",
-        "rationale": "Estensione di marco: dalla nota MIDI 60 alla 72"
+        "rationale": "Range of marco: from MIDI note 60 to 72"
       },
       "lowestMidi": 60,
       "highestMidi": 72
@@ -123,7 +123,7 @@
           "CopyQualityGoals"
         ],
         "kind": "Refinement",
-        "rationale": "Obiettivo Complessità ritmica LOW fissato dalla docente"
+        "rationale": "Goal Rhythmic complexity LOW set by the teacher"
       },
       "dimension": "RhythmicComplexity",
       "level": "LOW",
@@ -144,7 +144,7 @@
           "ApplyImplicitGoals"
         ],
         "kind": "Derivation",
-        "rationale": "La docente non indica un obiettivo per Complessità melodica: vale il livello LOW previsto dal modello di qualità"
+        "rationale": "The teacher sets no goal for Melodic complexity: the level LOW set by the quality model applies"
       },
       "dimension": "MelodicComplexity",
       "level": "LOW",

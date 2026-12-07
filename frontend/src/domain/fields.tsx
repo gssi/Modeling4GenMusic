@@ -94,7 +94,7 @@ export function NoteSelect(props: { id?: string; value: AttributeValue | undefin
   const choices = current !== undefined && !MIDI_CHOICES.includes(current) ? [current, ...MIDI_CHOICES] : MIDI_CHOICES
   return (
     <select id={props.id} aria-label={props.label} value={current ?? ''} onChange={(e) => props.onChange(Number(e.target.value))}>
-      {current === undefined && <option value="">Scegli…</option>}
+      {current === undefined && <option value="">Choose…</option>}
       {choices.map((midi) => (
         <option key={midi} value={midi}>
           {midiName(midi)} (MIDI {midi})
@@ -117,16 +117,16 @@ export function RhythmInput(props: { value: AttributeValue | undefined; label: s
           aria-label={props.label}
           aria-invalid={!parsed.ok}
           aria-describedby={`${id}-status`}
-          placeholder="es. 8. 16"
+          placeholder="e.g. 8. 16"
           value={text}
           onChange={(e) => props.onChange(e.target.value === '' ? undefined : e.target.value)}
         />
         <p id={`${id}-status`} className={parsed.ok ? 'visually-hidden' : 'field-error'}>
-          {parsed.ok ? 'Pattern valido.' : `Pattern non valido: ${parsed.error}.`}
+          {parsed.ok ? 'Valid pattern.' : `Invalid pattern: ${parsed.error}.`}
         </p>
       </div>
       {parsed.ok ? (
-        <AbcPreview abc={rhythmToAbc(parsed.tokens)} label={`Notazione del pattern ${text}`} />
+        <AbcPreview abc={rhythmToAbc(parsed.tokens)} label={`Notation of the pattern ${text}`} />
       ) : (
         <div className="abc-preview is-empty" aria-hidden="true" />
       )}

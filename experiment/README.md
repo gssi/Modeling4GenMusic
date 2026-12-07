@@ -16,6 +16,8 @@ cases/<id>/requirements.json   the requirements, read from the derived spec, wit
 cases/<id>/exercise.abc        the generated exercise
 cases/<id>/result.json         automatic checks, every attempt, seed and request sent to the model
 run.mjs                   the script that produced everything but the inputs
+demo/snapshot.json        what the static demo of the studio reads in place of the backend
+demo-snapshot.mjs         the script that records it from the cases (see “Static demo” in ../README.md)
 ```
 
 | Case | Needs in the profile | What it puts to the test |
@@ -39,12 +41,17 @@ npm run dev:experiment      # local preview
 npm run build:experiment    # static site in frontend/dist-experiment/
 ```
 
+The build is a single `index.html` with everything in it, the files of `cases/` included: the
+links under “Files of this case” hand over the copies the page carries. It asks nothing to the
+site it comes from, so it also works in a sandboxed frame.
+
 - **Expert view** (default): description of the case, requirements with their ids, the score with
   playback, the files to download. Nothing is collected: answers go in a separate questionnaire
   and cite the ids (`C3-R2`).
 - **Researcher view** (add `?view=full` to the address, before the `#`): the automatic checks, all
   the attempts, the request sent to the model and the rule behind each
-  requirement. The expert view has no link to it, but the files it reads are public.
+  requirement. The expert view has no link to it, but what it shows is in the page for whoever
+  reads its source.
 
 The workflow `.github/workflows/pages.yml` publishes the site on GitHub Pages at every push to
 `main` that touches it. Playback downloads the instrument sounds from the Internet.
@@ -85,4 +92,4 @@ The backend runs on a workspace of its own, so the models of `workspace/` are no
 - The enlargement of the staff is applied by the page that shows the score, not by the generator.
 - An exercise is a single melodic line: requirements about one hand are checked on all the notes.
 - A requirement marked as a preference is a quality goal, or a pattern the learner already masters.
-- The title printed on the scores (“Esercizio”) is the one the generator writes.
+- The title printed on the scores (“Exercise”) is the one the generator writes.

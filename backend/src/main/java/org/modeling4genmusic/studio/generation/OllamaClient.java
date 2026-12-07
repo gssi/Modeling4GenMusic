@@ -23,7 +23,7 @@ public class OllamaClient {
 
     private final OllamaProperties properties;
     private final ObjectMapper json;
-    private static final String TOKEN_REFUSED = "Il server di Ollama rifiuta il token: controlla «studio.ollama.token»";
+    private static final String TOKEN_REFUSED = "The Ollama server refuses the token: check “studio.ollama.token”";
 
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
 
@@ -59,7 +59,7 @@ public class OllamaClient {
                 return ExerciseGenerator.Availability.missing(model, TOKEN_REFUSED);
             }
             if (response.statusCode() != 200) {
-                return ExerciseGenerator.Availability.missing(model, "Ollama risponde con un errore (" + response.statusCode() + ")");
+                return ExerciseGenerator.Availability.missing(model, "Ollama answers with an error (" + response.statusCode() + ")");
             }
             for (JsonNode entry : json.readTree(response.body()).path("models")) {
                 if (model.equals(entry.path("name").asText()) || model.equals(entry.path("model").asText())) {
@@ -67,14 +67,14 @@ public class OllamaClient {
                 }
             }
             return ExerciseGenerator.Availability.missing(model,
-                    "Il modello non è ancora stato scaricato. Con Docker il download parte da solo al primo "
-                            + "avvio e richiede alcuni minuti: attendi e ricarica la pagina. Con un Ollama "
-                            + "installato a mano esegui «ollama pull " + model + "»");
+                    "The model has not been downloaded yet. With Docker the download starts by itself at the first "
+                            + "start and takes a few minutes: wait and reload the page. With a manually "
+                            + "installed Ollama run “ollama pull " + model + "”");
         } catch (IOException | IllegalArgumentException e) {
             return ExerciseGenerator.Availability.missing(model, unreachable());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            return ExerciseGenerator.Availability.missing(model, "Richiesta a Ollama interrotta");
+            return ExerciseGenerator.Availability.missing(model, "Request to Ollama interrupted");
         }
     }
 
@@ -123,10 +123,10 @@ public class OllamaClient {
     /** What to do when the server does not answer: start it here, or look at the machine that runs it. */
     private String unreachable() {
         return isRemote(host())
-                ? "Il server remoto di Ollama (" + host() + ") non risponde: controlla che sia acceso e che"
-                        + " l'indirizzo in «studio.ollama.base-url» sia quello giusto"
-                : "Ollama non risponde su " + properties.baseUrl() + ": avvialo con «ollama serve», oppure con"
-                        + " «docker compose up» se usi Docker";
+                ? "The remote Ollama server (" + host() + ") does not answer: check that it is running and that"
+                        + " the address in “studio.ollama.base-url” is the right one"
+                : "Ollama does not answer at " + properties.baseUrl() + ": start it with “ollama serve”, or with"
+                        + " “docker compose up” if you use Docker";
     }
 
     /**
@@ -159,16 +159,16 @@ public class OllamaClient {
             }
             JsonNode answer = json.readTree(response.body());
             if (response.statusCode() != 200) {
-                throw unavailable("Ollama non ha generato l'esercizio: " + answer.path("error").asText("errore " + response.statusCode()));
+                throw unavailable("Ollama did not generate the exercise: " + answer.path("error").asText("error " + response.statusCode()));
             }
             return answer.path("response").asText("");
         } catch (java.net.http.HttpTimeoutException e) {
-            throw unavailable("Ollama non ha risposto entro " + properties.timeout().toSeconds() + " secondi");
+            throw unavailable("Ollama did not answer within " + properties.timeout().toSeconds() + " seconds");
         } catch (IOException | IllegalArgumentException e) {
             throw unavailable(unreachable());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw unavailable("Richiesta a Ollama interrotta");
+            throw unavailable("Request to Ollama interrupted");
         }
     }
 
@@ -204,17 +204,17 @@ public class OllamaClient {
             }
             JsonNode answer = json.readTree(response.body());
             if (response.statusCode() != 200) {
-                throw unavailable("Ollama non ha risposto alla richiesta: "
-                        + answer.path("error").asText("errore " + response.statusCode()));
+                throw unavailable("Ollama did not answer the request: "
+                        + answer.path("error").asText("error " + response.statusCode()));
             }
             return answer.path("message").path("content").asText("");
         } catch (java.net.http.HttpTimeoutException e) {
-            throw unavailable("Ollama non ha risposto entro " + timeout.toSeconds() + " secondi");
+            throw unavailable("Ollama did not answer within " + timeout.toSeconds() + " seconds");
         } catch (IOException | IllegalArgumentException e) {
             throw unavailable(unreachable());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw unavailable("Richiesta a Ollama interrotta");
+            throw unavailable("Request to Ollama interrupted");
         }
     }
 

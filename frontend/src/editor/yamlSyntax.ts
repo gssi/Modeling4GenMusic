@@ -107,14 +107,14 @@ function report(reading: Reading, node: Node | null | undefined, reason: string)
   reading.problems.push({ line: at.line, column: at.col, reason })
 }
 
-const list = (names: string[]) => names.map((n) => `«${n}»`).join(', ')
+const list = (names: string[]) => names.map((n) => `“${n}”`).join(', ')
 
 /** The text of a scalar as it was written, so that `key: 5` can be read as the string "5". */
 const written = (node: Scalar): string => (typeof node.value === 'string' ? node.value : (node.source ?? String(node.value)))
 
 function readAttribute(reading: Reading, descriptor: AttributeDescriptor, node: Node): AttributeValue | undefined {
   if (!isScalar(node)) {
-    report(reading, node, `«${descriptor.name}» è un attributo: vuole un solo valore, non una lista o una mappa.`)
+    report(reading, node, `“${descriptor.name}” is an attribute: it takes a single value, not a list or a map.`)
     return undefined
   }
   const value = node.value
@@ -124,20 +124,20 @@ function readAttribute(reading: Reading, descriptor: AttributeDescriptor, node: 
       return written(node)
     case 'int':
       if (typeof value === 'number' && Number.isInteger(value)) return value
-      report(reading, node, `«${descriptor.name}» vuole un numero intero.`)
+      report(reading, node, `“${descriptor.name}” takes a whole number.`)
       return undefined
     case 'double':
       if (typeof value === 'number' && Number.isFinite(value)) return value
-      report(reading, node, `«${descriptor.name}» vuole un numero.`)
+      report(reading, node, `“${descriptor.name}” takes a number.`)
       return undefined
     case 'boolean':
       if (typeof value === 'boolean') return value
-      report(reading, node, `«${descriptor.name}» vuole true oppure false.`)
+      report(reading, node, `“${descriptor.name}” takes true or false.`)
       return undefined
     case 'enum': {
       const literal = written(node)
       if (!descriptor.literals?.length || descriptor.literals.includes(literal)) return literal
-      report(reading, node, `«${literal}» non è un valore di «${descriptor.name}». Valori ammessi: ${descriptor.literals.join(', ')}.`)
+      report(reading, node, `“${literal}” is not a value of “${descriptor.name}”. Allowed values: ${descriptor.literals.join(', ')}.`)
       return undefined
     }
   }
@@ -154,7 +154,7 @@ function readRef(reading: Reading, node: Node): Ref | undefined {
     const model = text.slice(0, hash)
     const id = text.slice(hash + 1)
     if (model && id) return { model, id }
-    report(reading, node, 'Un riferimento a un altro modello si scrive «modello#id».')
+    report(reading, node, 'A reference to another model is written “model#id”.')
     return undefined
   }
   if (isMap(node)) {
@@ -166,7 +166,7 @@ function readRef(reading: Reading, node: Node): Ref | undefined {
       return { id: written(id) }
     }
   }
-  report(reading, node, 'Un riferimento è l’id dell’elemento, oppure «modello#id» se sta in un altro modello.')
+  report(reading, node, 'A reference is the id of the element, or “model#id” if it is in another model.')
   return undefined
 }
 
@@ -176,7 +176,7 @@ function readFeature(reading: Reading, object: ModelObject, descriptor: Referenc
   if (isScalar(node) && (node.value === null || node.value === undefined)) return
   const entries = items(node)
   if (descriptor.upper > 0 && entries.length > descriptor.upper) {
-    report(reading, node, `«${descriptor.name}» ammette al massimo ${descriptor.upper === 1 ? 'un elemento' : `${descriptor.upper} elementi`}.`)
+    report(reading, node, `“${descriptor.name}” allows at most ${descriptor.upper === 1 ? 'one element' : `${descriptor.upper} elements`}.`)
     return
   }
   if (descriptor.containment) {
@@ -184,7 +184,7 @@ function readFeature(reading: Reading, object: ModelObject, descriptor: Referenc
     for (const entry of entries) {
       const child = isMap(entry) ? readObject(reading, entry, descriptor.target) : undefined
       if (child) children.push(child)
-      else if (!isMap(entry)) report(reading, entry, `«${descriptor.name}» contiene elementi: ognuno è una mappa con le sue chiavi.`)
+      else if (!isMap(entry)) report(reading, entry, `“${descriptor.name}” contains elements: each one is a map with its keys.`)
     }
     if (children.length) object.contents[descriptor.name] = children
   } else {
@@ -204,26 +204,26 @@ function resolveClass(reading: Reading, node: YAMLMap, expected: TypeRef | null)
   const classNode = node.get(CLASS, true)
   if (!classNode || (isScalar(classNode) && classNode.value === null)) {
     if (possible.length === 1) return possible[0]
-    report(reading, node, possible.length ? `Manca «class». Qui può stare: ${list(names)}.` : 'Manca «class».')
+    report(reading, node, possible.length ? `“class” is missing. Allowed here: ${list(names)}.` : '“class” is missing.')
     return undefined
   }
   if (!isScalar(classNode)) {
-    report(reading, classNode, '«class» è il nome di una classe del metamodello.')
+    report(reading, classNode, '“class” is the name of a class of the metamodel.')
     return undefined
   }
   const name = written(classNode)
   const descriptor = findClass(metamodels, { metamodel: nsURI, name })
   if (!descriptor) {
     const known = concreteClasses(metamodels[nsURI] ?? { nsURI, prefix: '', name: '', classes: [], enums: [] }).map((c) => c.name)
-    report(reading, classNode, `La classe «${name}» non esiste nel metamodello. ${expected && names.length ? `Qui può stare: ${list(names)}.` : `Classi: ${list(known)}.`}`)
+    report(reading, classNode, `The class “${name}” does not exist in the metamodel. ${expected && names.length ? `Allowed here: ${list(names)}.` : `Classes: ${list(known)}.`}`)
     return undefined
   }
   if (descriptor.abstract) {
-    report(reading, classNode, `«${name}» è una classe astratta. ${names.length ? `Qui può stare: ${list(names)}.` : ''}`.trim())
+    report(reading, classNode, `“${name}” is an abstract class. ${names.length ? `Allowed here: ${list(names)}.` : ''}`.trim())
     return undefined
   }
   if (expected && !conformsTo(metamodels, { metamodel: nsURI, name }, expected)) {
-    report(reading, classNode, `Qui non può stare un elemento «${name}». ${names.length ? `Può stare: ${list(names)}.` : ''}`.trim())
+    report(reading, classNode, `A “${name}” element is not allowed here. ${names.length ? `Allowed: ${list(names)}.` : ''}`.trim())
     return undefined
   }
   return descriptor
@@ -240,7 +240,7 @@ function readObject(reading: Reading, node: YAMLMap, expected: TypeRef | null): 
     const key = pair.key as Node
     const value = pair.value as Node | null
     if (!isScalar(key)) {
-      report(reading, key, 'Le chiavi sono nomi di attributi e riferimenti.')
+      report(reading, key, 'Keys are names of attributes and references.')
       continue
     }
     const name = written(key)
@@ -249,16 +249,16 @@ function readObject(reading: Reading, node: YAMLMap, expected: TypeRef | null): 
       if (isScalar(value) && value.value !== null && value.value !== undefined && written(value).trim()) {
         const id = written(value).trim()
         if (/\s/.test(id)) {
-          report(reading, value, 'Un id non può contenere spazi.')
+          report(reading, value, 'An id cannot contain spaces.')
         } else if (reading.ids.has(id)) {
-          report(reading, value, `L’id «${id}» è già usato da un altro elemento.`)
+          report(reading, value, `The id “${id}” is already used by another element.`)
         } else {
           object.id = id
           reading.ids.set(id, value)
           named = true
         }
       } else if (value && !isScalar(value)) {
-        report(reading, value, '«id» è un nome senza spazi.')
+        report(reading, value, '“id” is a name without spaces.')
       }
       continue
     }
@@ -266,7 +266,7 @@ function readObject(reading: Reading, node: YAMLMap, expected: TypeRef | null): 
     const feature = descriptor.references.find((r) => r.name === name)
     if (attribute && value) {
       if (attribute.upper !== 1) {
-        report(reading, key, `«${name}» ha più valori: non si può scrivere in questa vista.`)
+        report(reading, key, `“${name}” has several values: it cannot be written in this view.`)
         continue
       }
       const read = readAttribute(reading, attribute, value)
@@ -275,7 +275,7 @@ function readObject(reading: Reading, node: YAMLMap, expected: TypeRef | null): 
       readFeature(reading, object, feature, value)
     } else if (!attribute && !feature) {
       const allowed = [...descriptor.attributes.map((a) => a.name), ...descriptor.references.map((r) => r.name)]
-      report(reading, key, `«${name}» non è una chiave di «${descriptor.name}». Chiavi ammesse: ${list([CLASS, ID, ...allowed])}.`)
+      report(reading, key, `“${name}” is not a key of “${descriptor.name}”. Allowed keys: ${list([CLASS, ID, ...allowed])}.`)
     }
   }
   if (!named) reading.unnamed.push(object)
@@ -286,7 +286,7 @@ function readDocument(document: Document, counter: LineCounter, metamodels: Meta
   const reading: Reading = { metamodels, nsURI, counter, problems: [], unnamed: [], lines: new Map(), ids: new Map(), localRefs: [] }
   for (const error of document.errors) {
     const at = counter.linePos(error.pos[0])
-    reading.problems.push({ line: at.line, column: at.col, reason: `YAML non valido: ${error.message}` })
+    reading.problems.push({ line: at.line, column: at.col, reason: `Invalid YAML: ${error.message}` })
   }
   if (reading.problems.length) return { ok: false, problems: reading.problems }
 
@@ -296,11 +296,11 @@ function readDocument(document: Document, counter: LineCounter, metamodels: Meta
     for (const entry of items(content)) {
       const root = isMap(entry) ? readObject(reading, entry, null) : undefined
       if (root) roots.push(root)
-      else if (!isMap(entry)) report(reading, entry, 'Un elemento è una mappa: «class», «id» e poi le sue chiavi.')
+      else if (!isMap(entry)) report(reading, entry, 'An element is a map: “class”, “id” and then its keys.')
     }
   }
   for (const { id, node } of reading.localRefs) {
-    if (!reading.ids.has(id)) report(reading, node, `Nel modello non c’è un elemento con id «${id}». Per un altro modello scrivi «modello#id».`)
+    if (!reading.ids.has(id)) report(reading, node, `The model has no element with id “${id}”. For another model write “model#id”.`)
   }
   if (reading.problems.length) return { ok: false, problems: reading.problems.sort((a, b) => a.line - b.line || a.column - b.column) }
 
@@ -342,7 +342,7 @@ export function fromYaml(text: string, metamodels: Metamodels, nsURI: string, pr
   if (!documents.length) return { ok: true, roots: [], lines: {} }
   if (documents.length > 1) {
     const at = counter.linePos(documents[1].range?.[0] ?? 0)
-    return { ok: false, problems: [{ line: at.line, column: at.col, reason: 'Il testo di un modello è un solo documento: togli il separatore «---».' }] }
+    return { ok: false, problems: [{ line: at.line, column: at.col, reason: 'The text of a model is a single document: remove the “---” separator.' }] }
   }
   return readDocument(documents[0], counter, metamodels, nsURI, previous)
 }
@@ -375,26 +375,26 @@ export function fromYamlFile(text: string, metamodels: Metamodels): FileResult {
     const at = counter.linePos(offset)
     return { ok: false, problems: [{ line: at.line, column: at.col, reason }] }
   }
-  if (!documents.length) return fail('Il file è vuoto.')
-  if (documents.length > 2) return fail('Il file ha più di due documenti: ci si aspetta l’intestazione e il modello.', documents[2].range?.[0] ?? 0)
+  if (!documents.length) return fail('The file is empty.')
+  if (documents.length > 2) return fail('The file has more than two documents: the header and the model are expected.', documents[2].range?.[0] ?? 0)
 
   let header: { metamodel?: unknown; name?: unknown; role?: unknown } = {}
   const body = documents[documents.length - 1]
   if (documents.length === 2) {
     const first = documents[0]
-    if (first.errors.length) return fail(`YAML non valido: ${first.errors[0].message}`, first.errors[0].pos[0])
-    if (!isMap(first.contents)) return fail('L’intestazione del file è una mappa con «metamodel», «name» e «role».')
+    if (first.errors.length) return fail(`Invalid YAML: ${first.errors[0].message}`, first.errors[0].pos[0])
+    if (!isMap(first.contents)) return fail('The header of the file is a map with “metamodel”, “name” and “role”.')
     header = first.toJS() as typeof header
   }
 
   let metamodel = typeof header.metamodel === 'string' ? header.metamodel : undefined
-  if (metamodel && !metamodels[metamodel]) return fail(`Il metamodello «${metamodel}» non è tra quelli caricati.`)
+  if (metamodel && !metamodels[metamodel]) return fail(`The metamodel “${metamodel}” is not among the loaded ones.`)
   if (!metamodel) {
-    if (body.errors.length) return fail(`YAML non valido: ${body.errors[0].message}`, body.errors[0].pos[0])
+    if (body.errors.length) return fail(`Invalid YAML: ${body.errors[0].message}`, body.errors[0].pos[0])
     const found = metamodelsOf(body, metamodels)
     if (found.length !== 1) {
       return fail(
-        'Non so a quale metamodello appartiene il file: aggiungi in testa un documento con «metamodel: …», seguito da «---».',
+        'Cannot tell which metamodel the file belongs to: add a document with “metamodel: …” at the top, followed by “---”.',
         body.range?.[0] ?? 0,
       )
     }

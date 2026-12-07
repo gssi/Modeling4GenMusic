@@ -66,8 +66,8 @@ public class GenerationService {
         ExerciseGenerator generator = generator(generatorId);
         EObject spec = root(store.load(workspaceId, specModelId));
         if (spec == null || !SPEC_CLASS.equals(spec.eClass().getName())) {
-            throw ApiException.badRequest("Il modello «" + store.meta(workspaceId, specModelId).name()
-                    + "» non contiene una specifica di esercizio");
+            throw ApiException.badRequest("The model “" + store.meta(workspaceId, specModelId).name()
+                    + "” does not contain an exercise specification");
         }
         EObject quality = qualityModelId == null || qualityModelId.isBlank() ? null
                 : root(store.load(workspaceId, qualityModelId));
@@ -127,7 +127,7 @@ public class GenerationService {
     private ExerciseGenerator generator(String id) {
         String wanted = id == null || id.isBlank() ? properties.defaultGenerator() : id.strip();
         return generators.stream().filter(g -> g.id().equals(wanted)).findFirst()
-                .orElseThrow(() -> ApiException.badRequest("Generatore sconosciuto: " + wanted));
+                .orElseThrow(() -> ApiException.badRequest("Unknown generator: " + wanted));
     }
 
     private static EObject root(XMLResource resource) {

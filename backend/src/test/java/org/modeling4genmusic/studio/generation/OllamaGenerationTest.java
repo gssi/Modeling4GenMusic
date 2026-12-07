@@ -140,7 +140,7 @@ class OllamaGenerationTest {
                 // the quality goals, in the words the quality model gives for their level
                 .contains("Mix quarter notes with eighth notes.").contains("Move mostly by step.")
                 // the header is written for the model, which only continues with the notes
-                .endsWith(" </s> Assistant: X:1\nT:Esercizio\nL:1/8\nQ:1/4=72\nM:4/4\nK:G\n");
+                .endsWith(" </s> Assistant: X:1\nT:Exercise\nL:1/8\nQ:1/4=72\nM:4/4\nK:G\n");
     }
 
     @Test
@@ -179,7 +179,7 @@ class OllamaGenerationTest {
                 .andExpect(jsonPath("$.abc", containsString("K:G\nG2 B2 d2 B2 | c>B A2 G2 B2 |")))
                 .andExpect(jsonPath("$.abc", containsString("| A2 B>A G2 F2 | G8 |]")))
                 .andExpect(jsonPath("$.abc", not(containsString("G8 | G8"))))
-                .andExpect(jsonPath("$.report.checks[0].message").value("Le battute sono 8, come richiesto"));
+                .andExpect(jsonPath("$.report.checks[0].message").value("The exercise has 8 bars, as requested"));
     }
 
     @Test

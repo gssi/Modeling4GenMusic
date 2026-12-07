@@ -11,7 +11,7 @@ const MAX_FOLDER_NAME = 60
 function PlaceSelect({ id, value, folders, onChange }: { id: string; value: string; folders: string[]; onChange: (path: string) => void }) {
   return (
     <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">Nessun progetto</option>
+      <option value="">No project</option>
       {folders.map((path) => (
         <option key={path} value={path}>
           {folderLabel(path)}
@@ -46,21 +46,21 @@ export function CreateModelDialog({ summaries, folders, folder: initialFolder, o
   }
   return (
     <Dialog
-      title="Nuovo modello"
+      title="New model"
       onClose={onClose}
       actions={
         <>
           <button type="button" onClick={onClose}>
-            Annulla
+            Cancel
           </button>
           <button type="button" className="primary" onClick={submit} disabled={!ready}>
-            Crea
+            Create
           </button>
         </>
       }
     >
       <div className="field">
-        <label htmlFor="new-model-kind">Metamodello</label>
+        <label htmlFor="new-model-kind">Metamodel</label>
         <select id="new-model-kind" value={nsURI} onChange={(e) => setNsURI(e.target.value)}>
           {summaries.map((s) => (
             <option key={s.nsURI} value={s.nsURI}>
@@ -71,7 +71,7 @@ export function CreateModelDialog({ summaries, folders, folder: initialFolder, o
       </div>
       {roles && (
         <div className="field">
-          <label htmlFor="new-model-role">Tipo</label>
+          <label htmlFor="new-model-role">Type</label>
           <select id="new-model-role" value={chosenRole} onChange={(e) => setRole(e.target.value)}>
             {roles.map((r) => (
               <option key={r.value} value={r.value}>
@@ -82,7 +82,7 @@ export function CreateModelDialog({ summaries, folders, folder: initialFolder, o
         </div>
       )}
       <div className="field">
-        <label htmlFor="new-model-name">Nome</label>
+        <label htmlFor="new-model-name">Name</label>
         <input
           id="new-model-name"
           type="text"
@@ -95,7 +95,7 @@ export function CreateModelDialog({ summaries, folders, folder: initialFolder, o
         />
       </div>
       <div className="field">
-        <label htmlFor="new-model-folder">Posizione</label>
+        <label htmlFor="new-model-folder">Location</label>
         <PlaceSelect id="new-model-folder" value={folder} folders={folders} onChange={setFolder} />
       </div>
     </Dialog>
@@ -115,13 +115,13 @@ export function CreateFolderDialog({ parent, taken, onCreated, onClose }: Create
   const [name, setName] = useState('')
   const trimmed = name.trim()
   const problem = trimmed.includes('/')
-    ? 'Il nome non può contenere «/».'
+    ? 'The name cannot contain “/”.'
     : trimmed.length > MAX_FOLDER_NAME
-      ? `Il nome può avere al massimo ${MAX_FOLDER_NAME} caratteri.`
+      ? `The name can be at most ${MAX_FOLDER_NAME} characters long.`
       : taken.includes(trimmed)
         ? parent
-          ? 'Qui c’è già una cartella con questo nome.'
-          : 'C’è già un progetto con questo nome.'
+          ? 'There is already a folder with this name here.'
+          : 'There is already a project with this name.'
         : null
   const ready = !!trimmed && !problem
   const submit = () => {
@@ -135,21 +135,21 @@ export function CreateFolderDialog({ parent, taken, onCreated, onClose }: Create
   }
   return (
     <Dialog
-      title={parent ? 'Nuova cartella' : 'Nuovo progetto'}
+      title={parent ? 'New folder' : 'New project'}
       onClose={onClose}
       actions={
         <>
           <button type="button" onClick={onClose}>
-            Annulla
+            Cancel
           </button>
           <button type="button" className="primary" onClick={submit} disabled={!ready}>
-            Crea
+            Create
           </button>
         </>
       }
     >
       <div className="field">
-        <label htmlFor="new-folder-name">Nome</label>
+        <label htmlFor="new-folder-name">Name</label>
         <input
           id="new-folder-name"
           type="text"
@@ -163,7 +163,7 @@ export function CreateFolderDialog({ parent, taken, onCreated, onClose }: Create
           }}
         />
         <p id="new-folder-hint" className="hint">
-          {problem ?? (parent ? `Dentro «${folderLabel(parent)}».` : 'Un progetto raccoglie i modelli che vanno insieme; al suo interno puoi creare cartelle.')}
+          {problem ?? (parent ? `Inside “${folderLabel(parent)}”.` : 'A project gathers the models that belong together; you can create folders inside it.')}
         </p>
       </div>
     </Dialog>
@@ -171,7 +171,7 @@ export function CreateFolderDialog({ parent, taken, onCreated, onClose }: Create
 }
 
 interface MoveProps {
-  /** What is moved, as the title says it: «il modello «Scala»». */
+  /** What is moved, as the title says it: “the model “Scale””. */
   what: string
   /** The folders it can go in, in the order of the tree; '' is the top of the workspace. */
   destinations: string[]
@@ -187,12 +187,12 @@ export function MoveDialog({ what, destinations, top, onMove, onClose }: MovePro
   const possible = destinations.length > 0
   return (
     <Dialog
-      title={`Spostare ${what}`}
+      title={`Move ${what}`}
       onClose={onClose}
       actions={
         <>
           <button type="button" onClick={onClose}>
-            Annulla
+            Cancel
           </button>
           <button
             type="button"
@@ -203,14 +203,14 @@ export function MoveDialog({ what, destinations, top, onMove, onClose }: MovePro
               onClose()
             }}
           >
-            Sposta
+            Move
           </button>
         </>
       }
     >
       {possible ? (
         <div className="field">
-          <label htmlFor="move-target">Destinazione</label>
+          <label htmlFor="move-target">Destination</label>
           <select id="move-target" autoFocus value={target} onChange={(e) => setTarget(e.target.value)}>
             {destinations.map((path) => (
               <option key={path} value={path}>
@@ -220,7 +220,7 @@ export function MoveDialog({ what, destinations, top, onMove, onClose }: MovePro
           </select>
         </div>
       ) : (
-        <p>Non c’è un’altra cartella che possa accoglierlo.</p>
+        <p>There is no other folder that can take it.</p>
       )}
     </Dialog>
   )
@@ -229,12 +229,12 @@ export function MoveDialog({ what, destinations, top, onMove, onClose }: MovePro
 export function DeleteModelDialog({ model, onClose }: { model: ModelHeader; onClose: () => void }) {
   return (
     <Dialog
-      title={`Eliminare «${model.name}»?`}
+      title={`Delete “${model.name}”?`}
       onClose={onClose}
       actions={
         <>
           <button type="button" onClick={onClose}>
-            Annulla
+            Cancel
           </button>
           <button
             type="button"
@@ -244,27 +244,27 @@ export function DeleteModelDialog({ model, onClose }: { model: ModelHeader; onCl
               onClose()
             }}
           >
-            Elimina
+            Delete
           </button>
         </>
       }
     >
-      <p>Il modello viene rimosso dal workspace insieme alla disposizione del suo diagramma. I modelli che lo citano mostreranno un riferimento non trovato.</p>
+      <p>The model is removed from the workspace together with the layout of its diagram. The models that refer to it will show a reference not found.</p>
     </Dialog>
   )
 }
 
 export function DeleteFolderDialog({ node, onDeleted, onClose }: { node: FolderNode; onDeleted: (path: string) => void; onClose: () => void }) {
   const count = countModels(node)
-  const what = node.path.includes('/') ? 'la cartella' : 'il progetto'
+  const what = node.path.includes('/') ? 'the folder' : 'the project'
   return (
     <Dialog
-      title={`Eliminare ${what} «${node.name}»?`}
+      title={`Delete ${what} “${node.name}”?`}
       onClose={onClose}
       actions={
         <>
           <button type="button" onClick={onClose}>
-            Annulla
+            Cancel
           </button>
           <button
             type="button"
@@ -277,18 +277,18 @@ export function DeleteFolderDialog({ node, onDeleted, onClose }: { node: FolderN
               onClose()
             }}
           >
-            {count > 0 ? `Elimina con ${count === 1 ? 'il modello' : `i ${count} modelli`}` : 'Elimina'}
+            {count > 0 ? `Delete with ${count === 1 ? 'the model' : `the ${count} models`}` : 'Delete'}
           </button>
         </>
       }
     >
       {count > 0 ? (
         <p>
-          {count === 1 ? 'Contiene un modello, che viene eliminato' : `Contiene ${count} modelli, che vengono eliminati`} dal workspace insieme
-          alle cartelle al suo interno. I modelli che li citano mostreranno un riferimento non trovato.
+          {count === 1 ? 'It contains one model, which is deleted' : `It contains ${count} models, which are deleted`} from the workspace
+          together with the folders inside it. The models that refer to them will show a reference not found.
         </p>
       ) : (
-        <p>Non contiene modelli{node.children.length > 0 ? ': vengono eliminate anche le cartelle al suo interno' : ''}.</p>
+        <p>It contains no models{node.children.length > 0 ? ': the folders inside it are deleted too' : ''}.</p>
       )}
     </Dialog>
   )

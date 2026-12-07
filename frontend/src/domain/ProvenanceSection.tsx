@@ -6,8 +6,8 @@ export function ProvenanceSection({ links }: { links: LinkInfo[] }) {
   const showSource = useStudio((s) => s.showSource)
   return (
     <>
-      <h3>Provenienza</h3>
-      {links.length === 0 && <p className="hint">Nessun collegamento spiega questo elemento.</p>}
+      <h3>Provenance</h3>
+      {links.length === 0 && <p className="hint">No link explains this element.</p>}
       {links.map((link) => (
         <div key={link.id} className={`provenance-link is-${link.kind.toLowerCase()}`}>
           <p className="provenance-kind">
@@ -17,11 +17,11 @@ export function ProvenanceSection({ links }: { links: LinkInfo[] }) {
           <p>{link.rationale}</p>
           {link.kind === 'ConflictFix' && (
             <p>
-              Valore {link.originalValue} portato a {link.newValue}
+              Value {link.originalValue} changed to {link.newValue}
               {link.critique && ` (${link.critique})`}.
             </p>
           )}
-          <p className="hint">Regola {link.rule}</p>
+          <p className="hint">Rule {link.rule}</p>
           <ul className="ref-list">
             {link.sources.map((source) => (
               <li key={`${source.model}#${source.id}#${source.feature ?? ''}`}>
@@ -29,7 +29,7 @@ export function ProvenanceSection({ links }: { links: LinkInfo[] }) {
                   type="button"
                   className="link"
                   onClick={() => source.model && void showSource(source.model, source.id)}
-                  title="Mostra la sorgente accanto"
+                  title="Show the source alongside"
                 >
                   {source.id}
                   {source.feature && `.${source.feature}`}

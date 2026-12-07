@@ -31,7 +31,7 @@ describe('rhythm patterns', () => {
   it('names the offending token', () => {
     expect(parseRhythm('8 x 16')).toEqual({ ok: false, error: expect.stringContaining("'x'") })
     expect(parseRhythm('8. 32')).toEqual({ ok: false, error: expect.stringContaining("'32'") })
-    expect(parseRhythm(' ')).toEqual({ ok: false, error: expect.stringContaining('vuoto') })
+    expect(parseRhythm(' ')).toEqual({ ok: false, error: expect.stringContaining('empty') })
   })
 
   it('parses tokens and lengths', () => {
@@ -66,8 +66,8 @@ describe('quality bands', () => {
   })
 
   it('reports overlaps, gaps and reversed bounds', () => {
-    expect(bandIssues([band('LOW', 0, 0.4), band('MEDIUM', 0.3, 0.6), band('HIGH', 0.6, 1)])[0]).toContain('si sovrappongono')
-    expect(bandIssues([band('LOW', 0, 0.2), band('MEDIUM', 0.3, 0.6), band('HIGH', 0.6, 1)])[0]).toContain('da 0.2 a 0.3')
+    expect(bandIssues([band('LOW', 0, 0.4), band('MEDIUM', 0.3, 0.6), band('HIGH', 0.6, 1)])[0]).toContain('overlap')
+    expect(bandIssues([band('LOW', 0, 0.2), band('MEDIUM', 0.3, 0.6), band('HIGH', 0.6, 1)])[0]).toContain('from 0.2 to 0.3')
     expect(bandIssues([band('LOW', 0.1, 0.5), band('HIGH', 0.5, 0.9)])).toHaveLength(2)
     expect(bandIssues([band('LOW', 0.5, 0.2)])).toHaveLength(2)
     expect(bandIssues([])).toHaveLength(1)
@@ -76,9 +76,9 @@ describe('quality bands', () => {
 
 describe('note names', () => {
   it('names MIDI numbers', () => {
-    expect(midiName(60)).toBe('Do4')
-    expect(midiName(79)).toBe('Sol5')
-    expect(midiName(36)).toBe('Do2')
+    expect(midiName(60)).toBe('C4')
+    expect(midiName(79)).toBe('G5')
+    expect(midiName(36)).toBe('C2')
   })
 })
 
@@ -149,8 +149,8 @@ describe('interval patterns', () => {
 
   it('names the offending step', () => {
     expect(parseIntervals('+3 12')).toEqual({ ok: false, error: expect.stringContaining("'12'") })
-    expect(parseIntervals('+25')).toEqual({ ok: false, error: expect.stringContaining('troppo ampio') })
-    expect(parseIntervals(null)).toEqual({ ok: false, error: expect.stringContaining('vuoto') })
+    expect(parseIntervals('+25')).toEqual({ ok: false, error: expect.stringContaining('too wide') })
+    expect(parseIntervals(null)).toEqual({ ok: false, error: expect.stringContaining('empty') })
   })
 
   it('reads steps and the widest leap', () => {
@@ -163,10 +163,10 @@ describe('interval patterns', () => {
   })
 
   it('names intervals', () => {
-    expect(intervalName(9)).toBe('sesta maggiore')
-    expect(intervalName(-12)).toBe('ottava')
-    expect(intervalName(16)).toBe('decima maggiore')
-    expect(intervalName(20)).toBe('20 semitoni')
+    expect(intervalName(9)).toBe('major sixth')
+    expect(intervalName(-12)).toBe('octave')
+    expect(intervalName(16)).toBe('major tenth')
+    expect(intervalName(20)).toBe('20 semitones')
   })
 })
 
@@ -181,16 +181,16 @@ describe('needs typed by a catalog', () => {
       {
         id: 'needs',
         eClass: 'NeedCatalog',
-        attributes: { name: 'Bisogni di base' },
+        attributes: { name: 'Basic needs' },
         contents: {
           types: [
             {
               id: 'HandSpanLimit',
               eClass: 'NeedType',
-              attributes: { name: 'HandSpanLimit', label: 'Limite di apertura della mano', description: 'Quanto si apre la mano.' },
+              attributes: { name: 'HandSpanLimit', label: 'Hand span limit', description: 'How far the hand opens.' },
               contents: {
                 parameters: [
-                  leaf('HandSpanLimit_hand', 'ParameterDef', { name: 'hand', label: 'Mano', kind: 'HAND', defaultValue: 'RIGHT' }),
+                  leaf('HandSpanLimit_hand', 'ParameterDef', { name: 'hand', label: 'Hand', kind: 'HAND', defaultValue: 'RIGHT' }),
                   leaf('HandSpanLimit_max', 'ParameterDef', { name: 'maxStretchSemitones', kind: 'INTERVAL', min: 2, max: 24, defaultValue: '12' }),
                   leaf('HandSpanLimit_cm', 'ParameterDef', { name: 'handSpanCm', kind: 'DECIMAL', required: false, min: 1 }),
                   // the first literal of an enum is not written in the model
@@ -210,8 +210,8 @@ describe('needs typed by a catalog', () => {
   const [hand, stretch, cm, count] = type.parameters
 
   it('reads the types and their parameters', () => {
-    expect(catalog).toMatchObject({ model: 'default.needs', id: 'needs', name: 'Bisogni di base' })
-    expect(type).toMatchObject({ id: 'HandSpanLimit', label: 'Limite di apertura della mano', description: 'Quanto si apre la mano.' })
+    expect(catalog).toMatchObject({ model: 'default.needs', id: 'needs', name: 'Basic needs' })
+    expect(type).toMatchObject({ id: 'HandSpanLimit', label: 'Hand span limit', description: 'How far the hand opens.' })
     expect(stretch).toEqual({ id: 'HandSpanLimit_max', name: 'maxStretchSemitones', label: 'maxStretchSemitones', kind: 'INTERVAL', required: true, min: 2, max: 24, defaultValue: '12' })
     expect(cm).toMatchObject({ kind: 'DECIMAL', required: false, defaultValue: undefined })
     expect(count.kind).toBe('INTEGER')
@@ -241,9 +241,9 @@ describe('needs typed by a catalog', () => {
   })
 
   it('words the bounds of a parameter', () => {
-    expect(boundsHint(stretch)).toBe('Da 2 a 24.')
-    expect(boundsHint(cm)).toBe('Almeno 1.')
-    expect(boundsHint(count)).toBe('Al massimo 5.')
+    expect(boundsHint(stretch)).toBe('From 2 to 24.')
+    expect(boundsHint(cm)).toBe('At least 1.')
+    expect(boundsHint(count)).toBe('At most 5.')
     expect(boundsHint(hand)).toBeUndefined()
   })
 })
@@ -262,7 +262,7 @@ describe('quality goals on the dimensions of a quality model', () => {
         attributes: {},
         contents: {
           dimensions: [
-            dimension('RhythmicComplexity', { name: 'RhythmicComplexity', label: 'Complessità ritmica', metric: 'shortNoteShare', description: 'Quanto sono fitte le durate.' }),
+            dimension('RhythmicComplexity', { name: 'RhythmicComplexity', label: 'Rhythmic complexity', metric: 'shortNoteShare', description: 'How dense the durations are.' }),
             dimension('Density', { name: 'Density', metric: 'noteDensity' }),
           ],
         },
@@ -275,7 +275,7 @@ describe('quality goals on the dimensions of a quality model', () => {
 
   it('reads the dimensions, labelled by their name when they have no label', () => {
     expect(quality).toMatchObject({ model: 'piano.quality', id: 'piano_quality' })
-    expect(rhythm).toEqual({ id: 'RhythmicComplexity', name: 'RhythmicComplexity', label: 'Complessità ritmica', description: 'Quanto sono fitte le durate.', metric: 'shortNoteShare' })
+    expect(rhythm).toEqual({ id: 'RhythmicComplexity', name: 'RhythmicComplexity', label: 'Rhythmic complexity', description: 'How dense the durations are.', metric: 'shortNoteShare' })
     expect(density.label).toBe('Density')
     expect(readQualityModel({ ...doc, roots: [] })).toBeNull()
   })

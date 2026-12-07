@@ -83,7 +83,7 @@ public final class AbcTune {
     /** Parses a tune or throws {@link IllegalArgumentException} with a reason for the user. */
     public static AbcTune parse(String abc) {
         if (abc == null || abc.isBlank()) {
-            throw new IllegalArgumentException("l'ABC è vuoto");
+            throw new IllegalArgumentException("the ABC is empty");
         }
         Map<String, String> headers = new LinkedHashMap<>();
         StringBuilder body = new StringBuilder();
@@ -98,7 +98,7 @@ public final class AbcTune {
             }
         }
         if (!headers.containsKey("K")) {
-            throw new IllegalArgumentException("manca la tonalità (campo K:)");
+            throw new IllegalArgumentException("the key is missing (field K:)");
         }
         int unit = unitLength(headers.get("L"));
         int[] signature = keySignature(headers.get("K"));
@@ -118,7 +118,7 @@ public final class AbcTune {
         } catch (RuntimeException e) {
             // reported below
         }
-        throw new IllegalArgumentException("lunghezza di base non valida (campo L: " + field + ")");
+        throw new IllegalArgumentException("invalid unit note length (field L: " + field + ")");
     }
 
     /** Alteration in semitones of each letter A..G for a key such as {@code G}, {@code Bb} or {@code F#m}. */
@@ -130,7 +130,7 @@ public final class AbcTune {
                 + (key.length() > 1 && (key.charAt(1) == '#' || key.charAt(1) == 'b') ? key.substring(1, 2) : "");
         Integer count = (minor ? MINOR_KEYS : MAJOR_KEYS).get(tonic);
         if (count == null) {
-            throw new IllegalArgumentException("tonalità non riconosciuta (campo K: " + field + ")");
+            throw new IllegalArgumentException("unrecognized key (field K: " + field + ")");
         }
         int[] signature = new int[7];
         for (int i = 0; i < Math.abs(count); i++) {
@@ -178,7 +178,7 @@ public final class AbcTune {
                         pos++;
                     } else if (pos + 2 < text.length() && Character.isLetter(text.charAt(pos + 1))
                             && text.charAt(pos + 2) == ':') {
-                        throw unsupported("cambi di tonalità o di metro in mezzo al brano");
+                        throw unsupported("key or meter changes in the middle of the tune");
                     } else {
                         chord();
                     }
@@ -199,7 +199,7 @@ public final class AbcTune {
                 } else if (c == 'z' || c == 'x' || c == '^' || c == '_' || c == '=' || isNoteLetter(c)) {
                     event();
                 } else {
-                    throw new IllegalArgumentException("carattere non riconosciuto '" + c + "'");
+                    throw new IllegalArgumentException("unrecognized character '" + c + "'");
                 }
             }
             endBar();
@@ -211,18 +211,18 @@ public final class AbcTune {
         }
 
         private IllegalArgumentException unsupported(String what) {
-            return new IllegalArgumentException(what + " non sono supportati");
+            return new IllegalArgumentException(what + " are not supported");
         }
 
         /** {@code (3} plays the next three notes in the time of two, and so on for the common groups. */
         private void tuplet(int notes) {
             if (pos < text.length() && text.charAt(pos) == ':') {
-                throw unsupported("gruppi irregolari con rapporto esplicito");
+                throw unsupported("tuplets with an explicit ratio");
             }
             int time = switch (notes) {
                 case 2, 4 -> 3;
                 case 3, 6 -> 2;
-                default -> throw unsupported("gruppi irregolari di " + notes + " note");
+                default -> throw unsupported("tuplets of " + notes + " notes");
             };
             tupletLeft = notes;
             tupletNum = time;
@@ -246,7 +246,7 @@ public final class AbcTune {
                 pos++;
             }
             if (count != 1 || bar.isEmpty()) {
-                throw unsupported("ritmi spezzati multipli");
+                throw unsupported("multiple broken rhythms");
             }
             Event previous = bar.remove(bar.size() - 1);
             boolean firstLong = mark == '>';
@@ -272,7 +272,7 @@ public final class AbcTune {
                     continue;
                 }
                 if (c != '^' && c != '_' && c != '=' && !isNoteLetter(c)) {
-                    throw new IllegalArgumentException("carattere non riconosciuto '" + c + "' in un accordo");
+                    throw new IllegalArgumentException("unrecognized character '" + c + "' in a chord");
                 }
                 pitches.add(pitch());
                 int length = duration();
@@ -281,7 +281,7 @@ public final class AbcTune {
                 }
             }
             if (pos >= text.length() || pitches.isEmpty()) {
-                throw new IllegalArgumentException("accordo non chiuso o vuoto");
+                throw new IllegalArgumentException("unclosed or empty chord");
             }
             pos++; // ]
             int num = number(1);
@@ -315,17 +315,17 @@ public final class AbcTune {
                 explicit = true;
             }
             if (pos >= text.length()) {
-                throw new IllegalArgumentException("alterazione senza nota");
+                throw new IllegalArgumentException("accidental without a note");
             }
             char letter = text.charAt(pos++);
             if (letter == 'z' || letter == 'x') {
                 if (explicit) {
-                    throw new IllegalArgumentException("alterazione su una pausa");
+                    throw new IllegalArgumentException("accidental on a rest");
                 }
                 return -1;
             }
             if (!isNoteLetter(letter)) {
-                throw new IllegalArgumentException("alterazione senza nota");
+                throw new IllegalArgumentException("accidental without a note");
             }
             int octave = Character.isLowerCase(letter) ? 72 : 60;
             while (pos < text.length() && (text.charAt(pos) == ',' || text.charAt(pos) == '\'')) {
@@ -361,7 +361,7 @@ public final class AbcTune {
 
         private static int scale(int units, int num, int den) {
             if (units * num % den != 0) {
-                throw new IllegalArgumentException("durata troppo breve per essere rappresentata");
+                throw new IllegalArgumentException("duration too short to be represented");
             }
             return units * num / den;
         }

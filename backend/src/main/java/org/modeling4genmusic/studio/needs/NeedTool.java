@@ -231,11 +231,11 @@ public class NeedTool {
         String kind = literal(p, "kind");
         String text = value == null ? "" : value.toString().strip();
         if (text.isEmpty()) {
-            return "manca il valore";
+            return "the value is missing";
         }
         switch (kind) {
             case "HAND":
-                return text.equals("LEFT") || text.equals("RIGHT") ? null : "deve essere LEFT o RIGHT";
+                return text.equals("LEFT") || text.equals("RIGHT") ? null : "must be LEFT or RIGHT";
             case "RHYTHM":
                 return RhythmPattern.errorOf(text);
             default:
@@ -245,18 +245,18 @@ public class NeedTool {
         try {
             number = Double.parseDouble(text);
         } catch (NumberFormatException e) {
-            return "«" + text + "» non è un numero";
+            return "“" + text + "” is not a number";
         }
         if (!kind.equals("DECIMAL") && number != Math.rint(number)) {
-            return "«" + text + "» non è un numero intero";
+            return "“" + text + "” is not an integer";
         }
         Object min = p.eGet(feature(p, "min"));
         Object max = p.eGet(feature(p, "max"));
         if (min instanceof Number m && number < m.doubleValue()) {
-            return "il valore " + text + " è sotto il minimo ammesso (" + plain(m) + ")";
+            return "the value " + text + " is below the minimum allowed (" + plain(m) + ")";
         }
         if (max instanceof Number m && number > m.doubleValue()) {
-            return "il valore " + text + " è sopra il massimo ammesso (" + plain(m) + ")";
+            return "the value " + text + " is above the maximum allowed (" + plain(m) + ")";
         }
         return null;
     }
@@ -268,14 +268,14 @@ public class NeedTool {
     public String classProblem(Object context, Object nsUri, Object className, Object superClassName) {
         EClass eClass = eClass(context, nsUri, className);
         if (eClass == null) {
-            return "la classe «" + className + "» non esiste nel metamodello " + nsUri;
+            return "the class “" + className + "” does not exist in the metamodel " + nsUri;
         }
         if (eClass.isAbstract()) {
-            return "la classe «" + className + "» è astratta: non se ne possono creare elementi";
+            return "the class “" + className + "” is abstract: no elements of it can be created";
         }
         if (superClassName != null && eClass.getEAllSuperTypes().stream()
                 .noneMatch(s -> s.getName().equals(superClassName.toString()))) {
-            return "la classe «" + className + "» non è un " + superClassName;
+            return "the class “" + className + "” is not a " + superClassName;
         }
         return null;
     }
@@ -294,30 +294,30 @@ public class NeedTool {
         for (int i = 0; i < steps.length - 1; i++) {
             EStructuralFeature step = eClass.getEStructuralFeature(steps[i]);
             if (!(step instanceof EReference reference) || !reference.isContainment() || reference.isMany()) {
-                return "«" + steps[i] + "» non è un elemento contenuto singolo di " + eClass.getName();
+                return "“" + steps[i] + "” is not a single contained element of " + eClass.getName();
             }
             eClass = reference.getEReferenceType();
         }
         String name = steps[steps.length - 1];
         if (!(eClass.getEStructuralFeature(name) instanceof EAttribute attribute) || attribute.isMany()) {
-            return "«" + name + "» non è un attributo di " + eClass.getName();
+            return "“" + name + "” is not an attribute of " + eClass.getName();
         }
         EObject v = (EObject) value;
         Object parameter = v.eGet(feature(v, "parameter"));
         if (parameter instanceof EObject p) {
             String kind = literal(p, "kind");
             return accepts(attribute.getEAttributeType(), kind) ? null
-                    : "l'attributo «" + name + "» di " + eClass.getName() + " non accetta un parametro di tipo " + kind;
+                    : "the attribute “" + name + "” of " + eClass.getName() + " does not accept a parameter of kind " + kind;
         }
         String literal = text(v, "literal");
         if (blank(literal)) {
-            return "manca il valore: serve un parametro oppure un letterale";
+            return "the value is missing: a parameter or a literal is needed";
         }
         try {
             convert(attribute, literal);
             return null;
         } catch (IllegalArgumentException e) {
-            return "«" + literal + "» non è un valore dell'attributo «" + name + "» di " + eClass.getName();
+            return "“" + literal + "” is not a value of the attribute “" + name + "” of " + eClass.getName();
         }
     }
 

@@ -107,7 +107,7 @@ class DerivationApiTest {
         // ---- derived spec
         ModelDocument derived = store.get(WS, "giulia.intent.derived");
         assertThat(derived.role()).isEqualTo("derived");
-        assertThat(derived.name()).isEqualTo("Spec derivata da giulia.intent");
+        assertThat(derived.name()).isEqualTo("Spec derived from giulia.intent");
         ObjectNode spec = derived.roots().get(0);
         assertThat(spec.id()).isEqualTo("spec");
         assertThat(spec.attributes()).containsEntry("instrument", "PIANO").containsEntry("key", "G")
@@ -183,7 +183,7 @@ class DerivationApiTest {
                 .findFirst().orElseThrow();
         assertThat(span.eClass()).isEqualTo("Derivation");
         assertThat(span.attributes()).containsEntry("rule", "ApplyNeeds").containsEntry("rationale",
-                "Limite di apertura della mano destra: massimo 9 semitoni (sesta maggiore)");
+                "Hand span limit of the right hand: at most 9 semitones (major sixth)");
         List<ObjectNode> spanSources = span.contents().get("sources");
         assertThat(spanSources).extracting(source -> source.attributes().get("origin") + " "
                 + source.references().get("element").get(0).model() + "#"
@@ -216,9 +216,9 @@ class DerivationApiTest {
                 .andExpect(jsonPath("$[?(@.constraint=='LeapBeyondReach')].elementId").value("c_contains_leap"))
                 .andExpect(jsonPath("$[?(@.constraint=='LeapBeyondReach')].fixes[*]", hasSize(0)))
                 .andExpect(jsonPath("$[?(@.constraint=='LeapBeyondReach')].message").value(org.hamcrest.Matchers.hasItem(
-                        org.hamcrest.Matchers.allOf(org.hamcrest.Matchers.containsString("12 semitoni (ottava)"),
-                                org.hamcrest.Matchers.containsString("9 semitoni, sesta maggiore"),
-                                org.hamcrest.Matchers.containsString("cambio di posizione")))));
+                        org.hamcrest.Matchers.allOf(org.hamcrest.Matchers.containsString("12 semitones (octave)"),
+                                org.hamcrest.Matchers.containsString("9 semitones, major sixth"),
+                                org.hamcrest.Matchers.containsString("change of hand position")))));
 
         mvc.perform(post("/api/derivations").contentType(MediaType.APPLICATION_JSON)
                 .content(DERIVE.replace("\"giulia.intent\"", "\"giulia-leap.intent\"")))
@@ -249,17 +249,17 @@ class DerivationApiTest {
         // The type level is a model: a kind of need the code has never heard of, with a parameter,
         // a constraint that reaches a contained element and a ceiling on an attribute of the spec.
         ObjectNode maxBars = new ObjectNode("Tiring_maxBars", "ParameterDef",
-                Map.of("name", "maxBars", "label", "Battute", "kind", "INTEGER", "min", 1.0), null, null);
+                Map.of("name", "maxBars", "label", "Bars", "kind", "INTEGER", "min", 1.0), null, null);
         ObjectNode noEighths = new ObjectNode("Tiring_plain", "ConstraintEffect",
-                Map.of("constraintClass", "ExcludesPattern", "rationale", "Si stanca presto: niente crome"),
+                Map.of("constraintClass", "ExcludesPattern", "rationale", "Tires quickly: no eighth notes"),
                 Map.of("bindings", List.of(
                         new ObjectNode("Tiring_plain_kind", "Binding", Map.of("feature", "pattern.kind", "literal", "RHYTHM"), null, null),
                         new ObjectNode("Tiring_plain_expression", "Binding", Map.of("feature", "pattern.expression", "literal", "8 8"), null, null))),
                 null);
         ObjectNode shorter = new ObjectNode("Tiring_short", "SpecEffect",
-                Map.of("feature", "bars", "combine", "MIN", "rationale", "Si stanca presto: al massimo {maxBars} battute"),
+                Map.of("feature", "bars", "combine", "MIN", "rationale", "Tires quickly: at most {maxBars} bars"),
                 null, Map.of("parameter", List.of(new Ref(null, "Tiring_maxBars", null))));
-        ObjectNode tiring = new ObjectNode("Tiring", "NeedType", Map.of("name", "Tiring", "label", "Si stanca presto"),
+        ObjectNode tiring = new ObjectNode("Tiring", "NeedType", Map.of("name", "Tiring", "label", "Tires quickly"),
                 Map.of("parameters", List.of(maxBars), "effects", List.of(noEighths, shorter)), null);
         ModelDocument catalog = store.get(WS, "default.needs");
         store.replace(WS, "default.needs", catalog.withRoots(List.of(plus(catalog.roots().get(0), "types", tiring))));
@@ -292,7 +292,7 @@ class DerivationApiTest {
         assertThat(ceiling.eClass()).isEqualTo("ConflictFix");
         assertThat(ceiling.attributes()).containsEntry("targetFeature", "bars").containsEntry("originalValue", "8")
                 .containsEntry("newValue", "6").containsEntry("critique", "NeedLimitExceeded")
-                .containsEntry("rationale", "Si stanca presto: al massimo 6 battute");
+                .containsEntry("rationale", "Tires quickly: at most 6 bars");
         assertThat(ceiling.contents().get("sources")).extracting(source -> source.attributes().get("origin") + " "
                 + source.references().get("element").get(0).id()).containsExactly("PROFILE need_tiring_maxBars",
                         "NEED_CATALOG Tiring_short");
@@ -306,7 +306,7 @@ class DerivationApiTest {
         // A dimension the code has never heard of: implicit at MEDIUM, measured with an existing metric.
         ObjectNode band = new ObjectNode("w_med", "Band", Map.of("level", "MEDIUM", "min", 0.0, "max", 1.0, "hint", "Use about an octave."), null, null);
         ObjectNode range = new ObjectNode("RangeUse", "QualityDimension",
-                Map.of("name", "RangeUse", "label", "Estensione usata", "metric", "rangeUse", "implicit", true, "defaultLevel", "MEDIUM"),
+                Map.of("name", "RangeUse", "label", "Range used", "metric", "rangeUse", "implicit", true, "defaultLevel", "MEDIUM"),
                 Map.of("bands", List.of(band)), null);
         ModelDocument quality = store.get(WS, "piano.quality");
         store.replace(WS, "piano.quality", quality.withRoots(List.of(plus(quality.roots().get(0), "dimensions", range))));
@@ -323,10 +323,10 @@ class DerivationApiTest {
         List<ObjectNode> about = links.stream().filter(l -> l.references().get("target").get(0).id().equals("qg_range_use")).toList();
         assertThat(about).extracting(l -> l.attributes().get("rule")).containsExactly("ApplyImplicitGoals", "ResolveThresholds");
         assertThat(about.get(0).attributes()).containsEntry("rationale",
-                "La docente non indica un obiettivo per Estensione usata: vale il livello MEDIUM previsto dal modello di qualità");
+                "The teacher sets no goal for Range used: the level MEDIUM set by the quality model applies");
         assertThat(about.get(0).contents().get("sources").get(0).attributes()).containsEntry("origin", "QUALITY_MODEL")
                 .containsEntry("feature", "defaultLevel");
-        assertThat(about.get(1).attributes()).containsEntry("rationale", "Estensione usata MEDIUM significa rangeUse tra 0.0 e 1.0");
+        assertThat(about.get(1).attributes()).containsEntry("rationale", "Range used MEDIUM means rangeUse between 0.0 and 1.0");
     }
 
     @Test
@@ -350,16 +350,16 @@ class DerivationApiTest {
 
     @Test
     void whatIsDerivedGoesInTheFolderOfTheIntentAndThenStaysWhereItIsPut() throws Exception {
-        store.move(WS, "giulia.intent", "Classe 3/Giulia");
+        store.move(WS, "giulia.intent", "Class 3/Giulia");
         mvc.perform(post("/api/derivations").contentType(MediaType.APPLICATION_JSON).content(DERIVE))
                 .andExpect(status().isOk());
-        assertThat(store.meta(WS, "giulia.intent.derived").folder()).isEqualTo("Classe 3/Giulia");
-        assertThat(store.meta(WS, "giulia.intent.weaving").folder()).isEqualTo("Classe 3/Giulia");
+        assertThat(store.meta(WS, "giulia.intent.derived").folder()).isEqualTo("Class 3/Giulia");
+        assertThat(store.meta(WS, "giulia.intent.weaving").folder()).isEqualTo("Class 3/Giulia");
 
-        store.move(WS, "giulia.intent.weaving", "Tracce");
+        store.move(WS, "giulia.intent.weaving", "Traces");
         mvc.perform(post("/api/derivations").contentType(MediaType.APPLICATION_JSON).content(DERIVE))
                 .andExpect(status().isOk());
-        assertThat(store.meta(WS, "giulia.intent.weaving").folder()).isEqualTo("Tracce");
+        assertThat(store.meta(WS, "giulia.intent.weaving").folder()).isEqualTo("Traces");
         assertThat(store.meta(WS, "giulia.intent.weaving").version()).isEqualTo(2);
     }
 
@@ -384,8 +384,8 @@ class DerivationApiTest {
         mvc.perform(post("/api/models/giulia.intent/validate")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.constraint == 'NeedLimitExceeded')].severity", contains("WARNING")))
                 .andExpect(jsonPath("$[?(@.constraint == 'NeedLimitExceeded')].message", contains(
-                        "Velocità motoria ridotta: il tempo non supera 60 bpm (richiesto: 90): "
-                                + "la derivazione applicherà il limite di giulia")));
+                        "Reduced motor speed: the tempo does not exceed 60 bpm (requested: 90): "
+                                + "the derivation will apply the limit of giulia")));
 
         mvc.perform(post("/api/derivations").contentType(MediaType.APPLICATION_JSON).content(DERIVE))
                 .andExpect(status().isOk());

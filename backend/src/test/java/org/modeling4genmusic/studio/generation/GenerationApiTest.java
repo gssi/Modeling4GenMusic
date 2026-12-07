@@ -84,20 +84,20 @@ class GenerationApiTest {
                         "excludesPattern", "range", "handSpan", "positionChanges", "qualityGoal", "qualityGoal")))
                 // Each goal is measured with the metric of its dimension: a remark, whatever the outcome.
                 .andExpect(jsonPath("$.report.checks[7].blocking").value(false))
-                .andExpect(jsonPath("$.report.checks[7].message", containsString("Complessità ritmica MEDIUM: shortNoteShare vale ")))
-                .andExpect(jsonPath("$.report.checks[8].message", containsString("Complessità melodica LOW: meanLeap vale ")))
+                .andExpect(jsonPath("$.report.checks[7].message", containsString("Rhythmic complexity MEDIUM: shortNoteShare is ")))
+                .andExpect(jsonPath("$.report.checks[8].message", containsString("Melodic complexity LOW: meanLeap is ")))
                 .andExpect(jsonPath("$.report.checks[8].message", containsString("0.0–0.35")))
                 .andExpect(jsonPath("$.report.checks[5].passed").value(true))
                 .andExpect(jsonPath("$.report.checks[5].blocking").value(true))
-                .andExpect(jsonPath("$.report.checks[5].message", containsString("Non ci sono note simultanee")))
+                .andExpect(jsonPath("$.report.checks[5].message", containsString("There are no simultaneous notes")))
                 .andExpect(jsonPath("$.report.checks[6].blocking").value(false))
-                .andExpect(jsonPath("$.report.checks[6].message", containsString("Nessun cambio di posizione")))
+                .andExpect(jsonPath("$.report.checks[6].message", containsString("No change of position")))
                 .andExpect(jsonPath("$.report.checks[?(@.blocking == true)].passed", everyItem(is(true))))
                 // The sample tune has four short bars: reported, without making the exercise invalid.
                 .andExpect(jsonPath("$.report.checks[1].passed").value(false))
                 .andExpect(jsonPath("$.report.checks[1].blocking").value(false))
-                .andExpect(jsonPath("$.report.checks[1].message").value("Le battute 2, 4, 6, 7 non durano 4/4"))
-                .andExpect(jsonPath("$.report.checks[2].message", containsString("4 volte")));
+                .andExpect(jsonPath("$.report.checks[1].message").value("Bars 2, 4, 6, 7 do not last 4/4"))
+                .andExpect(jsonPath("$.report.checks[2].message", containsString("4 times")));
     }
 
     @Test
@@ -121,9 +121,9 @@ class GenerationApiTest {
                 .stream().filter(c -> c.name().equals("qualityGoal")).toList();
         assertThat(plain).extracting(Check::blocking).containsExactly(false, false);
         assertThat(plain.get(0).passed()).isFalse();
-        assertThat(plain.get(0).message()).isEqualTo("Complessità ritmica MEDIUM: shortNoteShare vale 0.0, fuori da 0.3–0.6");
+        assertThat(plain.get(0).message()).isEqualTo("Rhythmic complexity MEDIUM: shortNoteShare is 0.0, outside 0.3–0.6");
         assertThat(plain.get(1).passed()).isTrue();
-        assertThat(plain.get(1).message()).isEqualTo("Complessità melodica LOW: meanLeap vale 0.17, entro 0.0–0.35");
+        assertThat(plain.get(1).message()).isEqualTo("Melodic complexity LOW: meanLeap is 0.17, within 0.0–0.35");
         // Two notes in five are eighth notes: the rhythm is now as demanding as asked.
         List<Check> mixed = validator.validate(header + "G2 AB A2 G2 | B2 AG A2 B2 |]", derivedSpec(), null).checks()
                 .stream().filter(c -> c.name().equals("qualityGoal")).toList();
@@ -132,7 +132,7 @@ class GenerationApiTest {
         mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get("/api/generations/metrics"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].name", contains("shortNoteShare", "rhythmVariety", "meanLeap", "rangeUse", "noteDensity")))
-                .andExpect(jsonPath("$[0].description").value("Quota di note più brevi di una semiminima"));
+                .andExpect(jsonPath("$[0].description").value("Share of notes shorter than a quarter note"));
     }
 
     private Map<String, Check> checks(String abc) {
@@ -147,14 +147,14 @@ class GenerationApiTest {
         // Two bars instead of eight, one dotted figure instead of three, the excluded figure, a note too low.
         Map<String, Check> checks = checks(header + "G2 B2 c>B A2 | c<B B,2 G4 |]");
         assertThat(checks.get("bars").passed()).isFalse();
-        assertThat(checks.get("bars").message()).contains("2 invece di 8");
+        assertThat(checks.get("bars").message()).contains("2 bars instead of 8");
         assertThat(checks.get("containsPattern").passed()).isFalse();
-        assertThat(checks.get("containsPattern").message()).contains("1 volta");
+        assertThat(checks.get("containsPattern").message()).contains("1 time");
         assertThat(checks.get("excludesPattern").passed()).isFalse();
         assertThat(checks.get("range").passed()).isFalse();
-        assertThat(checks.get("range").message()).contains("1 nota").contains("60–79");
+        assertThat(checks.get("range").message()).contains("1 note").contains("60–79");
 
-        assertThat(checks("not abc at all").get("abc").message()).contains("non è leggibile");
+        assertThat(checks("not abc at all").get("abc").message()).contains("cannot be read");
     }
 
     @Test
@@ -164,15 +164,15 @@ class GenerationApiTest {
         Map<String, Check> checks = checks(header + "[Gg]2 B2 c>B A2 | G2 g2 d2 B2 |]");
         assertThat(checks.get("handSpan").passed()).isFalse();
         assertThat(checks.get("handSpan").blocking()).isTrue();
-        assertThat(checks.get("handSpan").message()).contains("12 semitoni (ottava)").contains("mano destra")
-                .contains("9 semitoni, sesta maggiore");
+        assertThat(checks.get("handSpan").message()).contains("12 semitones (octave)").contains("right hand span")
+                .contains("9 semitones, major sixth");
         assertThat(checks.get("positionChanges").passed()).isTrue();
         assertThat(checks.get("positionChanges").blocking()).isFalse();
-        assertThat(checks.get("positionChanges").message()).startsWith("1 cambio di posizione");
+        assertThat(checks.get("positionChanges").message()).startsWith("1 change of position");
 
         // A sixth fits: only the other constraints of this short tune fail.
         Map<String, Check> sixth = checks(header + "[GB]2 [Ge]2 c>B A2 |]");
         assertThat(sixth.get("handSpan").passed()).isTrue();
-        assertThat(sixth.get("handSpan").message()).contains("9 semitoni (sesta maggiore), entro");
+        assertThat(sixth.get("handSpan").message()).contains("9 semitones (major sixth), within");
     }
 }

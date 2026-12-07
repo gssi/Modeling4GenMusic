@@ -88,7 +88,8 @@ function originOf(weaving, catalog, targetId, feature) {
   const effect = sources.find((s) => s.attributes.origin === 'NEED_CATALOG')?.references.element?.[0]?.id
   const type = effect && (catalog.roots[0].contents.types ?? []).find((t) => (t.contents.effects ?? []).some((e) => e.id === effect))
   if (type) {
-    const needType = words(type.attributes.name)
+    // The need is called as the catalog calls it; the name of the type only when it has no label.
+    const needType = type.attributes.label ?? words(type.attributes.name)
     const overrides = origins.has('TEACHER') || links.some((l) => l.attributes.rule === 'CopyIntent')
     return { source: 'need', needType, label: overrides ? `The teacher's request, limited by the need “${needType}”` : `The learner's need “${needType}”`, ...trace }
   }
@@ -182,7 +183,7 @@ async function run(folder, catalog, quality) {
     return
   }
   // each case in a folder of its own: what is derived from the intent is put next to it
-  const place = `Esperimento/${info.id}`
+  const place = `Experiment/${info.id}`
   await importXmi(join(dir, `${folder}.profile.xmi`), `${folder}.profile.xmi`, undefined, place)
   await importXmi(join(dir, `${folder}.intent.xmi`), `${folder}.intent.xmi`, 'intent', place)
   const warnings = await (await call(`/models/${folder}.intent/validate`, { method: 'POST' })).json()
@@ -227,7 +228,7 @@ const folders = readdirSync(CASES, { withFileTypes: true })
 mkdirSync(join(CASES, 'shared'), { recursive: true })
 for (const file of SHARED) {
   copyFileSync(join(FIXTURES, file), join(CASES, 'shared', file))
-  await importXmi(join(FIXTURES, file), file, undefined, 'Condivisi')
+  await importXmi(join(FIXTURES, file), file, undefined, 'Shared')
 }
 const catalog = await model('default.needs')
 const quality = await model('piano.quality')

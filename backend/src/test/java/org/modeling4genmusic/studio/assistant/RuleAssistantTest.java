@@ -52,7 +52,7 @@ class RuleAssistantTest {
 
               critique TooManyBars {
                 check: self.bars <= 4
-                message: "L'esercizio ha più di 4 battute"
+                message: "The exercise has more than 4 bars"
               }
             }""";
 
@@ -125,18 +125,18 @@ class RuleAssistantTest {
 
     @Test
     void asksWithWhatTheScriptSeesAndReturnsACheckedRuleWithItsEffects() throws Exception {
-        answers.add("Ecco la regola:\n```evl\n" + TOO_MANY_BARS + "\n```\nSpero sia utile.");
-        propose("intent.evl", "Avvisa se le battute sono più di 4").andExpect(status().isOk())
+        answers.add("Here is the rule:\n```evl\n" + TOO_MANY_BARS + "\n```\nI hope it helps.");
+        propose("intent.evl", "Warn if there are more than 4 bars").andExpect(status().isOk())
                 .andExpect(jsonPath("$.rule").value(TOO_MANY_BARS)).andExpect(jsonPath("$.attempts").value(1))
                 .andExpect(jsonPath("$.model").value(MODEL)).andExpect(jsonPath("$.problems", hasSize(0)))
                 .andExpect(jsonPath("$.failures", hasSize(0)))
                 // the rule is added at the end, under the description as a comment
                 .andExpect(jsonPath("$.source", containsString(
-                        "// Avvisa se le battute sono più di 4\ncontext T!ExerciseSpec {\n\n  critique TooManyBars {")))
+                        "// Warn if there are more than 4 bars\ncontext T!ExerciseSpec {\n\n  critique TooManyBars {")))
                 // Giulia's intent has eight bars: the new rule would report it
                 .andExpect(jsonPath("$.effects.models").value(1))
                 .andExpect(jsonPath("$.effects.reports[0].modelName").value("giulia.intent"))
-                .andExpect(jsonPath("$.effects.reports[0].message").value("L'esercizio ha più di 4 battute"));
+                .andExpect(jsonPath("$.effects.reports[0].message").value("The exercise has more than 4 bars"));
 
         assertThat(requests).hasSize(1);
         assertThat(requests.get(0).path("model").asText()).isEqualTo(MODEL);
@@ -148,7 +148,7 @@ class RuleAssistantTest {
                 // tools and operations the rule may call, and rules of the script as examples
                 .contains("intervals is a IntervalTool:").contains("intervals.maxLeap(Object) : int").contains("operation T!ExerciseSpec hasLearner() : Boolean")
                 .contains("# Rules of the script, as examples of style").contains("Names already taken: TempoAboveComfort")
-                .endsWith("Avvisa se le battute sono più di 4\n");
+                .endsWith("Warn if there are more than 4 bars\n");
         // nothing is saved: the script is still the original
         mvc.perform(get("/api/rules")).andExpect(jsonPath("$[1].modified").value(false));
     }
@@ -158,7 +158,7 @@ class RuleAssistantTest {
         answers.add("```\ncontext T!ExerciseSpec {\n  critique TooManyBars {\n    check self.bars <= 4\n  }\n}\n```");
         answers.add("```\n" + TOO_MANY_BARS.replace("self.bars", "self.measures") + "\n```");
         answers.add("```\n" + TOO_MANY_BARS + "\n```");
-        propose("intent.evl", "Avvisa se le battute sono più di 4").andExpect(status().isOk())
+        propose("intent.evl", "Warn if there are more than 4 bars").andExpect(status().isOk())
                 .andExpect(jsonPath("$.attempts").value(3)).andExpect(jsonPath("$.problems", hasSize(0)))
                 .andExpect(jsonPath("$.failures", hasSize(0))).andExpect(jsonPath("$.rule").value(TOO_MANY_BARS));
 
@@ -175,7 +175,7 @@ class RuleAssistantTest {
         for (int i = 0; i < 3; i++) {
             answers.add("```\n" + TOO_MANY_BARS.replace("self.bars", "self.measures") + "\n```");
         }
-        propose("intent.evl", "Avvisa se le battute sono più di 4").andExpect(status().isOk())
+        propose("intent.evl", "Warn if there are more than 4 bars").andExpect(status().isOk())
                 .andExpect(jsonPath("$.attempts").value(3))
                 .andExpect(jsonPath("$.failures[0].message", containsString("Property 'measures' not found")))
                 .andExpect(jsonPath("$.effects").doesNotExist());
@@ -186,7 +186,7 @@ class RuleAssistantTest {
     void refusesANameAlreadyTakenAndATransformationRuleThatWritesInAnInput() throws Exception {
         answers.add("```\n" + TOO_MANY_BARS.replace("TooManyBars", "TempoAboveComfort") + "\n```");
         answers.add("```\n" + TOO_MANY_BARS + "\n```");
-        propose("intent.evl", "Avvisa se le battute sono più di 4").andExpect(status().isOk())
+        propose("intent.evl", "Warn if there are more than 4 bars").andExpect(status().isOk())
                 .andExpect(jsonPath("$.attempts").value(2));
         assertThat(message(1, 3)).contains("The name TempoAboveComfort is already used");
 
@@ -204,7 +204,7 @@ class RuleAssistantTest {
                 }""";
         answers.add("```etl\n" + rule.formatted("T") + "\n```");
         answers.add("```etl\n" + rule.formatted("S") + "\n```");
-        propose("derive.etl", "Copia i vincoli di apertura della mano della docente").andExpect(status().isOk())
+        propose("derive.etl", "Copy the hand span constraints of the teacher").andExpect(status().isOk())
                 .andExpect(jsonPath("$.attempts").value(2)).andExpect(jsonPath("$.problems", hasSize(0)))
                 .andExpect(jsonPath("$.failures", hasSize(0)))
                 .andExpect(jsonPath("$.rule", containsString("to d : S!SpanConstraint")));
@@ -217,7 +217,7 @@ class RuleAssistantTest {
     @Test
     void saysWhatToDoWhenItCannotAnswer() throws Exception {
         propose("intent.evl", "  ").andExpect(status().isBadRequest());
-        propose("profile.evl", "Una regola").andExpect(status().isUnprocessableEntity());
+        propose("profile.evl", "A rule").andExpect(status().isUnprocessableEntity());
         mvc.perform(post("/api/assistant/rules").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"script\":\"nope.evl\",\"source\":\"\",\"description\":\"x\"}"))
                 .andExpect(status().isNotFound());
@@ -227,19 +227,19 @@ class RuleAssistantTest {
         installedModels = List.of();
         mvc.perform(get("/api/assistant")).andExpect(jsonPath("$.available").value(false))
                 .andExpect(jsonPath("$.reason", containsString("ollama pull " + MODEL)));
-        propose("intent.evl", "Avvisa se le battute sono più di 4").andExpect(status().isServiceUnavailable())
+        propose("intent.evl", "Warn if there are more than 4 bars").andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.message", containsString("ollama pull " + MODEL)));
     }
 
     @Test
     void takesTheRuleOutOfTheAnswer() {
-        assertThat(RuleExtractor.extract("Testo\n```evl\ncontext A!B {\n}\n```\naltro", RuleLanguage.EVL))
+        assertThat(RuleExtractor.extract("Text\n```evl\ncontext A!B {\n}\n```\nmore", RuleLanguage.EVL))
                 .isEqualTo(Optional.of("context A!B {\n}"));
         assertThat(RuleExtractor.extract("context A!B {\n}", RuleLanguage.EVL)).isPresent();
         assertThat(RuleExtractor.extract("```\n@lazy\nrule X transform a : A!B to c : C!D {}\n```", RuleLanguage.ETL))
                 .isPresent();
         assertThat(RuleExtractor.extract("```\npost X { }\n```", RuleLanguage.ETL)).isPresent();
-        assertThat(RuleExtractor.extract("Non so scrivere questa regola.", RuleLanguage.EVL)).isEmpty();
+        assertThat(RuleExtractor.extract("I cannot write this rule.", RuleLanguage.EVL)).isEmpty();
         assertThat(RuleExtractor.extract("```\ncontext A!B { }\n```", RuleLanguage.ETL)).isEmpty();
         assertThat(RuleExtractor.extract("", RuleLanguage.EVL)).isEmpty();
         assertThat(RuleExtractor.extract(null, RuleLanguage.EVL)).isEmpty();

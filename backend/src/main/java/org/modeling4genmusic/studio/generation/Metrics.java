@@ -36,11 +36,11 @@ public final class Metrics {
     private static final double DURATIONS_AT_FULL = 5;
 
     private static final List<Metric> ALL = List.of(
-            new Metric("shortNoteShare", "Quota di note più brevi di una semiminima", Metrics::shortNoteShare),
-            new Metric("rhythmVariety", "Quante durate diverse compaiono (da una sola a cinque)", Metrics::rhythmVariety),
-            new Metric("meanLeap", "Ampiezza media dei salti tra note vicine, rispetto a un'ottava", Metrics::meanLeap),
-            new Metric("rangeUse", "Estensione usata, rispetto a due ottave", Metrics::rangeUse),
-            new Metric("noteDensity", "Note per pulsazione, rispetto a quattro", Metrics::noteDensity));
+            new Metric("shortNoteShare", "Share of notes shorter than a quarter note", Metrics::shortNoteShare),
+            new Metric("rhythmVariety", "How many different durations occur (from one to five)", Metrics::rhythmVariety),
+            new Metric("meanLeap", "Mean width of the leaps between adjacent notes, relative to an octave", Metrics::meanLeap),
+            new Metric("rangeUse", "Range used, relative to two octaves", Metrics::rangeUse),
+            new Metric("noteDensity", "Notes per beat, relative to four", Metrics::noteDensity));
 
     private Metrics() {
     }

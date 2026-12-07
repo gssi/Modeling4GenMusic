@@ -42,10 +42,10 @@ async function request<T>(input: string, init?: RequestInit): Promise<T> {
   try {
     response = await fetch(input, init)
   } catch {
-    throw new ApiError(0, 'Il server non risponde. Controlla che il backend sia avviato.')
+    throw new ApiError(0, 'The server is not responding. Check that the backend is running.')
   }
   if (!response.ok) {
-    let message = `Richiesta non riuscita (${response.status})`
+    let message = `Request failed (${response.status})`
     try {
       const body = await response.json()
       if (body && typeof body.message === 'string') message = body.message

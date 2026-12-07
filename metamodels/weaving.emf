@@ -7,9 +7,9 @@ import "exercise.ecore";
 import "quality.ecore";
 import "needs.ecore";
 
-// Collega i modelli di input (profilo, intento della docente, quality model)
-// alla spec derivata: ogni Link traccia da quali elementi nasce un elemento
-// (o un attributo) della spec e con quale regola.
+// Connects the input models (profile, teacher's intent, quality model)
+// to the derived spec: each Link traces which elements an element
+// (or an attribute) of the spec comes from, and by which rule.
 class DerivationWeaving {
   attr String name;
   ref profile.Learner[1] learner;
@@ -21,9 +21,9 @@ class DerivationWeaving {
 }
 
 abstract class Link {
-  attr String rule;            // es. nome della regola ETL
-  attr String rationale;       // spiegazione leggibile (open learner model)
-  attr String targetFeature;   // valorizzato se il link riguarda un solo attributo
+  attr String rule;            // e.g. name of the ETL rule
+  attr String rationale;       // readable explanation (open learner model)
+  attr String targetFeature;   // set when the link concerns a single attribute
   val SourceEnd[+] sources;
   ref ecore.EObject[1] target;
 }
@@ -34,22 +34,22 @@ class SourceEnd {
   ref ecore.EObject[1] element;
 }
 
-// elemento creato nella spec a partire dalle sorgenti
+// element created in the spec from the sources
 class Derivation extends Link {
 }
 
-// elemento della docente copiato e arricchito
+// element of the teacher copied and enriched
 class Refinement extends Link {
 }
 
-// valore corretto da un fix EVL
+// value corrected by an EVL fix
 class ConflictFix extends Link {
   attr String critique;
   attr String originalValue;
   attr String newValue;
 }
 
-// quality goal risolto su una banda del quality model
+// quality goal resolved on a band of the quality model
 class Resolution extends Link {
 }
 

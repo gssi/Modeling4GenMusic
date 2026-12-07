@@ -16,13 +16,13 @@ export type RhythmParse = { ok: true; tokens: RhythmToken[] } | { ok: false; err
 const DURATIONS = new Set(['1', '2', '4', '8', '16'])
 
 export function parseRhythm(expression: string | null | undefined): RhythmParse {
-  if (!expression || !expression.trim()) return { ok: false, error: 'il pattern è vuoto' }
+  if (!expression || !expression.trim()) return { ok: false, error: 'the pattern is empty' }
   const tokens: RhythmToken[] = []
   for (const text of expression.trim().split(/\s+/)) {
     const dotted = text.endsWith('.')
     const digits = dotted ? text.slice(0, -1) : text
     if (!DURATIONS.has(digits)) {
-      return { ok: false, error: `token non valido '${text}' (ammessi: 1, 2, 4, 8, 16, con punto opzionale)` }
+      return { ok: false, error: `invalid token '${text}' (allowed: 1, 2, 4, 8, 16, with an optional dot)` }
     }
     tokens.push({ duration: Number(digits) as Duration, dotted })
   }
@@ -68,4 +68,4 @@ export function rhythmToAbc(tokens: RhythmToken[]): string {
 }
 
 /** How to write a pattern, for the people who type one. */
-export const RHYTHM_HINT = 'Scrivi le durate separate da spazi: 1, 2, 4, 8, 16. Il punto allunga della metà, per esempio «8. 16».'
+export const RHYTHM_HINT = 'Write the durations separated by spaces: 1, 2, 4, 8, 16. A dot adds half the length, for example “8. 16”.'

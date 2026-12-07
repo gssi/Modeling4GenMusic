@@ -81,11 +81,11 @@ public class DerivationService {
             }
             String id = parameters == null ? null : parameters.get(input.parameter());
             if (id == null || id.isBlank()) {
-                throw ApiException.badRequest("Manca il campo " + input.parameter());
+                throw ApiException.badRequest("Missing field " + input.parameter());
             }
             ModelMeta meta = store.meta(workspaceId, id);
             if (!input.metamodel().equals(meta.metamodel())) {
-                throw ApiException.badRequest("Il modello «" + meta.name() + "» non è del tipo atteso per "
+                throw ApiException.badRequest("The model “" + meta.name() + "” is not of the type expected for "
                         + input.parameter());
             }
             inputIds.put(input, id);
@@ -101,8 +101,8 @@ public class DerivationService {
             long errors = diagnostics.stream().filter(d -> d.severity() == Diagnostic.Severity.ERROR).count();
             if (errors > 0) {
                 String name = store.meta(workspaceId, entry.getValue()).name();
-                throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "Il modello «" + name + "» ha "
-                        + (errors == 1 ? "un errore" : errors + " errori") + ": va corretto prima di derivare.");
+                throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "The model “" + name + "” has "
+                        + (errors == 1 ? "one error" : errors + " errors") + ": it must be fixed before deriving.");
             }
             if (entry.getKey().primary()) {
                 residual.addAll(diagnostics);
@@ -118,7 +118,7 @@ public class DerivationService {
             produced = run(workspaceId, inputIds, scripts.source(profile.script()));
         } catch (EolRuntimeException e) {
             // A script stops with `throw` when its inputs cannot be transformed: the reason is for the user.
-            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "Derivazione non riuscita: " + e.getReason());
+            throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "Derivation failed: " + e.getReason());
         }
 
         // What is derived from a model is kept next to it.

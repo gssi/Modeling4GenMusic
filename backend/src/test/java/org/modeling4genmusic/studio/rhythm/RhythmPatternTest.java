@@ -31,7 +31,7 @@ class RhythmPatternTest {
     void errorNamesTheOffendingToken() {
         assertThat(RhythmPattern.errorOf("8 x 16")).contains("'x'");
         assertThat(RhythmPattern.errorOf("8. 32")).contains("'32'");
-        assertThat(RhythmPattern.errorOf(" ")).contains("vuoto");
+        assertThat(RhythmPattern.errorOf(" ")).contains("empty");
     }
 
     @Test

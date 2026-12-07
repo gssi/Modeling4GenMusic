@@ -79,10 +79,10 @@ public class RuleAssistant {
      */
     public Proposal propose(String workspaceId, String script, String source, String description) {
         if (description == null || description.isBlank()) {
-            throw ApiException.badRequest("Descrivi la regola da scrivere");
+            throw ApiException.badRequest("Describe the rule to write");
         }
         if (source == null) {
-            throw ApiException.badRequest("Manca il testo dello script");
+            throw ApiException.badRequest("The text of the script is missing");
         }
         ScriptContext context = context(script, source);
         Availability availability = availability();
@@ -115,7 +115,7 @@ public class RuleAssistant {
         }
         if (best == null) {
             throw new ApiException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "Il modello non ha prodotto una regola. Prova a descriverla in modo più preciso.");
+                    "The model did not produce a rule. Try describing it more precisely.");
         }
         double seconds = Math.round((System.nanoTime() - start) / 1e8) / 10.0;
         return new Proposal(best.rule(), best.source(), best.line(), best.problems(), best.failures(),

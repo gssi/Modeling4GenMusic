@@ -115,8 +115,8 @@ export function provenanceDecoration(provenance: Provenance) {
   return {
     tints: (elementId: string) => elementTints(provenance, elementId),
     legend: [
-      { tint: 'teacher', label: 'Chiesto dalla docente' },
-      { tint: 'derived', label: 'Derivato da profilo, bisogni o regole' },
+      { tint: 'teacher', label: 'Asked by the teacher' },
+      { tint: 'derived', label: 'Derived from profile, needs or rules' },
     ],
   }
 }
@@ -142,16 +142,16 @@ export async function findProvenance(
 }
 
 export const LINK_LABELS: Record<string, string> = {
-  Refinement: 'Ripreso dalla docente',
-  Derivation: 'Derivato',
-  ConflictFix: 'Conflitto corretto',
-  Resolution: 'Soglia del modello di qualità',
+  Refinement: 'Taken from the teacher',
+  Derivation: 'Derived',
+  ConflictFix: 'Conflict fixed',
+  Resolution: 'Quality model threshold',
 }
 
 export const ORIGIN_LABELS: Record<string, string> = {
-  TEACHER: 'Intento della docente',
-  PROFILE: 'Profilo dell’allievo',
-  NEED_CATALOG: 'Catalogo dei bisogni',
-  QUALITY_MODEL: 'Modello di qualità',
-  RULE_DEFAULT: 'Regola predefinita',
+  TEACHER: 'Teacher’s intent',
+  PROFILE: 'Learner profile',
+  NEED_CATALOG: 'Needs catalog',
+  QUALITY_MODEL: 'Quality model',
+  RULE_DEFAULT: 'Default rule',
 }

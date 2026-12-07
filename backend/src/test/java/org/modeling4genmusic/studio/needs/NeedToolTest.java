@@ -231,13 +231,13 @@ class NeedToolTest {
     @Test
     void aValueIsCheckedAgainstTheKindAndTheBoundsOfItsParameter() {
         assertThat(tool.problemOf(stretch, "9")).isNull();
-        assertThat(tool.problemOf(stretch, "")).isEqualTo("manca il valore");
-        assertThat(tool.problemOf(stretch, "1")).contains("sotto il minimo ammesso (2)");
-        assertThat(tool.problemOf(stretch, "25")).contains("sopra il massimo ammesso (24)");
-        assertThat(tool.problemOf(stretch, "9.5")).contains("non è un numero intero");
-        assertThat(tool.problemOf(stretch, "wide")).contains("non è un numero");
+        assertThat(tool.problemOf(stretch, "")).isEqualTo("the value is missing");
+        assertThat(tool.problemOf(stretch, "1")).contains("below the minimum allowed (2)");
+        assertThat(tool.problemOf(stretch, "25")).contains("above the maximum allowed (24)");
+        assertThat(tool.problemOf(stretch, "9.5")).contains("is not an integer");
+        assertThat(tool.problemOf(stretch, "wide")).contains("is not a number");
         assertThat(tool.problemOf(hand, "LEFT")).isNull();
-        assertThat(tool.problemOf(hand, "MIDDLE")).contains("LEFT o RIGHT");
+        assertThat(tool.problemOf(hand, "MIDDLE")).contains("LEFT or RIGHT");
         EObject rhythm = parameter("figure", "RHYTHM", null, null, null);
         assertThat(tool.problemOf(rhythm, "8. 16")).isNull();
         assertThat(tool.problemOf(rhythm, "8 x")).isNotBlank();
@@ -246,26 +246,26 @@ class NeedToolTest {
     @Test
     void theTargetOfAnEffectMustBeAConcreteClassOfTheRightKind() {
         assertThat(tool.classProblem(type, EXERCISE, "SpanConstraint", "Constraint")).isNull();
-        assertThat(tool.classProblem(type, EXERCISE, "Nothing", "Constraint")).contains("non esiste");
-        assertThat(tool.classProblem(type, EXERCISE, "Constraint", null)).contains("astratta");
-        assertThat(tool.classProblem(type, EXERCISE, "Pattern", "Constraint")).contains("non è un Constraint");
+        assertThat(tool.classProblem(type, EXERCISE, "Nothing", "Constraint")).contains("does not exist");
+        assertThat(tool.classProblem(type, EXERCISE, "Constraint", null)).contains("abstract");
+        assertThat(tool.classProblem(type, EXERCISE, "Pattern", "Constraint")).contains("is not a Constraint");
     }
 
     @Test
     void aBindingMustFitTheFeatureItWrites() {
         assertThat(tool.bindingProblem(type, EXERCISE, "SpanConstraint", "hand", binding("hand", hand, null))).isNull();
         assertThat(tool.bindingProblem(type, EXERCISE, "SpanConstraint", "maxStretchInPosition",
-                binding("maxStretchInPosition", hand, null))).contains("non accetta un parametro di tipo HAND");
+                binding("maxStretchInPosition", hand, null))).contains("does not accept a parameter of kind HAND");
         assertThat(tool.bindingProblem(type, EXERCISE, "SpanConstraint", "reach", binding("reach", stretch, null)))
-                .contains("non è un attributo");
+                .contains("is not an attribute");
         assertThat(tool.bindingProblem(type, EXERCISE, "ExcludesPattern", "pattern.kind",
                 binding("pattern.kind", null, "RHYTHM"))).isNull();
         assertThat(tool.bindingProblem(type, EXERCISE, "ExcludesPattern", "pattern.kind",
-                binding("pattern.kind", null, "NOISE"))).contains("non è un valore");
+                binding("pattern.kind", null, "NOISE"))).contains("is not a value");
         assertThat(tool.bindingProblem(type, EXERCISE, "ExcludesPattern", "pattern.kind",
-                binding("pattern.kind", null, null))).contains("manca il valore");
+                binding("pattern.kind", null, null))).contains("the value is missing");
         assertThat(tool.bindingProblem(type, EXERCISE, "ExcludesPattern", "weight.kind",
-                binding("weight.kind", null, "RHYTHM"))).contains("non è un elemento contenuto singolo");
+                binding("weight.kind", null, "RHYTHM"))).contains("is not a single contained element");
 
         assertThat(tool.isNumeric(type, EXERCISE, "ExerciseSpec", "bars")).isTrue();
         assertThat(tool.isNumeric(type, EXERCISE, "ExerciseSpec", "key")).isFalse();

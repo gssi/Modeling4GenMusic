@@ -72,36 +72,56 @@ export interface CaseData {
   abc: string
 }
 
-async function read(path: string): Promise<Response> {
-  const response = await fetch(path)
-  if (!response.ok) throw new Error(`${path}: ${response.status}`)
-  return response
+declare global {
+  interface Window {
+    /** In the built page: the files of experiment/cases/, as text, under their path. */
+    __CASE_FILES__?: Record<string, string>
+  }
 }
 
-export const loadCases = async (): Promise<CaseEntry[]> => (await read('cases.json')).json()
+/** A file of the cases: the one the page carries in itself, or else the one beside it on the site. */
+async function read(path: string): Promise<string> {
+  const carried = window.__CASE_FILES__?.[path]
+  if (carried !== undefined) return carried
+  const response = await fetch(path)
+  if (!response.ok) throw new Error(`${path}: ${response.status}`)
+  return response.text()
+}
+
+const readJson = async <T>(path: string): Promise<T> => JSON.parse(await read(path)) as T
+
+export const loadCases = (): Promise<CaseEntry[]> => readJson('cases.json')
 
 export async function loadCase(entry: CaseEntry): Promise<CaseData> {
   const [info, requirements, abc] = await Promise.all([
-    read(`${entry.folder}/case.json`).then((r) => r.json()),
-    read(`${entry.folder}/requirements.json`).then((r) => r.json()),
-    read(`${entry.folder}/exercise.abc`).then((r) => r.text()),
+    readJson<CaseInfo>(`${entry.folder}/case.json`),
+    readJson<Requirements>(`${entry.folder}/requirements.json`),
+    read(`${entry.folder}/exercise.abc`),
   ])
   return { entry, info, requirements, abc }
 }
 
 /** The checks, the discarded attempts and the request sent to the music model: researchers only. */
-export const loadResult = async (entry: CaseEntry): Promise<Result> => (await read(`${entry.folder}/result.json`)).json()
+export const loadResult = (entry: CaseEntry): Promise<Result> => readJson(`${entry.folder}/result.json`)
+
+const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1)
+
+/** Where a file of the cases is downloaded from: the page itself, when it carries the file. */
+function address(path: string): string {
+  const carried = window.__CASE_FILES__?.[path]
+  return carried === undefined ? path : `data:application/octet-stream;charset=utf-8,${encodeURIComponent(carried)}`
+}
 
 /** The models of a case that can be downloaded, in the order of the pipeline. */
-export function downloads(entry: CaseEntry): { label: string; href: string }[] {
+export function downloads(entry: CaseEntry): { label: string; href: string; fileName: string }[] {
   const f = entry.folder
   return [
-    { label: 'Exercise (ABC notation)', href: `${f}/exercise.abc` },
-    { label: 'Learner profile (XMI)', href: `${f}/${f}.profile.xmi` },
-    { label: 'Teaching intent (XMI)', href: `${f}/${f}.intent.xmi` },
-    { label: 'Derived exercise spec (XMI)', href: `${f}/${f}.intent.derived.xmi` },
-    { label: 'Derivation trace (XMI)', href: `${f}/${f}.intent.weaving.xmi` },
-    { label: 'Catalog of need types (XMI)', href: 'shared/default.needs.xmi' },
-    { label: 'Requirements (JSON)', href: `${f}/requirements.json` },
-  ]
+    { label: 'Exercise (ABC notation)', path: `${f}/exercise.abc` },
+    { label: 'Learner profile (XMI)', path: `${f}/${f}.profile.xmi` },
+    { label: 'Teaching intent (XMI)', path: `${f}/${f}.intent.xmi` },
+    { label: 'Derived exercise spec (XMI)', path: `${f}/${f}.intent.derived.xmi` },
+    { label: 'Derivation trace (XMI)', path: `${f}/${f}.intent.weaving.xmi` },
+    { label: 'Catalog of need types (XMI)', path: 'shared/default.needs.xmi' },
+    { label: 'Requirements (JSON)', path: `${f}/requirements.json` },
+  ].map(({ label, path }) => ({ label, href: address(path), fileName: fileName(path) }))
 }

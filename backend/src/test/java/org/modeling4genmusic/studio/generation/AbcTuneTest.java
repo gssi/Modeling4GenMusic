@@ -54,12 +54,12 @@ class AbcTuneTest {
 
     @Test
     void rejectsWhatItCannotRead() {
-        assertThatThrownBy(() -> AbcTune.parse("")).hasMessageContaining("vuoto");
+        assertThatThrownBy(() -> AbcTune.parse("")).hasMessageContaining("empty");
         assertThatThrownBy(() -> AbcTune.parse("M:4/4\nC D E F")).hasMessageContaining("K:");
-        assertThatThrownBy(() -> tune("H", "1/8", "C")).hasMessageContaining("tonalità");
-        assertThatThrownBy(() -> tune("C", "1/8", "C2 [K:G] D2")).hasMessageContaining("in mezzo al brano");
-        assertThatThrownBy(() -> tune("C", "1/8", "[CE")).hasMessageContaining("accordo");
-        assertThatThrownBy(() -> tune("C", "1/8", "(5CDEFG")).hasMessageContaining("irregolari");
+        assertThatThrownBy(() -> tune("H", "1/8", "C")).hasMessageContaining("key");
+        assertThatThrownBy(() -> tune("C", "1/8", "C2 [K:G] D2")).hasMessageContaining("in the middle of the tune");
+        assertThatThrownBy(() -> tune("C", "1/8", "[CE")).hasMessageContaining("chord");
+        assertThatThrownBy(() -> tune("C", "1/8", "(5CDEFG")).hasMessageContaining("tuplets");
         assertThatThrownBy(() -> tune("C", "1/8", "C ? D")).hasMessageContaining("'?'");
     }
 

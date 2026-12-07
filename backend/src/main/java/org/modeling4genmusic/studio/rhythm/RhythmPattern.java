@@ -75,12 +75,12 @@ public final class RhythmPattern {
     /** Returns the reason why the expression is not a valid pattern, or null when it is valid. */
     public static String errorOf(String expression) {
         if (expression == null || expression.isBlank()) {
-            return "il pattern è vuoto";
+            return "the pattern is empty";
         }
         for (String text : expression.strip().split("\\s+")) {
             String digits = text.endsWith(".") ? text.substring(0, text.length() - 1) : text;
             if (!DURATIONS.contains(digits)) {
-                return "token non valido '" + text + "' (ammessi: 1, 2, 4, 8, 16, con punto opzionale)";
+                return "invalid token '" + text + "' (allowed: 1, 2, 4, 8, 16, with an optional dot)";
             }
         }
         return null;

@@ -29,15 +29,15 @@ public class BasicExerciseValidator implements ExerciseValidator {
             tune = AbcTune.parse(abc);
         } catch (IllegalArgumentException e) {
             return ValidationReport.of(
-                    List.of(new Check("abc", false, true, "L'ABC non è leggibile: " + e.getMessage())));
+                    List.of(new Check("abc", false, true, "The ABC cannot be read: " + e.getMessage())));
         }
         List<Check> checks = new ArrayList<>();
         int bars = intOf(exerciseSpec, "bars");
         if (bars > 0) {
             int actual = tune.bars().size();
             checks.add(new Check("bars", actual == bars, true,
-                    actual == bars ? "Le battute sono " + bars + ", come richiesto"
-                            : "Le battute sono " + actual + " invece di " + bars));
+                    actual == bars ? "The exercise has " + bars(bars) + ", as requested"
+                            : "The exercise has " + bars(actual) + " instead of " + bars));
         }
         barLength(tune, get(exerciseSpec, "meter")).ifPresent(checks::add);
         for (EObject constraint : children(exerciseSpec, "constraints")) {
@@ -79,20 +79,20 @@ public class BasicExerciseValidator implements ExerciseValidator {
         Optional<Metrics.Metric> metric = Metrics.byName(name);
         if (metric.isEmpty()) {
             return Optional.of(new Check(QUALITY_GOAL, false, false,
-                    label + " " + level + ": la metrica «" + name + "» non è conosciuta, l'obiettivo non è stato misurato"));
+                    label + " " + level + ": the metric “" + name + "” is unknown, the goal was not measured"));
         }
         EObject band = children(dimension, "bands").stream().filter(b -> level != null && level.equals(literal(b, "level")))
                 .findFirst().orElse(null);
         double value = Math.round(metric.get().of(tune) * 100) / 100.0;
         if (band == null) {
-            return Optional.of(new Check(QUALITY_GOAL, false, false, label + " " + level + ": " + name + " vale "
-                    + value + ", ma il modello di qualità non dice che cosa significa " + level));
+            return Optional.of(new Check(QUALITY_GOAL, false, false, label + " " + level + ": " + name + " is "
+                    + value + ", but the quality model does not say what " + level + " means"));
         }
         double min = ((Number) get(band, "min")).doubleValue();
         double max = ((Number) get(band, "max")).doubleValue();
         boolean inside = value >= min - 1e-9 && value <= max + 1e-9;
-        return Optional.of(new Check(QUALITY_GOAL, inside, false, label + " " + level + ": " + name + " vale " + value
-                + (inside ? ", entro " : ", fuori da ") + min + "–" + max));
+        return Optional.of(new Check(QUALITY_GOAL, inside, false, label + " " + level + ": " + name + " is " + value
+                + (inside ? ", within " : ", outside ") + min + "–" + max));
     }
 
     /**
@@ -113,11 +113,11 @@ public class BasicExerciseValidator implements ExerciseValidator {
             }
         }
         if (wrong.isEmpty()) {
-            return Optional.of(new Check("barLength", true, false, "Ogni battuta dura " + text.strip()));
+            return Optional.of(new Check("barLength", true, false, "Every bar lasts " + text.strip()));
         }
         String list = wrong.stream().map(String::valueOf).collect(java.util.stream.Collectors.joining(", "));
-        return Optional.of(new Check("barLength", false, false, (wrong.size() == 1 ? "La battuta " + list + " non dura "
-                : "Le battute " + list + " non durano ") + text.strip()));
+        return Optional.of(new Check("barLength", false, false, (wrong.size() == 1 ? "Bar " + list + " does not last "
+                : "Bars " + list + " do not last ") + text.strip()));
     }
 
     private static Check range(AbcTune tune, EObject constraint, boolean hard) {
@@ -127,12 +127,12 @@ public class BasicExerciseValidator implements ExerciseValidator {
         long outside = notes.stream().filter(n -> n < lowest || n > highest).count();
         if (outside == 0) {
             return new Check("range", true, hard,
-                    "Tutte le note sono nell'estensione MIDI " + lowest + "–" + highest);
+                    "All notes are within the MIDI range " + lowest + "–" + highest);
         }
         int min = notes.stream().mapToInt(Integer::intValue).min().orElse(lowest);
         int max = notes.stream().mapToInt(Integer::intValue).max().orElse(highest);
-        return new Check("range", false, hard, outside + (outside == 1 ? " nota è" : " note sono")
-                + " fuori dall'estensione MIDI " + lowest + "–" + highest + " (l'esercizio va da " + min + " a " + max
+        return new Check("range", false, hard, outside + (outside == 1 ? " note is" : " notes are")
+                + " outside the MIDI range " + lowest + "–" + highest + " (the exercise goes from " + min + " to " + max
                 + ")");
     }
 
@@ -140,16 +140,16 @@ public class BasicExerciseValidator implements ExerciseValidator {
     private static Check handSpan(AbcTune tune, EObject constraint, boolean hard) {
         int limit = intOf(constraint, "maxSimultaneousSemitones");
         String hand = handName(constraint);
-        String reach = "l'apertura della mano " + hand + " (" + limit + " semitoni, " + IntervalPattern.nameOf(limit) + ")";
+        String reach = "the " + hand + " hand span (" + limit + " semitones, " + IntervalPattern.nameOf(limit) + ")";
         int widest = tune.notes().stream().mapToInt(AbcTune.Event::span).max().orElse(0);
         if (widest == 0) {
-            return new Check("handSpan", true, hard, "Non ci sono note simultanee: " + reach + " è rispettata");
+            return new Check("handSpan", true, hard, "There are no simultaneous notes: " + reach + " is respected");
         }
         return widest <= limit
-                ? new Check("handSpan", true, hard, "L'accordo più ampio copre " + widest + " semitoni ("
-                        + IntervalPattern.nameOf(widest) + "), entro " + reach)
-                : new Check("handSpan", false, hard, "Un accordo copre " + widest + " semitoni ("
-                        + IntervalPattern.nameOf(widest) + "), oltre " + reach);
+                ? new Check("handSpan", true, hard, "The widest chord spans " + widest + " semitones ("
+                        + IntervalPattern.nameOf(widest) + "), within " + reach)
+                : new Check("handSpan", false, hard, "A chord spans " + widest + " semitones ("
+                        + IntervalPattern.nameOf(widest) + "), beyond " + reach);
     }
 
     /** A melodic leap wider than the hand opens is playable by moving the hand: counted, never a failure. */
@@ -162,15 +162,15 @@ public class BasicExerciseValidator implements ExerciseValidator {
                 changes++;
             }
         }
-        String leaps = "salti melodici oltre " + limit + " semitoni (" + IntervalPattern.nameOf(limit) + ")";
+        String leaps = "melodic leaps beyond " + limit + " semitones (" + IntervalPattern.nameOf(limit) + ")";
         return new Check("positionChanges", true, false,
-                changes == 0 ? "Nessun cambio di posizione della mano " + handName(constraint) + ": non ci sono " + leaps
-                        : (changes == 1 ? "1 cambio" : changes + " cambi") + " di posizione della mano "
-                                + handName(constraint) + ": " + leaps);
+                changes == 0 ? "No change of position of the " + handName(constraint) + " hand: there are no " + leaps
+                        : (changes == 1 ? "1 change" : changes + " changes") + " of position of the "
+                                + handName(constraint) + " hand: " + leaps);
     }
 
     private static String handName(EObject constraint) {
-        return "LEFT".equals(literal(constraint, "hand")) ? "sinistra" : "destra";
+        return "LEFT".equals(literal(constraint, "hand")) ? "left" : "right";
     }
 
     private static Check pattern(AbcTune tune, EObject constraint, boolean hard, boolean required) {
@@ -179,26 +179,30 @@ public class BasicExerciseValidator implements ExerciseValidator {
         String expression = pattern == null ? null : (String) get(pattern, "expression");
         String kind = pattern == null ? null : literal(pattern, "kind");
         if (pattern == null || !"RHYTHM".equals(kind)) {
-            return new Check(name, true, false, "Pattern di tipo " + kind + " non verificato: sono controllati solo quelli ritmici");
+            return new Check(name, true, false, "Pattern of kind " + kind + " not checked: only rhythm patterns are verified");
         }
         if (!RhythmPattern.isValid(expression)) {
             return new Check(name, false, hard,
-                    "Pattern ritmico non valido '" + expression + "': " + RhythmPattern.errorOf(expression));
+                    "Invalid rhythm pattern '" + expression + "': " + RhythmPattern.errorOf(expression));
         }
         int occurrences = occurrences(tune, RhythmPattern.parse(expression));
         if (required) {
             int minimum = Math.max(1, intOf(constraint, "minOccurrences"));
             boolean passed = occurrences >= minimum;
-            return new Check(name, passed, hard, "Il pattern '" + expression + "' compare " + times(occurrences)
-                    + (passed ? "" : ", meno di") + (passed ? " (richieste almeno " + minimum + ")" : " " + minimum + " richieste"));
+            return new Check(name, passed, hard, "The pattern '" + expression + "' occurs " + times(occurrences)
+                    + (passed ? " (at least " + minimum + " required)" : ", fewer than the " + minimum + " required"));
         }
         return new Check(name, occurrences == 0, hard, occurrences == 0
-                ? "Il pattern escluso '" + expression + "' non compare"
-                : "Il pattern escluso '" + expression + "' compare " + times(occurrences));
+                ? "The excluded pattern '" + expression + "' does not occur"
+                : "The excluded pattern '" + expression + "' occurs " + times(occurrences));
     }
 
     private static String times(int n) {
-        return n == 1 ? "1 volta" : n + " volte";
+        return n == 1 ? "1 time" : n + " times";
+    }
+
+    private static String bars(int n) {
+        return n == 1 ? "1 bar" : n + " bars";
     }
 
     static int occurrences(AbcTune tune, RhythmPattern pattern) {

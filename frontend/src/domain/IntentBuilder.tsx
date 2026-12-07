@@ -10,23 +10,23 @@ import { modelPath } from '../app/folders'
 
 const PROFILE = 'http://music/profile'
 const CONSTRAINT_LABELS: Record<string, string> = {
-  ContainsPattern: 'Deve contenere un pattern',
-  ExcludesPattern: 'Non deve contenere un pattern',
-  RangeConstraint: 'Estensione delle note',
-  RenderConstraint: 'Dimensione del pentagramma',
-  SpanConstraint: 'Apertura della mano',
+  ContainsPattern: 'Must contain a pattern',
+  ExcludesPattern: 'Must not contain a pattern',
+  RangeConstraint: 'Note range',
+  RenderConstraint: 'Staff size',
+  SpanConstraint: 'Hand span',
 }
-const LEVEL_LABELS: Record<string, string> = { LOW: 'Bassa', MEDIUM: 'Media', HIGH: 'Alta' }
-const STRENGTH_LABELS: Record<string, string> = { HARD: 'Obbligatorio', SOFT: 'Preferibile' }
-const HAND_LABELS: Record<string, string> = { LEFT: 'Sinistra', RIGHT: 'Destra' }
-const KIND_LABELS: Record<string, string> = { RHYTHM: 'Ritmico', INTERVAL: 'Intervallare', HARMONY: 'Armonico' }
+const LEVEL_LABELS: Record<string, string> = { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' }
+const STRENGTH_LABELS: Record<string, string> = { HARD: 'Required', SOFT: 'Preferred' }
+const HAND_LABELS: Record<string, string> = { LEFT: 'Left', RIGHT: 'Right' }
+const KIND_LABELS: Record<string, string> = { RHYTHM: 'Rhythmic', INTERVAL: 'Intervallic', HARMONY: 'Harmonic' }
 
 function PatternFields({ form, owner }: { form: ReturnType<typeof useModelForm>; owner: ModelObject }) {
   const pattern = owner.contents.pattern?.[0]
   if (!pattern) {
     return (
       <button type="button" onClick={() => form.add('Pattern', { id: owner.id, feature: 'pattern' }, { kind: 'RHYTHM' })}>
-        Indica il pattern
+        Set the pattern
       </button>
     )
   }
@@ -34,24 +34,24 @@ function PatternFields({ form, owner }: { form: ReturnType<typeof useModelForm>;
   const intervals = parseIntervals(String(pattern.attributes.expression ?? ''))
   return (
     <>
-      <Field label="Tipo di pattern">
+      <Field label="Pattern type">
         {(id) => <Select id={id} value={pattern.attributes.kind} options={form.literals('Pattern', 'kind')} labels={KIND_LABELS} onChange={(v) => form.set(pattern.id, 'kind', v)} />}
       </Field>
       <div className="field is-wide">
         <span className="field-label">Pattern</span>
         {rhythmic ? (
-          <RhythmInput label="Espressione del pattern" value={pattern.attributes.expression} onChange={(v) => form.set(pattern.id, 'expression', v)} />
+          <RhythmInput label="Pattern expression" value={pattern.attributes.expression} onChange={(v) => form.set(pattern.id, 'expression', v)} />
         ) : pattern.attributes.kind === 'INTERVAL' ? (
           <>
-            <TextInput label="Espressione del pattern" value={pattern.attributes.expression} onChange={(v) => form.set(pattern.id, 'expression', v)} />
+            <TextInput label="Pattern expression" value={pattern.attributes.expression} onChange={(v) => form.set(pattern.id, 'expression', v)} />
             <p className={intervals.ok ? 'hint' : 'field-error'}>
               {intervals.ok
-                ? `${INTERVAL_HINT} Salto più ampio: ${intervalName(maxLeap(intervals.steps))}.`
-                : `Pattern non valido: ${intervals.error}.`}
+                ? `${INTERVAL_HINT} Widest leap: ${intervalName(maxLeap(intervals.steps))}.`
+                : `Invalid pattern: ${intervals.error}.`}
             </p>
           </>
         ) : (
-          <TextInput label="Espressione del pattern" value={pattern.attributes.expression} onChange={(v) => form.set(pattern.id, 'expression', v)} />
+          <TextInput label="Pattern expression" value={pattern.attributes.expression} onChange={(v) => form.set(pattern.id, 'expression', v)} />
         )}
       </div>
     </>
@@ -74,9 +74,9 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
   if (!spec || spec.eClass !== 'ExerciseSpec') {
     return (
       <div className="form-view">
-        <p>Questo esercizio è ancora vuoto.</p>
+        <p>This exercise is still empty.</p>
         <button type="button" className="primary" onClick={() => form.add('ExerciseSpec', null, { meter: '4/4', bars: 8 })}>
-          Inizia l’intento
+          Start the intent
         </button>
       </div>
     )
@@ -119,9 +119,9 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
   return (
     <div className="form-view">
       <section>
-        <h2>Esercizio</h2>
+        <h2>Exercise</h2>
         <div className="form-grid">
-          <Field label="Allievo" hint={learners.length ? undefined : 'Crea prima un profilo: l’intento è pensato per un allievo.'}>
+          <Field label="Learner" hint={learners.length ? undefined : 'Create a profile first: the intent is written for a learner.'}>
             {(id) => (
               <select
                 id={id}
@@ -131,7 +131,7 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
                   form.setRef(spec.id, 'learner', chosen ? { model: chosen.model, id: chosen.id } : null)
                 }}
               >
-                <option value="">Nessuno</option>
+                <option value="">None</option>
                 {learnerRef && !learners.some((l) => l.key === learnerKey) && <option value={learnerKey}>{learnerRef.id}</option>}
                 {learners.map((l) => (
                   <option key={l.key} value={l.key}>
@@ -141,64 +141,64 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
               </select>
             )}
           </Field>
-          <Field label="Tonalità" hint="Come in ABC: G, Dm, Bb…">
+          <Field label="Key" hint="As in ABC: G, Dm, Bb…">
             {(id) => <TextInput id={id} value={a.key} onChange={(v) => form.set(spec.id, 'key', v)} />}
           </Field>
-          <Field label="Metro">{(id) => <TextInput id={id} value={a.meter} onChange={(v) => form.set(spec.id, 'meter', v)} />}</Field>
-          <Field label="Battute">{(id) => <NumberInput id={id} integer value={a.bars} onChange={(v) => form.set(spec.id, 'bars', v ?? 0)} />}</Field>
-          <Field label="Tempo richiesto (bpm)">
+          <Field label="Meter">{(id) => <TextInput id={id} value={a.meter} onChange={(v) => form.set(spec.id, 'meter', v)} />}</Field>
+          <Field label="Bars">{(id) => <NumberInput id={id} integer value={a.bars} onChange={(v) => form.set(spec.id, 'bars', v ?? 0)} />}</Field>
+          <Field label="Requested tempo (bpm)">
             {(id) => <NumberInput id={id} integer value={a.requestedBpm} onChange={(v) => form.set(spec.id, 'requestedBpm', v ?? 0)} />}
           </Field>
         </div>
       </section>
 
       <section>
-        <h2>Vincoli</h2>
+        <h2>Constraints</h2>
         <p className="hint">{RHYTHM_HINT}</p>
-        {constraints.length === 0 && <p className="hint">Nessun vincolo. Aggiungine uno per dire cosa l’esercizio deve o non deve contenere.</p>}
+        {constraints.length === 0 && <p className="hint">No constraints. Add one to say what the exercise must or must not contain.</p>}
         {constraints.map((constraint) => (
           <div key={constraint.id} className="form-card">
             <div className="form-row-head">
               <h3>{CONSTRAINT_LABELS[constraint.eClass] ?? constraint.eClass}</h3>
-              <button type="button" className="icon" aria-label={`Elimina il vincolo ${constraint.id}`} onClick={() => form.remove(constraint.id)}>
+              <button type="button" className="icon" aria-label={`Delete the constraint ${constraint.id}`} onClick={() => form.remove(constraint.id)}>
                 ×
               </button>
             </div>
             <div className="form-grid">
               {(constraint.eClass === 'ContainsPattern' || constraint.eClass === 'ExcludesPattern') && <PatternFields form={form} owner={constraint} />}
               {constraint.eClass === 'ContainsPattern' && (
-                <Field label="Almeno quante volte">
+                <Field label="At least how many times">
                   {(id) => <NumberInput id={id} integer value={constraint.attributes.minOccurrences} onChange={(v) => form.set(constraint.id, 'minOccurrences', v ?? 1)} />}
                 </Field>
               )}
               {constraint.eClass === 'RangeConstraint' && (
                 <>
-                  <Field label="Nota più grave">{(id) => <NoteSelect id={id} value={constraint.attributes.lowestMidi} onChange={(v) => form.set(constraint.id, 'lowestMidi', v)} />}</Field>
-                  <Field label="Nota più acuta">{(id) => <NoteSelect id={id} value={constraint.attributes.highestMidi} onChange={(v) => form.set(constraint.id, 'highestMidi', v)} />}</Field>
+                  <Field label="Lowest note">{(id) => <NoteSelect id={id} value={constraint.attributes.lowestMidi} onChange={(v) => form.set(constraint.id, 'lowestMidi', v)} />}</Field>
+                  <Field label="Highest note">{(id) => <NoteSelect id={id} value={constraint.attributes.highestMidi} onChange={(v) => form.set(constraint.id, 'highestMidi', v)} />}</Field>
                 </>
               )}
               {constraint.eClass === 'SpanConstraint' && (
                 <>
-                  <Field label="Mano">
+                  <Field label="Hand">
                     {(id) => <Select id={id} value={constraint.attributes.hand} options={form.literals('SpanConstraint', 'hand')} labels={HAND_LABELS} onChange={(v) => form.set(constraint.id, 'hand', v)} />}
                   </Field>
-                  <Field label="Intervallo massimo tra note insieme (semitoni)">
+                  <Field label="Widest interval between simultaneous notes (semitones)">
                     {(id) => <NumberInput id={id} integer value={constraint.attributes.maxSimultaneousSemitones} onChange={(v) => form.set(constraint.id, 'maxSimultaneousSemitones', v ?? 0)} />}
                   </Field>
-                  <Field label="Salto massimo senza spostare la mano (semitoni)">
+                  <Field label="Widest leap without moving the hand (semitones)">
                     {(id) => <NumberInput id={id} integer value={constraint.attributes.maxStretchInPosition} onChange={(v) => form.set(constraint.id, 'maxStretchInPosition', v ?? 0)} />}
                   </Field>
                 </>
               )}
               {constraint.eClass === 'RenderConstraint' && (
-                <Field label="Ingrandimento del pentagramma">
+                <Field label="Staff magnification">
                   {(id) => <NumberInput id={id} value={constraint.attributes.staffScale} onChange={(v) => form.set(constraint.id, 'staffScale', v ?? 1)} />}
                 </Field>
               )}
               <div className="field">
-                <span className="field-label">Forza</span>
+                <span className="field-label">Strength</span>
                 <Segmented
-                  legend={`Forza del vincolo ${constraint.id}`}
+                  legend={`Strength of the constraint ${constraint.id}`}
                   value={constraint.attributes.strength}
                   options={form.literals(constraint.eClass, 'strength')}
                   labels={STRENGTH_LABELS}
@@ -209,8 +209,8 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
           </div>
         ))}
         <div className="form-add">
-          <select aria-label="Tipo di vincolo da aggiungere" value={newConstraint} onChange={(e) => setNewConstraint(e.target.value)}>
-            <option value="">Scegli il tipo di vincolo…</option>
+          <select aria-label="Constraint type to add" value={newConstraint} onChange={(e) => setNewConstraint(e.target.value)}>
+            <option value="">Choose the constraint type…</option>
             {constraintTypes.map((type) => (
               <option key={type} value={type}>
                 {CONSTRAINT_LABELS[type] ?? type}
@@ -225,18 +225,18 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
               setNewConstraint('')
             }}
           >
-            Aggiungi vincolo
+            Add constraint
           </button>
         </div>
       </section>
 
       <section>
-        <h2>Obiettivi di qualità</h2>
-        <p className="hint">Quanto deve essere impegnativo l’esercizio. Le dimensioni disponibili sono quelle del modello di qualità scelto.</p>
-        <Field label="Modello di qualità" hint={qualityModels.length ? undefined : 'Nessun modello di qualità nel workspace: creane o importane uno per fissare obiettivi.'}>
+        <h2>Quality goals</h2>
+        <p className="hint">How demanding the exercise must be. The available dimensions are those of the chosen quality model.</p>
+        <Field label="Quality model" hint={qualityModels.length ? undefined : 'No quality model in the workspace: create or import one to set goals.'}>
           {(id) => (
             <select id={id} value={qualityRef?.model ?? ''} onChange={(e) => chooseQuality(e.target.value)}>
-              <option value="">Nessuno</option>
+              <option value="">None</option>
               {qualityRef?.model && !qualityModels.some((m) => m.id === qualityRef.model) && <option value={qualityRef.model}>{qualityRef.model}</option>}
               {qualityModels.map((m) => (
                 <option key={m.id} value={m.id}>
@@ -246,7 +246,7 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
             </select>
           )}
         </Field>
-        {quality && goals.length === 0 && <p className="hint">Nessun obiettivo. Per le dimensioni che non indichi vale ciò che dice il modello di qualità.</p>}
+        {quality && goals.length === 0 && <p className="hint">No goals. For the dimensions you do not set, what the quality model says applies.</p>}
         {goals.map((goal) => {
           const dimension = dimensionOf(goal, quality)
           const title = dimension?.label ?? goal.references.dimension?.[0]?.id ?? goal.id
@@ -254,19 +254,19 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
           return (
             <div key={goal.id} className="form-goal">
               <select
-                aria-label={`Dimensione dell’obiettivo ${goal.id}`}
+                aria-label={`Dimension of the goal ${goal.id}`}
                 value={dimension?.id ?? ''}
                 onChange={(e) => quality && form.setRef(goal.id, 'dimension', { model: quality.model, id: e.target.value })}
               >
-                {!dimension && <option value="">{title} (non nel modello di qualità)</option>}
+                {!dimension && <option value="">{title} (not in the quality model)</option>}
                 {choices.map((d) => (
                   <option key={d.id} value={d.id}>
                     {d.label}
                   </option>
                 ))}
               </select>
-              <Segmented legend={`Livello di ${title}`} value={goal.attributes.level ?? 'LOW'} options={form.literals('QualityGoal', 'level')} labels={LEVEL_LABELS} onChange={(v) => form.set(goal.id, 'level', v)} />
-              <button type="button" className="icon" aria-label={`Elimina l’obiettivo ${title}`} onClick={() => form.remove(goal.id)}>
+              <Segmented legend={`Level of ${title}`} value={goal.attributes.level ?? 'LOW'} options={form.literals('QualityGoal', 'level')} labels={LEVEL_LABELS} onChange={(v) => form.set(goal.id, 'level', v)} />
+              <button type="button" className="icon" aria-label={`Delete the goal ${title}`} onClick={() => form.remove(goal.id)}>
                 ×
               </button>
               {dimension?.description && <p className="hint form-goal-note">{dimension.description}</p>}
@@ -278,7 +278,7 @@ export function IntentBuilder({ modelId }: { modelId: string }) {
           disabled={!quality || free.length === 0}
           onClick={() => quality && free[0] && form.insert({ id: spec.id, feature: 'qualityGoals' }, newGoal(form.newId('QualityGoal'), quality, free[0], 'MEDIUM'))}
         >
-          Aggiungi obiettivo di qualità
+          Add quality goal
         </button>
       </section>
     </div>

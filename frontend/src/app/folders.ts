@@ -1,7 +1,8 @@
 import type { ModelHeader } from '../api/types'
+import { readStored, writeStored } from './storage'
 
 /**
- * Folders of the workspace. A folder is named by its whole path (`Classe 3/Giulia`); the ones at the
+ * Folders of the workspace. A folder is named by its whole path (`Class 3/Giulia`); the ones at the
  * top are the projects. It is kept by the server on its own, so it can be empty.
  */
 export interface FolderNode {
@@ -29,7 +30,7 @@ export function folderDepth(path: string): number {
   return path ? path.split('/').length : 0
 }
 
-/** The path as it is read: «Classe 3 / Giulia». */
+/** The path as it is read: “Class 3 / Giulia”. */
 export function folderLabel(path: string): string {
   return path.split('/').join(' / ')
 }
@@ -58,7 +59,7 @@ export function folderTree(models: ModelHeader[], folders: string[] = []): Folde
       if (!child) {
         child = { name: level, path: node.path ? `${node.path}/${level}` : level, models: [], children: [] }
         node.children.push(child)
-        node.children.sort((a, b) => a.name.localeCompare(b.name, 'it', { numeric: true }))
+        node.children.sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true }))
       }
       node = child
     }
@@ -83,9 +84,9 @@ export function countModels(node: FolderNode): number {
  * lead to them. A folder whose own name contains it is kept with all it holds.
  */
 export function filterTree(tree: FolderNode, query: string): FolderNode {
-  const text = query.trim().toLocaleLowerCase('it')
+  const text = query.trim().toLocaleLowerCase('en')
   if (!text) return tree
-  const has = (name: string) => name.toLocaleLowerCase('it').includes(text)
+  const has = (name: string) => name.toLocaleLowerCase('en').includes(text)
   const filter = (node: FolderNode): FolderNode => ({
     ...node,
     models: node.models.filter((m) => has(m.name)),
@@ -98,7 +99,7 @@ export function filterTree(tree: FolderNode, query: string): FolderNode {
   return filter(tree)
 }
 
-/** A model with where it is: «Classe 3 / Giulia / Scala di Do». */
+/** A model with where it is: “Class 3 / Giulia / C major scale”. */
 export function modelPath(model: Pick<ModelHeader, 'name' | 'folder'>): string {
   const folder = folderPath(model.folder)
   return folder ? `${folderLabel(folder)} / ${model.name}` : model.name
@@ -143,7 +144,7 @@ const CLOSED_KEY = 'studio.folders.closed'
 
 export function readClosedFolders(): string[] {
   try {
-    const stored: unknown = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]')
+    const stored: unknown = JSON.parse(readStored(CLOSED_KEY) ?? '[]')
     return Array.isArray(stored) ? stored.filter((p): p is string => typeof p === 'string') : []
   } catch {
     return []
@@ -151,9 +152,5 @@ export function readClosedFolders(): string[] {
 }
 
 export function writeClosedFolders(paths: string[]): void {
-  try {
-    localStorage.setItem(CLOSED_KEY, JSON.stringify(paths))
-  } catch {
-    // the panel still works, it only forgets which folders were closed
-  }
+  writeStored(CLOSED_KEY, JSON.stringify(paths))
 }

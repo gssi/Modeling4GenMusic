@@ -86,7 +86,7 @@ export function WorkspacePanel() {
   useEffect(() => {
     if (!revealed) return
     reveal(revealed.path)
-    const frame = scrollTo(`[aria-label="Cartella ${CSS.escape(revealed.path)}"]`)
+    const frame = scrollTo(`[aria-label="Folder ${CSS.escape(revealed.path)}"]`)
     return () => cancelAnimationFrame(frame)
   }, [revealed, reveal])
 
@@ -118,9 +118,9 @@ export function WorkspacePanel() {
     const from = item.node.path
     const parent = parentFolder(from)
     if (name.includes('/')) {
-      notify({ kind: 'error', text: 'Il nome di una cartella non può contenere «/».' })
+      notify({ kind: 'error', text: 'A folder name cannot contain “/”.' })
     } else if (folders.includes(parent ? `${parent}/${name}` : name)) {
-      notify({ kind: 'error', text: `Qui c’è già una cartella «${name}».` })
+      notify({ kind: 'error', text: `There is already a folder “${name}” here.` })
     } else {
       const to = parent ? `${parent}/${name}` : name
       void moveFolder(from, to).then((done) => done && keepClosed((list) => list.map((p) => movedPath(p, from, to))))
@@ -130,31 +130,31 @@ export function WorkspacePanel() {
   const menuItems = (target: MenuTarget): MenuItem[] => {
     if (target.kind === 'workspace') {
       return [
-        { label: 'Nuovo modello…', onSelect: () => setAsked({ kind: 'new-model', folder: '' }) },
-        { label: 'Nuovo progetto…', onSelect: () => setAsked({ kind: 'new-folder', parent: tree }) },
-        { label: 'Importa XMI o YAML…', onSelect: () => chooseFiles('') },
+        { label: 'New model…', onSelect: () => setAsked({ kind: 'new-model', folder: '' }) },
+        { label: 'New project…', onSelect: () => setAsked({ kind: 'new-folder', parent: tree }) },
+        { label: 'Import XMI or YAML…', onSelect: () => chooseFiles('') },
       ]
     }
     if (target.kind === 'model') {
       return [
-        { label: 'Apri', onSelect: () => void openModel(target.model.id) },
-        { label: 'Rinomina', separated: true, onSelect: () => setRenaming(target.model.id) },
-        { label: 'Sposta in…', onSelect: () => setAsked({ kind: 'move', item: target }) },
-        { label: 'Elimina…', danger: true, separated: true, onSelect: () => setAsked({ kind: 'delete-model', model: target.model }) },
+        { label: 'Open', onSelect: () => void openModel(target.model.id) },
+        { label: 'Rename', separated: true, onSelect: () => setRenaming(target.model.id) },
+        { label: 'Move to…', onSelect: () => setAsked({ kind: 'move', item: target }) },
+        { label: 'Delete…', danger: true, separated: true, onSelect: () => setAsked({ kind: 'delete-model', model: target.model }) },
       ]
     }
     const { node } = target
     return [
-      { label: 'Nuovo modello…', onSelect: () => setAsked({ kind: 'new-model', folder: node.path }) },
+      { label: 'New model…', onSelect: () => setAsked({ kind: 'new-model', folder: node.path }) },
       {
-        label: 'Nuova cartella…',
+        label: 'New folder…',
         disabled: folderDepth(node.path) >= MAX_FOLDER_DEPTH,
         onSelect: () => setAsked({ kind: 'new-folder', parent: node }),
       },
-      { label: 'Importa XMI o YAML qui…', onSelect: () => chooseFiles(node.path) },
-      { label: 'Rinomina', separated: true, onSelect: () => setRenaming(node.path) },
-      { label: 'Sposta in…', onSelect: () => setAsked({ kind: 'move', item: target }) },
-      { label: 'Elimina…', danger: true, separated: true, onSelect: () => setAsked({ kind: 'delete-folder', node }) },
+      { label: 'Import XMI or YAML here…', onSelect: () => chooseFiles(node.path) },
+      { label: 'Rename', separated: true, onSelect: () => setRenaming(node.path) },
+      { label: 'Move to…', onSelect: () => setAsked({ kind: 'move', item: target }) },
+      { label: 'Delete…', danger: true, separated: true, onSelect: () => setAsked({ kind: 'delete-folder', node }) },
     ]
   }
 
@@ -207,7 +207,7 @@ export function WorkspacePanel() {
     <nav
       ref={panel}
       className={`workspace${dropTarget === '' ? ' is-drop' : ''}`}
-      aria-label="Modelli del workspace"
+      aria-label="Workspace models"
       {...dropZone('')}
       onDragLeave={(e) => {
         if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) setDropTarget(null)
@@ -221,16 +221,16 @@ export function WorkspacePanel() {
       <div className="workspace-head">
         <div className="workspace-title">
           <h2>Workspace</h2>
-          <button type="button" title="Carica modelli da file XMI o YAML" onClick={() => chooseFiles('')}>
-            Importa
+          <button type="button" title="Load models from XMI or YAML files" onClick={() => chooseFiles('')}>
+            Import
           </button>
         </div>
         <div className="workspace-tools">
           <button type="button" className="primary" onClick={() => setAsked({ kind: 'new-model', folder: '' })}>
-            Nuovo modello
+            New model
           </button>
           <button type="button" onClick={() => setAsked({ kind: 'new-folder', parent: tree })}>
-            Nuovo progetto
+            New project
           </button>
         </div>
         <input
@@ -249,8 +249,8 @@ export function WorkspacePanel() {
           <input
             type="search"
             className="workspace-search"
-            aria-label="Cerca tra i modelli"
-            placeholder="Cerca per nome"
+            aria-label="Search the models"
+            placeholder="Search by name"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -260,21 +260,21 @@ export function WorkspacePanel() {
         )}
       </div>
 
-      {empty && <p className="hint">Il workspace è vuoto. Crea un progetto per raccogliere i modelli che vanno insieme, oppure importa un file XMI o YAML.</p>}
-      {nothingFound && <p className="hint">Nessun modello o cartella con «{query.trim()}» nel nome.</p>}
+      {empty && <p className="hint">The workspace is empty. Create a project to gather the models that belong together, or import an XMI or YAML file.</p>}
+      {nothingFound && <p className="hint">No model or folder with “{query.trim()}” in its name.</p>}
       {shown.children.map((child) => (
         <FolderRows key={child.path} node={child} {...rows} />
       ))}
       {shown.models.length > 0 && (
-        <section className="workspace-loose" aria-label="Modelli fuori dai progetti">
-          {shown.children.length > 0 && <h3>Fuori dai progetti</h3>}
+        <section className="workspace-loose" aria-label="Models outside projects">
+          {shown.children.length > 0 && <h3>Outside projects</h3>}
           <ModelRows models={shown.models} depth={0} {...rows} />
         </section>
       )}
 
       {menu && (
         <ContextMenu
-          label={menu.target.kind === 'model' ? `Azioni su ${menu.target.model.name}` : menu.target.kind === 'folder' ? `Azioni su ${menu.target.node.path}` : 'Azioni sul workspace'}
+          label={menu.target.kind === 'model' ? `Actions on ${menu.target.model.name}` : menu.target.kind === 'folder' ? `Actions on ${menu.target.node.path}` : 'Workspace actions'}
           x={menu.x}
           y={menu.y}
           items={menuItems(menu.target)}
@@ -287,9 +287,9 @@ export function WorkspacePanel() {
       )}
       {moving && (
         <MoveDialog
-          what={moving.kind === 'model' ? `il modello «${moving.model.name}»` : `${moving.node.path.includes('/') ? 'la cartella' : 'il progetto'} «${moving.node.name}»`}
+          what={moving.kind === 'model' ? `the model “${moving.model.name}”` : `${moving.node.path.includes('/') ? 'the folder' : 'the project'} “${moving.node.name}”`}
           destinations={['', ...paths].filter((path) => canMove(tree, movable(moving), path))}
-          top={moving.kind === 'model' ? 'Fuori dai progetti' : 'In cima al workspace, come progetto'}
+          top={moving.kind === 'model' ? 'Outside projects' : 'At the top of the workspace, as a project'}
           onMove={(target) => void move(moving, target)}
           onClose={() => setAsked(null)}
         />
