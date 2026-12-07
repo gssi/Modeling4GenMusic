@@ -1,0 +1,6 @@
+{
+  "name" : "c2.intent.weaving",
+  "metamodel" : "http://music/weaving",
+  "version" : 1,
+  "folder" : "C2"
+}

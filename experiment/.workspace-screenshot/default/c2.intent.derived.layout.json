@@ -1,0 +1,60 @@
+{
+  "nodes" : {
+    "spec" : {
+      "x" : 12,
+      "y" : 424
+    },
+    "c_contains_1" : {
+      "x" : 351,
+      "y" : 184
+    },
+    "c_contains_1_pattern" : {
+      "x" : 766,
+      "y" : 195
+    },
+    "c_excludes_1" : {
+      "x" : 351,
+      "y" : 326
+    },
+    "c_excludes_1_pattern" : {
+      "x" : 766,
+      "y" : 326
+    },
+    "c_range_1" : {
+      "x" : 328,
+      "y" : 446
+    },
+    "c_render_1" : {
+      "x" : 328,
+      "y" : 610
+    },
+    "c_span_1" : {
+      "x" : 328,
+      "y" : 752
+    },
+    "qg_rhythmic_complexity" : {
+      "x" : 328,
+      "y" : 938
+    },
+    "qg_melodic_complexity" : {
+      "x" : 332,
+      "y" : 1036
+    },
+    "proxy:c2.profile#giulia" : {
+      "x" : 328,
+      "y" : 12
+    },
+    "proxy:piano.quality#piano_quality" : {
+      "x" : 328,
+      "y" : 98
+    },
+    "proxy:piano.quality#RhythmicComplexity" : {
+      "x" : 766,
+      "y" : 944
+    },
+    "proxy:piano.quality#MelodicComplexity" : {
+      "x" : 766,
+      "y" : 1042
+    }
+  }
+}

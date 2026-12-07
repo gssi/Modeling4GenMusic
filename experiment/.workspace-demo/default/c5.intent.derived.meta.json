@@ -1,0 +1,7 @@
+{
+  "name" : "c5.intent.derived",
+  "metamodel" : "http://music/exercise",
+  "version" : 1,
+  "role" : "derived",
+  "folder" : "Experiment/C5"
+}

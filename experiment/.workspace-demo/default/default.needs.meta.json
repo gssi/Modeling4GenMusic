@@ -1,0 +1,6 @@
+{
+  "name" : "default.needs",
+  "metamodel" : "http://music/needs",
+  "version" : 1,
+  "folder" : "Shared"
+}

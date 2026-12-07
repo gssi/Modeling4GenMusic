@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nd:NeedCatalog xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:nd="http://music/needs" xmi:id="needs" name="Basic needs">
+  <types xmi:id="LowVision" name="LowVision" label="Low vision" description="An enlarged staff is needed.">
+    <parameters xmi:id="LowVision_minStaffScale" name="minStaffScale" label="Minimum staff enlargement" kind="DECIMAL" min="1.0" max="4.0" defaultValue="1.5"/>
+    <effects xsi:type="nd:ConstraintEffect" xmi:id="LowVision_render" rationale="Low vision: the staff must be enlarged at least {minStaffScale} times" constraintClass="RenderConstraint">
+      <bindings xmi:id="LowVision_render_staffScale" parameter="LowVision_minStaffScale" feature="staffScale"/>
+    </effects>
+  </types>
+  <types xmi:id="HandSpanLimit" name="HandSpanLimit" label="Hand span limit" description="How far the hand opens comfortably on the keyboard. It is a stable limit, not a goal.">
+    <parameters xmi:id="HandSpanLimit_hand" name="hand" label="Hand" kind="HAND" defaultValue="RIGHT"/>
+    <parameters xmi:id="HandSpanLimit_maxStretchSemitones" name="maxStretchSemitones" label="Maximum span" kind="INTERVAL" min="2.0" max="24.0" defaultValue="12"/>
+    <parameters xmi:id="HandSpanLimit_handSpanCm" name="handSpanCm" label="Size in cm" kind="DECIMAL" required="false" min="1.0"/>
+    <effects xsi:type="nd:ConstraintEffect" xmi:id="HandSpanLimit_span" rationale="Hand span limit of the {hand} hand: at most {maxStretchSemitones}" constraintClass="SpanConstraint">
+      <bindings xmi:id="HandSpanLimit_span_hand" parameter="HandSpanLimit_hand" feature="hand"/>
+      <bindings xmi:id="HandSpanLimit_span_chord" parameter="HandSpanLimit_maxStretchSemitones" feature="maxSimultaneousSemitones"/>
+      <bindings xmi:id="HandSpanLimit_span_leap" parameter="HandSpanLimit_maxStretchSemitones" feature="maxStretchInPosition"/>
+    </effects>
+  </types>
+  <types xmi:id="ShortAttentionSpan" name="ShortAttentionSpan" label="Short attention span" description="The exercise must stay short.">
+    <parameters xmi:id="ShortAttentionSpan_maxBars" name="maxBars" label="Maximum number of bars" min="1.0" max="64.0" defaultValue="4"/>
+    <effects xsi:type="nd:SpecEffect" xmi:id="ShortAttentionSpan_bars" rationale="Short attention span: the exercise does not exceed {maxBars} bars" parameter="ShortAttentionSpan_maxBars" feature="bars"/>
+  </types>
+  <types xmi:id="ReducedMotorSpeed" name="ReducedMotorSpeed" label="Reduced motor speed" description="Movements are slower: the tempo has an upper limit.">
+    <parameters xmi:id="ReducedMotorSpeed_maxBpm" name="maxBpm" label="Maximum tempo (bpm)" min="20.0" max="240.0" defaultValue="60"/>
+    <effects xsi:type="nd:SpecEffect" xmi:id="ReducedMotorSpeed_tempo" rationale="Reduced motor speed: the tempo does not exceed {maxBpm} bpm" parameter="ReducedMotorSpeed_maxBpm" feature="maxBpm"/>
+  </types>
+  <types xmi:id="VisualCrowding" name="VisualCrowding" label="Visual crowding" description="Dense notes blur together: a larger staff and no groups of sixteenth notes.">
+    <parameters xmi:id="VisualCrowding_minStaffScale" name="minStaffScale" label="Minimum staff enlargement" kind="DECIMAL" min="1.0" max="4.0" defaultValue="1.8"/>
+    <effects xsi:type="nd:ConstraintEffect" xmi:id="VisualCrowding_render" rationale="Visual crowding: the staff must be enlarged at least {minStaffScale} times" constraintClass="RenderConstraint">
+      <bindings xmi:id="VisualCrowding_render_staffScale" parameter="VisualCrowding_minStaffScale" feature="staffScale"/>
+    </effects>
+    <effects xsi:type="nd:ConstraintEffect" xmi:id="VisualCrowding_sparse" rationale="Visual crowding: no pairs of sixteenth notes, which crowd the page" constraintClass="ExcludesPattern">
+      <bindings xmi:id="VisualCrowding_sparse_kind" literal="RHYTHM" feature="pattern.kind"/>
+      <bindings xmi:id="VisualCrowding_sparse_expression" literal="16 16" feature="pattern.expression"/>
+    </effects>
+  </types>
+  <types xmi:id="FiveFingerPosition" name="FiveFingerPosition" label="Fixed hand position" description="The hand does not move: the notes stay under the five fingers.">
+    <parameters xmi:id="FiveFingerPosition_lowestMidi" name="lowestMidi" label="Lowest note" kind="NOTE" min="0.0" max="127.0" defaultValue="60"/>
+    <parameters xmi:id="FiveFingerPosition_highestMidi" name="highestMidi" label="Highest note" kind="NOTE" min="0.0" max="127.0" defaultValue="67"/>
+    <effects xsi:type="nd:ConstraintEffect" xmi:id="FiveFingerPosition_range" rationale="Fixed hand position: the notes stay between MIDI note {lowestMidi} and {highestMidi}" constraintClass="RangeConstraint">
+      <bindings xmi:id="FiveFingerPosition_range_low" parameter="FiveFingerPosition_lowestMidi" feature="lowestMidi"/>
+      <bindings xmi:id="FiveFingerPosition_range_high" parameter="FiveFingerPosition_highestMidi" feature="highestMidi"/>
+    </effects>
+  </types>
+</nd:NeedCatalog>

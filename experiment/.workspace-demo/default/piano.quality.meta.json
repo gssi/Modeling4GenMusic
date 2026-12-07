@@ -1,0 +1,6 @@
+{
+  "name" : "piano.quality",
+  "metamodel" : "http://music/quality",
+  "version" : 1,
+  "folder" : "Shared"
+}
